@@ -1,0 +1,1704 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "dk.denfrievilje.samsungtv",
+  "version": "0.1.0",
+  "compatibility": ">=13.5.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Samsung TV LAN"
+  },
+  "description": {
+    "en": "Samsung Tizen TVs and The Frame on your own network, without the cloud."
+  },
+  "category": [
+    "video"
+  ],
+  "permissions": [],
+  "brandColor": "#1F2A44",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png"
+  },
+  "author": {
+    "name": "Ole Kristensen"
+  },
+  "esm": true,
+  "flow": {
+    "triggers": [
+      {
+        "id": "artwork_changed",
+        "title": {
+          "en": "The artwork changed"
+        },
+        "tokens": [
+          {
+            "name": "content_id",
+            "type": "string",
+            "title": {
+              "en": "Artwork ID"
+            },
+            "example": "MY-F0001"
+          },
+          {
+            "name": "artwork",
+            "type": "image",
+            "title": {
+              "en": "Artwork"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "power_state_is",
+        "title": {
+          "en": "The screen !{{shows|does not show}}..."
+        },
+        "titleFormatted": {
+          "en": "The screen !{{shows|does not show}} [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "Screen"
+            },
+            "values": [
+              {
+                "id": "tv",
+                "title": {
+                  "en": "Television"
+                }
+              },
+              {
+                "id": "art",
+                "title": {
+                  "en": "Art"
+                }
+              },
+              {
+                "id": "standby",
+                "title": {
+                  "en": "Nothing, in standby"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Nothing, powered down"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "app_is_running",
+        "title": {
+          "en": "An app !{{is|is not}} running..."
+        },
+        "titleFormatted": {
+          "en": "[[app]] !{{is|is not}} running"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "app",
+            "type": "autocomplete",
+            "title": {
+              "en": "App"
+            },
+            "placeholder": {
+              "en": "YouTube"
+            }
+          }
+        ]
+      },
+      {
+        "id": "art_mode_is_on",
+        "title": {
+          "en": "Art mode !{{is|is not}} on"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "send_key",
+        "title": {
+          "en": "Press a remote key..."
+        },
+        "titleFormatted": {
+          "en": "Press [[key]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "key",
+            "type": "dropdown",
+            "title": {
+              "en": "Key"
+            },
+            "values": [
+              {
+                "id": "KEY_POWER",
+                "title": {
+                  "en": "Power"
+                }
+              },
+              {
+                "id": "KEY_HOME",
+                "title": {
+                  "en": "Home"
+                }
+              },
+              {
+                "id": "KEY_MENU",
+                "title": {
+                  "en": "Menu"
+                }
+              },
+              {
+                "id": "KEY_SOURCE",
+                "title": {
+                  "en": "Source"
+                }
+              },
+              {
+                "id": "KEY_RETURN",
+                "title": {
+                  "en": "Back"
+                }
+              },
+              {
+                "id": "KEY_EXIT",
+                "title": {
+                  "en": "Exit"
+                }
+              },
+              {
+                "id": "KEY_ENTER",
+                "title": {
+                  "en": "Select"
+                }
+              },
+              {
+                "id": "KEY_UP",
+                "title": {
+                  "en": "Up"
+                }
+              },
+              {
+                "id": "KEY_DOWN",
+                "title": {
+                  "en": "Down"
+                }
+              },
+              {
+                "id": "KEY_LEFT",
+                "title": {
+                  "en": "Left"
+                }
+              },
+              {
+                "id": "KEY_RIGHT",
+                "title": {
+                  "en": "Right"
+                }
+              },
+              {
+                "id": "KEY_VOLUP",
+                "title": {
+                  "en": "Volume up"
+                }
+              },
+              {
+                "id": "KEY_VOLDOWN",
+                "title": {
+                  "en": "Volume down"
+                }
+              },
+              {
+                "id": "KEY_MUTE",
+                "title": {
+                  "en": "Mute"
+                }
+              },
+              {
+                "id": "KEY_CHUP",
+                "title": {
+                  "en": "Channel up"
+                }
+              },
+              {
+                "id": "KEY_CHDOWN",
+                "title": {
+                  "en": "Channel down"
+                }
+              },
+              {
+                "id": "KEY_PRECH",
+                "title": {
+                  "en": "Previous channel"
+                }
+              },
+              {
+                "id": "KEY_CH_LIST",
+                "title": {
+                  "en": "Channel list"
+                }
+              },
+              {
+                "id": "KEY_GUIDE",
+                "title": {
+                  "en": "Guide"
+                }
+              },
+              {
+                "id": "KEY_INFO",
+                "title": {
+                  "en": "Info"
+                }
+              },
+              {
+                "id": "KEY_TOOLS",
+                "title": {
+                  "en": "Tools"
+                }
+              },
+              {
+                "id": "KEY_PLAY",
+                "title": {
+                  "en": "Play"
+                }
+              },
+              {
+                "id": "KEY_PAUSE",
+                "title": {
+                  "en": "Pause"
+                }
+              },
+              {
+                "id": "KEY_STOP",
+                "title": {
+                  "en": "Stop"
+                }
+              },
+              {
+                "id": "KEY_REWIND",
+                "title": {
+                  "en": "Rewind"
+                }
+              },
+              {
+                "id": "KEY_FF",
+                "title": {
+                  "en": "Fast forward"
+                }
+              },
+              {
+                "id": "KEY_RED",
+                "title": {
+                  "en": "Red"
+                }
+              },
+              {
+                "id": "KEY_GREEN",
+                "title": {
+                  "en": "Green"
+                }
+              },
+              {
+                "id": "KEY_YELLOW",
+                "title": {
+                  "en": "Yellow"
+                }
+              },
+              {
+                "id": "KEY_BLUE",
+                "title": {
+                  "en": "Blue"
+                }
+              },
+              {
+                "id": "KEY_TV",
+                "title": {
+                  "en": "TV"
+                }
+              },
+              {
+                "id": "KEY_HDMI",
+                "title": {
+                  "en": "HDMI"
+                }
+              },
+              {
+                "id": "KEY_AMBIENT",
+                "title": {
+                  "en": "Ambient"
+                }
+              },
+              {
+                "id": "KEY_MULTI_VIEW",
+                "title": {
+                  "en": "Multi View"
+                }
+              },
+              {
+                "id": "KEY_0",
+                "title": {
+                  "en": "0"
+                }
+              },
+              {
+                "id": "KEY_1",
+                "title": {
+                  "en": "1"
+                }
+              },
+              {
+                "id": "KEY_2",
+                "title": {
+                  "en": "2"
+                }
+              },
+              {
+                "id": "KEY_3",
+                "title": {
+                  "en": "3"
+                }
+              },
+              {
+                "id": "KEY_4",
+                "title": {
+                  "en": "4"
+                }
+              },
+              {
+                "id": "KEY_5",
+                "title": {
+                  "en": "5"
+                }
+              },
+              {
+                "id": "KEY_6",
+                "title": {
+                  "en": "6"
+                }
+              },
+              {
+                "id": "KEY_7",
+                "title": {
+                  "en": "7"
+                }
+              },
+              {
+                "id": "KEY_8",
+                "title": {
+                  "en": "8"
+                }
+              },
+              {
+                "id": "KEY_9",
+                "title": {
+                  "en": "9"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "send_keys",
+        "title": {
+          "en": "Press a sequence of remote keys..."
+        },
+        "titleFormatted": {
+          "en": "Press the keys [[keys]]"
+        },
+        "hint": {
+          "en": "Key names separated by commas, such as home, right*3, enter. A star repeats a key."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "keys",
+            "type": "text",
+            "title": {
+              "en": "Keys"
+            },
+            "placeholder": {
+              "en": "home, right*3, enter"
+            }
+          }
+        ]
+      },
+      {
+        "id": "send_text",
+        "title": {
+          "en": "Type text..."
+        },
+        "titleFormatted": {
+          "en": "Type [[text]]"
+        },
+        "hint": {
+          "en": "Types into the text field that has focus on the TV."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "text",
+            "type": "text",
+            "title": {
+              "en": "Text"
+            }
+          }
+        ]
+      },
+      {
+        "id": "launch_app",
+        "title": {
+          "en": "Open an app..."
+        },
+        "titleFormatted": {
+          "en": "Open [[app]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "app",
+            "type": "autocomplete",
+            "title": {
+              "en": "App"
+            },
+            "placeholder": {
+              "en": "YouTube"
+            }
+          }
+        ]
+      },
+      {
+        "id": "close_app",
+        "title": {
+          "en": "Close an app..."
+        },
+        "titleFormatted": {
+          "en": "Close [[app]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "app",
+            "type": "autocomplete",
+            "title": {
+              "en": "App"
+            },
+            "placeholder": {
+              "en": "YouTube"
+            }
+          }
+        ]
+      },
+      {
+        "id": "open_url",
+        "title": {
+          "en": "Open a web page..."
+        },
+        "titleFormatted": {
+          "en": "Open [[url]] in the browser"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "url",
+            "type": "text",
+            "title": {
+              "en": "Address"
+            },
+            "placeholder": {
+              "en": "https://example.com"
+            }
+          }
+        ]
+      },
+      {
+        "id": "turn_on_in_mode",
+        "title": {
+          "en": "Turn on showing..."
+        },
+        "titleFormatted": {
+          "en": "Turn on showing [[mode]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Screen"
+            },
+            "values": [
+              {
+                "id": "tv",
+                "title": {
+                  "en": "Television"
+                }
+              },
+              {
+                "id": "art",
+                "title": {
+                  "en": "Art"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_art_mode",
+        "highlight": true,
+        "title": {
+          "en": "Turn art mode on or off..."
+        },
+        "titleFormatted": {
+          "en": "Turn art mode [[mode]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Art mode"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "select_artwork",
+        "title": {
+          "en": "Show an artwork..."
+        },
+        "titleFormatted": {
+          "en": "Show the artwork [[artwork]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "artwork",
+            "type": "autocomplete",
+            "title": {
+              "en": "Artwork"
+            },
+            "placeholder": {
+              "en": "MY-F0001"
+            }
+          }
+        ]
+      },
+      {
+        "id": "show_next_artwork",
+        "title": {
+          "en": "Show another artwork..."
+        },
+        "titleFormatted": {
+          "en": "Show the [[direction]] artwork in [[category]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "title": {
+              "en": "Which"
+            },
+            "values": [
+              {
+                "id": "next",
+                "title": {
+                  "en": "Next"
+                }
+              },
+              {
+                "id": "previous",
+                "title": {
+                  "en": "Previous"
+                }
+              },
+              {
+                "id": "random",
+                "title": {
+                  "en": "Random"
+                }
+              }
+            ]
+          },
+          {
+            "name": "category",
+            "type": "dropdown",
+            "title": {
+              "en": "Collection"
+            },
+            "values": [
+              {
+                "id": "MY-C0002",
+                "title": {
+                  "en": "My photos"
+                }
+              },
+              {
+                "id": "MY-C0004",
+                "title": {
+                  "en": "Favourites"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "upload_artwork",
+        "title": {
+          "en": "Add an image as artwork..."
+        },
+        "titleFormatted": {
+          "en": "Add [[droptoken]] to My photos with matte [[matte_type]] in [[matte_colour]], show it: [[show]]"
+        },
+        "hint": {
+          "en": "Takes a JPEG or PNG image tag. Not every matte fits every image size."
+        },
+        "droptoken": [
+          "image"
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "matte_type",
+            "type": "dropdown",
+            "title": {
+              "en": "Matte"
+            },
+            "values": [
+              {
+                "id": "none",
+                "title": {
+                  "en": "None"
+                }
+              },
+              {
+                "id": "modernthin",
+                "title": {
+                  "en": "Modern thin"
+                }
+              },
+              {
+                "id": "modern",
+                "title": {
+                  "en": "Modern"
+                }
+              },
+              {
+                "id": "modernwide",
+                "title": {
+                  "en": "Modern wide"
+                }
+              },
+              {
+                "id": "flexible",
+                "title": {
+                  "en": "Flexible"
+                }
+              },
+              {
+                "id": "shadowbox",
+                "title": {
+                  "en": "Shadow box"
+                }
+              },
+              {
+                "id": "panoramic",
+                "title": {
+                  "en": "Panoramic"
+                }
+              },
+              {
+                "id": "triptych",
+                "title": {
+                  "en": "Triptych"
+                }
+              },
+              {
+                "id": "mix",
+                "title": {
+                  "en": "Mix"
+                }
+              },
+              {
+                "id": "squares",
+                "title": {
+                  "en": "Squares"
+                }
+              }
+            ]
+          },
+          {
+            "name": "matte_colour",
+            "type": "dropdown",
+            "title": {
+              "en": "Matte colour"
+            },
+            "values": [
+              {
+                "id": "polar",
+                "title": {
+                  "en": "Polar"
+                }
+              },
+              {
+                "id": "black",
+                "title": {
+                  "en": "Black"
+                }
+              },
+              {
+                "id": "neutral",
+                "title": {
+                  "en": "Neutral"
+                }
+              },
+              {
+                "id": "antique",
+                "title": {
+                  "en": "Antique"
+                }
+              },
+              {
+                "id": "warm",
+                "title": {
+                  "en": "Warm"
+                }
+              },
+              {
+                "id": "sand",
+                "title": {
+                  "en": "Sand"
+                }
+              },
+              {
+                "id": "seafoam",
+                "title": {
+                  "en": "Seafoam"
+                }
+              },
+              {
+                "id": "sage",
+                "title": {
+                  "en": "Sage"
+                }
+              },
+              {
+                "id": "burgandy",
+                "title": {
+                  "en": "Burgundy"
+                }
+              },
+              {
+                "id": "navy",
+                "title": {
+                  "en": "Navy"
+                }
+              },
+              {
+                "id": "apricot",
+                "title": {
+                  "en": "Apricot"
+                }
+              },
+              {
+                "id": "byzantine",
+                "title": {
+                  "en": "Byzantine"
+                }
+              },
+              {
+                "id": "lavender",
+                "title": {
+                  "en": "Lavender"
+                }
+              },
+              {
+                "id": "redorange",
+                "title": {
+                  "en": "Red orange"
+                }
+              },
+              {
+                "id": "skyblue",
+                "title": {
+                  "en": "Sky blue"
+                }
+              },
+              {
+                "id": "turquoise",
+                "title": {
+                  "en": "Turquoise"
+                }
+              }
+            ]
+          },
+          {
+            "name": "show",
+            "type": "checkbox",
+            "title": {
+              "en": "Show it"
+            },
+            "value": true
+          }
+        ]
+      },
+      {
+        "id": "delete_artwork",
+        "title": {
+          "en": "Delete an artwork..."
+        },
+        "titleFormatted": {
+          "en": "Delete the artwork [[artwork]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "artwork",
+            "type": "autocomplete",
+            "title": {
+              "en": "Artwork"
+            },
+            "placeholder": {
+              "en": "MY-F0001"
+            }
+          }
+        ]
+      },
+      {
+        "id": "set_matte",
+        "title": {
+          "en": "Change the matte of the artwork on show..."
+        },
+        "titleFormatted": {
+          "en": "Change the matte to [[matte_type]] in [[matte_colour]]"
+        },
+        "hint": {
+          "en": "Not every matte fits every image size."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "matte_type",
+            "type": "dropdown",
+            "title": {
+              "en": "Matte"
+            },
+            "values": [
+              {
+                "id": "none",
+                "title": {
+                  "en": "None"
+                }
+              },
+              {
+                "id": "modernthin",
+                "title": {
+                  "en": "Modern thin"
+                }
+              },
+              {
+                "id": "modern",
+                "title": {
+                  "en": "Modern"
+                }
+              },
+              {
+                "id": "modernwide",
+                "title": {
+                  "en": "Modern wide"
+                }
+              },
+              {
+                "id": "flexible",
+                "title": {
+                  "en": "Flexible"
+                }
+              },
+              {
+                "id": "shadowbox",
+                "title": {
+                  "en": "Shadow box"
+                }
+              },
+              {
+                "id": "panoramic",
+                "title": {
+                  "en": "Panoramic"
+                }
+              },
+              {
+                "id": "triptych",
+                "title": {
+                  "en": "Triptych"
+                }
+              },
+              {
+                "id": "mix",
+                "title": {
+                  "en": "Mix"
+                }
+              },
+              {
+                "id": "squares",
+                "title": {
+                  "en": "Squares"
+                }
+              }
+            ]
+          },
+          {
+            "name": "matte_colour",
+            "type": "dropdown",
+            "title": {
+              "en": "Matte colour"
+            },
+            "values": [
+              {
+                "id": "polar",
+                "title": {
+                  "en": "Polar"
+                }
+              },
+              {
+                "id": "black",
+                "title": {
+                  "en": "Black"
+                }
+              },
+              {
+                "id": "neutral",
+                "title": {
+                  "en": "Neutral"
+                }
+              },
+              {
+                "id": "antique",
+                "title": {
+                  "en": "Antique"
+                }
+              },
+              {
+                "id": "warm",
+                "title": {
+                  "en": "Warm"
+                }
+              },
+              {
+                "id": "sand",
+                "title": {
+                  "en": "Sand"
+                }
+              },
+              {
+                "id": "seafoam",
+                "title": {
+                  "en": "Seafoam"
+                }
+              },
+              {
+                "id": "sage",
+                "title": {
+                  "en": "Sage"
+                }
+              },
+              {
+                "id": "burgandy",
+                "title": {
+                  "en": "Burgundy"
+                }
+              },
+              {
+                "id": "navy",
+                "title": {
+                  "en": "Navy"
+                }
+              },
+              {
+                "id": "apricot",
+                "title": {
+                  "en": "Apricot"
+                }
+              },
+              {
+                "id": "byzantine",
+                "title": {
+                  "en": "Byzantine"
+                }
+              },
+              {
+                "id": "lavender",
+                "title": {
+                  "en": "Lavender"
+                }
+              },
+              {
+                "id": "redorange",
+                "title": {
+                  "en": "Red orange"
+                }
+              },
+              {
+                "id": "skyblue",
+                "title": {
+                  "en": "Sky blue"
+                }
+              },
+              {
+                "id": "turquoise",
+                "title": {
+                  "en": "Turquoise"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_photo_filter",
+        "title": {
+          "en": "Set the photo filter of the artwork on show..."
+        },
+        "titleFormatted": {
+          "en": "Set the photo filter to [[filter]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "filter",
+            "type": "dropdown",
+            "title": {
+              "en": "Filter"
+            },
+            "values": [
+              {
+                "id": "none",
+                "title": {
+                  "en": "None"
+                }
+              },
+              {
+                "id": "aqua",
+                "title": {
+                  "en": "Aqua"
+                }
+              },
+              {
+                "id": "artdeco",
+                "title": {
+                  "en": "Art Deco"
+                }
+              },
+              {
+                "id": "ink",
+                "title": {
+                  "en": "Ink"
+                }
+              },
+              {
+                "id": "wash",
+                "title": {
+                  "en": "Wash"
+                }
+              },
+              {
+                "id": "pastel",
+                "title": {
+                  "en": "Pastel"
+                }
+              },
+              {
+                "id": "feuve",
+                "title": {
+                  "en": "Feuve"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_favourite",
+        "title": {
+          "en": "Mark the artwork on show as favourite..."
+        },
+        "titleFormatted": {
+          "en": "Turn favourite [[favourite]] for the artwork on show"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "favourite",
+            "type": "dropdown",
+            "title": {
+              "en": "Favourite"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_art_brightness",
+        "title": {
+          "en": "Set the art brightness..."
+        },
+        "titleFormatted": {
+          "en": "Set the art brightness to [[brightness]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "brightness",
+            "type": "number",
+            "title": {
+              "en": "Brightness"
+            },
+            "min": 0,
+            "max": 10,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "set_art_colour_temperature",
+        "title": {
+          "en": "Set the art colour temperature..."
+        },
+        "titleFormatted": {
+          "en": "Set the art colour temperature to [[colour_temperature]]"
+        },
+        "hint": {
+          "en": "From -5, the coolest, to 5, the warmest."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "colour_temperature",
+            "type": "number",
+            "title": {
+              "en": "Colour temperature"
+            },
+            "min": -5,
+            "max": 5,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "set_slideshow",
+        "title": {
+          "en": "Set the art slideshow..."
+        },
+        "titleFormatted": {
+          "en": "Change artwork every [[minutes]] minutes from [[category]], shuffled: [[shuffle]]"
+        },
+        "hint": {
+          "en": "0 minutes turns the slideshow off. The TV accepts only the intervals its own menu offers."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes"
+            },
+            "min": 0,
+            "step": 1,
+            "placeholder": {
+              "en": "60"
+            }
+          },
+          {
+            "name": "category",
+            "type": "dropdown",
+            "title": {
+              "en": "Collection"
+            },
+            "values": [
+              {
+                "id": "MY-C0002",
+                "title": {
+                  "en": "My photos"
+                }
+              },
+              {
+                "id": "MY-C0004",
+                "title": {
+                  "en": "Favourites"
+                }
+              }
+            ]
+          },
+          {
+            "name": "shuffle",
+            "type": "checkbox",
+            "title": {
+              "en": "Shuffle"
+            },
+            "value": false
+          }
+        ]
+      },
+      {
+        "id": "set_motion_timer",
+        "title": {
+          "en": "Set the art motion timer..."
+        },
+        "titleFormatted": {
+          "en": "Turn the art off after [[minutes]] without motion"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "minutes",
+            "type": "dropdown",
+            "title": {
+              "en": "After"
+            },
+            "values": [
+              {
+                "id": "off",
+                "title": {
+                  "en": "Never"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "5 minutes"
+                }
+              },
+              {
+                "id": "15",
+                "title": {
+                  "en": "15 minutes"
+                }
+              },
+              {
+                "id": "30",
+                "title": {
+                  "en": "30 minutes"
+                }
+              },
+              {
+                "id": "60",
+                "title": {
+                  "en": "1 hour"
+                }
+              },
+              {
+                "id": "120",
+                "title": {
+                  "en": "2 hours"
+                }
+              },
+              {
+                "id": "240",
+                "title": {
+                  "en": "4 hours"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_motion_sensitivity",
+        "title": {
+          "en": "Set the art motion sensitivity..."
+        },
+        "titleFormatted": {
+          "en": "Set the art motion sensitivity to [[sensitivity]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "sensitivity",
+            "type": "dropdown",
+            "title": {
+              "en": "Sensitivity"
+            },
+            "values": [
+              {
+                "id": "1",
+                "title": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_brightness_sensor",
+        "title": {
+          "en": "Turn the art brightness sensor on or off..."
+        },
+        "titleFormatted": {
+          "en": "Turn the art brightness sensor [[enabled]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Brightness sensor"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Samsung TV"
+      },
+      "class": "tv",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "discovery": "samsung-tv",
+      "capabilities": [
+        "onoff",
+        "art_mode",
+        "volume_set",
+        "volume_mute",
+        "volume_up",
+        "volume_down",
+        "channel_up",
+        "channel_down",
+        "media_input",
+        "art_brightness",
+        "button.pair_tv",
+        "button.pair_ip_control"
+      ],
+      "capabilitiesOptions": {
+        "onoff": {
+          "uiState": true
+        },
+        "media_input": {
+          "values": [
+            {
+              "id": "TV",
+              "title": {
+                "en": "TV"
+              }
+            },
+            {
+              "id": "HDMI1",
+              "title": {
+                "en": "HDMI 1"
+              }
+            },
+            {
+              "id": "HDMI2",
+              "title": {
+                "en": "HDMI 2"
+              }
+            },
+            {
+              "id": "HDMI3",
+              "title": {
+                "en": "HDMI 3"
+              }
+            },
+            {
+              "id": "HDMI4",
+              "title": {
+                "en": "HDMI 4"
+              }
+            }
+          ]
+        },
+        "button.pair_tv": {
+          "maintenanceAction": true,
+          "title": {
+            "en": "Pair with the TV again"
+          },
+          "desc": {
+            "en": "Forgets the TV's permission and asks for it again. The TV has to be on; choose Allow on it."
+          }
+        },
+        "button.pair_ip_control": {
+          "maintenanceAction": true,
+          "title": {
+            "en": "Pair IP Control"
+          },
+          "desc": {
+            "en": "Lets Homey select inputs and switch the TV fully off. The TV has to show television, not art; choose Allow on it. The TV keeps one IP Control pairing only, so another controller using it is signed out."
+          }
+        }
+      },
+      "images": {
+        "small": "/drivers/tv/assets/images/small.png",
+        "large": "/drivers/tv/assets/images/large.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "tv",
+      "settings": [
+        {
+          "id": "off_behaviour",
+          "type": "dropdown",
+          "label": {
+            "en": "Turning off"
+          },
+          "hint": {
+            "en": "What off means on The Frame. Its own remote switches to art mode; standby turns the screen fully off. Other TVs always go to standby."
+          },
+          "value": "standby",
+          "values": [
+            {
+              "id": "art",
+              "label": {
+                "en": "Switches to art mode"
+              }
+            },
+            {
+              "id": "standby",
+              "label": {
+                "en": "Goes to standby"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "capabilities": {
+    "art_brightness": {
+      "type": "number",
+      "title": {
+        "en": "Art brightness"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "decimals": 0
+    },
+    "art_mode": {
+      "type": "boolean",
+      "title": {
+        "en": "Art mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "uiState": false,
+      "insightsTitleTrue": {
+        "en": "Art mode turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Art mode turned off"
+      }
+    }
+  },
+  "discovery": {
+    "samsung-tv": {
+      "type": "mdns-sd",
+      "mdns-sd": {
+        "name": "samsungmsf",
+        "protocol": "tcp"
+      },
+      "id": "{{txt.id}}"
+    }
+  }
+}

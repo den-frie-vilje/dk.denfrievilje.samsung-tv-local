@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": { "en": "Art mode" },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle",
+  "uiQuickAction": false,
+  "uiState": false,
+  "insightsTitleTrue": { "en": "Art mode turned on" },
+  "insightsTitleFalse": { "en": "Art mode turned off" }
+}

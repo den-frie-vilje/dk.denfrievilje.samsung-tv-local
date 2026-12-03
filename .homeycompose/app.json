@@ -1,7 +1,7 @@
 {
   "id": "dk.denfrievilje.samsungtv",
   "version": "0.1.0",
-  "compatibility": ">=12.9.0",
+  "compatibility": ">=13.5.0",
   "sdk": 3,
   "platforms": ["local"],
   "name": { "en": "Samsung TV LAN" },
@@ -9,6 +9,9 @@
   "category": ["video"],
   "permissions": [],
   "brandColor": "#1F2A44",
-  "images": { "small": "/assets/images/small.png", "large": "/assets/images/large.png" },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png"
+  },
   "author": { "name": "Ole Kristensen" }
 }

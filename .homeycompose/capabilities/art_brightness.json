@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Art brightness" },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "min": 0,
+  "max": 10,
+  "step": 1,
+  "decimals": 0
+}

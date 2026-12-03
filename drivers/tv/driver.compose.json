@@ -1,0 +1,55 @@
+{
+  "name": { "en": "Samsung TV" },
+  "class": "tv",
+  "platforms": ["local"],
+  "connectivity": ["lan"],
+  "discovery": "samsung-tv",
+  "capabilities": [
+    "onoff",
+    "art_mode",
+    "volume_set",
+    "volume_mute",
+    "volume_up",
+    "volume_down",
+    "channel_up",
+    "channel_down",
+    "media_input",
+    "art_brightness",
+    "button.pair_tv",
+    "button.pair_ip_control"
+  ],
+  "capabilitiesOptions": {
+    "onoff": { "uiState": true },
+    "media_input": {
+      "values": [
+        { "id": "TV", "title": { "en": "TV" } },
+        { "id": "HDMI1", "title": { "en": "HDMI 1" } },
+        { "id": "HDMI2", "title": { "en": "HDMI 2" } },
+        { "id": "HDMI3", "title": { "en": "HDMI 3" } },
+        { "id": "HDMI4", "title": { "en": "HDMI 4" } }
+      ]
+    },
+    "button.pair_tv": {
+      "maintenanceAction": true,
+      "title": { "en": "Pair with the TV again" },
+      "desc": { "en": "Forgets the TV's permission and asks for it again. The TV has to be on; choose Allow on it." }
+    },
+    "button.pair_ip_control": {
+      "maintenanceAction": true,
+      "title": { "en": "Pair IP Control" },
+      "desc": { "en": "Lets Homey select inputs and switch the TV fully off. The TV has to show television, not art; choose Allow on it. The TV keeps one IP Control pairing only, so another controller using it is signed out." }
+    }
+  },
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": { "next": "add_devices" }
+    },
+    { "id": "add_devices", "template": "add_devices" }
+  ]
+}

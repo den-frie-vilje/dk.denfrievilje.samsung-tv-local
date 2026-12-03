@@ -1,0 +1,13 @@
+[
+  {
+    "id": "off_behaviour",
+    "type": "dropdown",
+    "label": { "en": "Turning off" },
+    "hint": { "en": "What off means on The Frame. Its own remote switches to art mode; standby turns the screen fully off. Other TVs always go to standby." },
+    "value": "standby",
+    "values": [
+      { "id": "art", "label": { "en": "Switches to art mode" } },
+      { "id": "standby", "label": { "en": "Goes to standby" } }
+    ]
+  }
+]

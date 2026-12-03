@@ -1,0 +1,15 @@
+{
+  "pair": {
+    "allow": "Choose Allow on the TV to let Homey control it.",
+    "denied": "The TV denied access. On the TV, open Settings, General, External Device Manager, Device Connection Manager, Device List, remove Homey there, then use Pair with the TV again under this device's maintenance actions.",
+    "ip_control_needs_tv_mode": "Turn the TV on and leave art mode first: the TV only shows the IP Control prompt while it shows television."
+  },
+  "error": {
+    "did_not_turn_on": "The TV did not turn on.",
+    "art_mode_not_reached": "The TV did not change art mode.",
+    "ip_control_not_paired": "Selecting an input needs IP Control. Use Pair IP Control under this device's maintenance actions.",
+    "no_artworks": "There are no artworks in that collection.",
+    "no_image": "The Flow gave this card no image."
+  },
+  "artwork": "Artwork"
+}
