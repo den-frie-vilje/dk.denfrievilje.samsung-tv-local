@@ -1,0 +1,150 @@
+import { setImmediate as nextTurn } from 'node:timers/promises';
+
+import type { HttpRequest, HttpResponse, TransferConnection, Transports, TvSocket } from '../lib/transports.mts';
+
+type Json = Record<string, unknown>;
+
+/** A websocket that plays the TV's side of a channel. */
+export class FakeSocket implements TvSocket {
+
+  readonly sent: Json[] = [];
+  closed = false;
+  private readonly listeners = new Map<string, ((value: never) => void)[]>();
+
+  readonly url: string;
+  private readonly fake: FakeTransports;
+
+  constructor(url: string, fake: FakeTransports) {
+    this.url = url;
+    this.fake = fake;
+    if (fake.acceptSockets) setImmediate(() => this.accept());
+  }
+
+  get channel(): string {
+    return /channels\/([^?]+)/.exec(this.url)?.[1] ?? '';
+  }
+
+  on(event: string, listener: (value: never) => void): void {
+    this.listeners.set(event, [...(this.listeners.get(event) ?? []), listener]);
+  }
+
+  private emit(event: string, value?: unknown): void {
+    for (const listener of this.listeners.get(event) ?? []) listener(value as never);
+  }
+
+  send(data: string): void {
+    const message = JSON.parse(data) as Json;
+    this.sent.push(message);
+    const params = message['params'] as Json | undefined;
+    if (params?.['event'] !== 'art_app_request') return;
+    const request = JSON.parse(String(params['data'])) as Json;
+    this.fake.artRequests.push(request);
+    const reply = this.fake.artReply(request);
+    if (reply) setImmediate(() => this.receiveArt({ request_id: request['request_id'], ...reply }));
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.emit('close');
+  }
+
+  /** The TV accepts the connection: connect, then ready on the art channel. */
+  accept(data: Json = {}): void {
+    this.receive({ event: 'ms.channel.connect', data });
+    if (this.channel === 'com.samsung.art-app') this.receive({ event: 'ms.channel.ready', data: {} });
+  }
+
+  receive(message: Json): void {
+    this.emit('message', JSON.stringify(message));
+  }
+
+  receiveArt(body: Json): void {
+    this.receive({ event: 'd2d_service_message', data: JSON.stringify(body) });
+  }
+
+  fail(error: Error): void {
+    this.emit('error', error);
+  }
+
+}
+
+/** Records everything the client sends and answers the way the test scripts it. */
+export class FakeTransports implements Transports {
+
+  readonly sockets: FakeSocket[] = [];
+  readonly httpRequests: { url: string; request: HttpRequest }[] = [];
+  readonly rpcRequests: Json[] = [];
+  readonly artRequests: Json[] = [];
+  readonly sleeps: number[] = [];
+  readonly sentFiles: { connection: TransferConnection; frame: Buffer }[] = [];
+  readonly datagrams: { packet: Buffer; port: number; addresses: readonly string[] }[] = [];
+  readonly openPorts = new Set<number>();
+
+  acceptSockets = true;
+  receivedFile: Buffer = Buffer.alloc(0);
+  artReply: (request: Json) => Json | undefined = () => undefined;
+  httpReply: (url: string, request: HttpRequest) => { status?: number; body?: string } | Error = () => ({});
+  rpcReply: (request: Json) => Json | Error = () => ({ result: {} });
+
+  openSocket(url: string): TvSocket {
+    const socket = new FakeSocket(url, this);
+    this.sockets.push(socket);
+    return socket;
+  }
+
+  async http(url: string, request: HttpRequest = {}): Promise<HttpResponse> {
+    this.httpRequests.push({ url, request });
+    const reply = this.httpReply(url, request);
+    if (reply instanceof Error) throw reply;
+    const status = reply.status ?? 200;
+    return { ok: status < 400, status, text: async () => reply.body ?? '' };
+  }
+
+  async rpc(_address: string, body: string): Promise<string> {
+    const request = JSON.parse(body) as Json;
+    this.rpcRequests.push(request);
+    const reply = this.rpcReply(request);
+    if (reply instanceof Error) throw reply;
+    return JSON.stringify(reply);
+  }
+
+  async sendFile(connection: TransferConnection, frame: Buffer): Promise<void> {
+    this.sentFiles.push({ connection, frame });
+  }
+
+  async receiveFile(): Promise<Buffer> {
+    return this.receivedFile;
+  }
+
+  async sendDatagram(packet: Buffer, port: number, addresses: readonly string[]): Promise<void> {
+    this.datagrams.push({ packet, port, addresses });
+  }
+
+  async portOpen(_address: string, port: number): Promise<boolean> {
+    return this.openPorts.has(port);
+  }
+
+  async sleep(milliseconds: number): Promise<void> {
+    this.sleeps.push(milliseconds);
+  }
+
+  /** Waits until the client has opened its nth socket. */
+  async socket(index: number): Promise<FakeSocket> {
+    for (let turn = 0; turn < 50; turn++) {
+      const socket = this.sockets[index];
+      if (socket) return socket;
+      await nextTurn();
+    }
+    throw new Error(`The client never opened socket ${index}.`);
+  }
+
+  /** The key names sent on the remote channel, in order, as "Command KEY". */
+  get keys(): string[] {
+    return this.sockets.flatMap((socket) => socket.sent)
+      .map((message) => message['params'] as Json)
+      .filter((params) => params['TypeOfRemote'] === 'SendRemoteKey')
+      .map((params) => `${String(params['Cmd'])} ${String(params['DataOfCmd'])}`);
+  }
+
+}

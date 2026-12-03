@@ -1,0 +1,594 @@
+// LAN client for one Samsung Tizen TV: REST, the remote and art websocket channels,
+// UPnP volume, IP Control and Wake-on-LAN. It knows nothing about Homey.
+
+import { randomInt, randomUUID } from 'node:crypto';
+import { EventEmitter } from 'node:events';
+
+import {
+  artRequestMessage,
+  channelUrl,
+  decodeTransfer,
+  encodeTransfer,
+  imageDate,
+  keyMessage,
+  magicPacket,
+  parseArtMessage,
+  parseKeySequence,
+  parseNested,
+  soapRequest,
+  soapValue,
+} from './protocol.mts';
+import type { ArtMessage, ChannelMessage, DeviceInfo, KeyCommand, TransferFile } from './protocol.mts';
+import { networkTransports } from './transports.mts';
+import type { TransferConnection, Transports, TvSocket } from './transports.mts';
+
+export interface SamsungTvOptions {
+  address: string;
+  token: string | null;
+  ipControlToken?: string | null;
+  /** False for TVs without token authentication, which speak plain websocket on port 8001. */
+  secure?: boolean;
+  /** The name the TV shows in its Allow prompt and its device list. */
+  name?: string;
+}
+
+/** What a TV can do over the LAN; decides which capabilities its Homey device gets. */
+export interface Features {
+  readonly info: DeviceInfo;
+  readonly tokenAuthentication: boolean;
+  readonly artMode: boolean;
+  readonly upnpVolume: boolean;
+  readonly ipControl: boolean;
+}
+
+export interface TvApp {
+  readonly id: string;
+  readonly name: string;
+  /** 2 is a deep-link (web) app; every other type launches natively. */
+  readonly type: number;
+}
+
+export interface Artwork {
+  readonly content_id: string;
+  readonly category_id?: string;
+  readonly matte_id?: string;
+  readonly portrait_matte_id?: string;
+  readonly image_date?: string;
+  readonly width?: number;
+  readonly height?: number;
+  readonly content_type?: string;
+}
+
+export interface UploadOptions {
+  readonly fileType?: string;
+  readonly matte?: string;
+  readonly portraitMatte?: string;
+}
+
+export interface Slideshow {
+  /** Zero turns the slideshow off. */
+  readonly minutes: number;
+  readonly category: string;
+  readonly shuffle: boolean;
+}
+
+export type ArtSetting = 'brightness' | 'color_temperature' | 'motion_timer' | 'motion_sensitivity' | 'brightness_sensor_setting';
+
+export type TvError = Error & { code?: string | number };
+
+interface SamsungTvEvents {
+  token: [token: string];
+  art: [message: ArtMessage];
+  remote: [message: ChannelMessage];
+}
+
+type Reply = Readonly<Record<string, unknown>>;
+
+interface PendingRequest {
+  readonly request: string;
+  resolve(reply: Reply): void;
+  reject(error: Error): void;
+}
+
+const REMOTE_CHANNEL = 'samsung.remote.control';
+const ART_CHANNEL = 'com.samsung.art-app';
+const KEY_PACE = 300;
+const ART_TIMEOUT = 5000;
+const WAKE_ROUNDS = 3;
+
+// Fallback when the TV no longer lists its apps; ids from the homebridge-samsung-tizen application list.
+const KNOWN_APPS: Readonly<Record<string, string>> = {
+  3201907018807: 'Netflix',
+  111299001912: 'YouTube',
+  3201901017640: 'Disney+',
+  3201910019365: 'Prime Video',
+  3201807016597: 'Apple TV',
+  3201606009684: 'Spotify',
+  3201512006963: 'Plex',
+  'org.tizen.browser': 'Internet',
+};
+
+function tvError(message: string, code: string | number): TvError {
+  return Object.assign(new Error(message), { code });
+}
+
+function timeout<Value>(promise: Promise<Value>, milliseconds: number, message: string): Promise<Value> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), milliseconds);
+    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+/** One websocket channel, opened on demand and reopened after the TV drops it. */
+class Channel {
+
+  private socket: TvSocket | null = null;
+  private opening: Promise<TvSocket> | null = null;
+  private readonly tv: SamsungTv;
+  private readonly transports: Transports;
+  private readonly id: string;
+  private readonly readyEvent: string;
+  private readonly onMessage: (message: ChannelMessage) => void;
+
+  constructor(tv: SamsungTv, transports: Transports, id: string, readyEvent: string, onMessage: (message: ChannelMessage) => void) {
+    this.tv = tv;
+    this.transports = transports;
+    this.id = id;
+    this.readyEvent = readyEvent;
+    this.onMessage = onMessage;
+  }
+
+  open(patience = 10_000): Promise<TvSocket> {
+    if (this.socket) return Promise.resolve(this.socket);
+    this.opening ??= this.connect(patience).finally(() => {
+      this.opening = null;
+    });
+    return this.opening;
+  }
+
+  private connect(patience: number): Promise<TvSocket> {
+    const { tv } = this;
+    const socket = this.transports.openSocket(channelUrl({
+      address: tv.address, secure: tv.secure, channel: this.id, name: tv.name, token: tv.token,
+    }));
+    const ready = new Promise<TvSocket>((resolve, reject) => {
+      socket.on('error', reject);
+      socket.on('close', () => {
+        if (this.socket === socket) this.socket = null;
+        reject(new Error('The TV closed the connection.'));
+      });
+      socket.on('message', (data) => {
+        let message: ChannelMessage;
+        try {
+          message = JSON.parse(data) as ChannelMessage;
+        } catch {
+          return;
+        }
+        if (message.event === 'ms.channel.connect') tv.adoptToken(message.data);
+        if (message.event === this.readyEvent) {
+          this.socket = socket;
+          resolve(socket);
+        } else if (message.event === 'ms.channel.unauthorized') {
+          reject(tvError('The TV denied access.', 'unauthorized'));
+        } else if (message.event === 'ms.channel.timeOut') {
+          reject(tvError('Nobody chose Allow on the TV.', 'timeOut'));
+        } else {
+          this.onMessage(message);
+        }
+      });
+    });
+    return timeout(ready, patience, 'The TV did not accept the connection in time.').catch((error: unknown) => {
+      socket.close();
+      throw error;
+    });
+  }
+
+  async send(payload: object): Promise<void> {
+    (await this.open()).send(JSON.stringify(payload));
+  }
+
+  close(): void {
+    this.socket?.close();
+    this.socket = null;
+  }
+
+}
+
+export class SamsungTv extends EventEmitter<SamsungTvEvents> {
+
+  address: string;
+  token: string | null;
+  ipControlToken: string | null;
+  secure: boolean;
+  readonly name: string;
+
+  private readonly transports: Transports;
+  private readonly remoteChannel: Channel;
+  private readonly artChannel: Channel;
+  private readonly pending = new Map<string, PendingRequest>();
+  private keyQueue: Promise<void> = Promise.resolve();
+
+  constructor(options: SamsungTvOptions, transports: Transports = networkTransports) {
+    super();
+    this.address = options.address;
+    this.token = options.token;
+    this.ipControlToken = options.ipControlToken ?? null;
+    this.secure = options.secure ?? true;
+    this.name = options.name ?? 'Homey';
+    this.transports = transports;
+    this.remoteChannel = new Channel(this, transports, REMOTE_CHANNEL, 'ms.channel.connect', (message) => this.emit('remote', message));
+    this.artChannel = new Channel(this, transports, ART_CHANNEL, 'ms.channel.ready', (message) => this.onArtMessage(message));
+  }
+
+  /** The TV hands out its token on connect, sometimes as a number, sometimes a new one. */
+  adoptToken(data: unknown): void {
+    const token = (data as { token?: unknown } | undefined)?.token;
+    if (token === undefined || token === null || String(token) === this.token) return;
+    this.token = String(token);
+    this.emit('token', this.token);
+  }
+
+  close(): void {
+    this.remoteChannel.close();
+    this.artChannel.close();
+  }
+
+  // --- REST, port 8001 ---
+
+  /** The TV's description, or null when it does not answer: powered down or off the network. */
+  async info(): Promise<DeviceInfo | null> {
+    try {
+      const response = await this.transports.http(`http://${this.address}:8001/api/v2/`);
+      return (JSON.parse(await response.text()) as { device: DeviceInfo }).device;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Probes the TV, which has to be on, for what it supports. */
+  async detectFeatures(): Promise<Features> {
+    const info = await this.info();
+    if (!info) throw new Error('The TV does not answer. Turn it on and try again.');
+    const [upnpVolume, ipControl] = await Promise.all([
+      this.volume().then(() => true, () => false),
+      this.transports.portOpen(this.address, 1516),
+    ]);
+    return {
+      info,
+      tokenAuthentication: info.TokenAuthSupport === 'true',
+      artMode: info.FrameTVSupport === 'true',
+      upnpVolume,
+      ipControl,
+    };
+  }
+
+  private async appRequest(appId: string, method: string): Promise<Reply> {
+    const response = await this.transports.http(`http://${this.address}:8001/api/v2/applications/${appId}`, {
+      method,
+      timeout: 5000,
+      // an empty POST makes some TVs answer with a malformed response
+      ...(method === 'GET' ? {} : { body: '{}', headers: { 'Content-Type': 'application/json' } }),
+    });
+    if (!response.ok) throw tvError(`The TV answered ${response.status} for app ${appId}.`, response.status);
+    const body = await response.text();
+    return body ? JSON.parse(body) as Reply : {};
+  }
+
+  async appRunning(appId: string): Promise<boolean> {
+    try {
+      const status = await this.appRequest(appId, 'GET');
+      return status['running'] === true || status['visible'] === true;
+    } catch {
+      return false;
+    }
+  }
+
+  async closeApp(appId: string): Promise<void> {
+    await this.appRequest(appId, 'DELETE');
+  }
+
+  // --- Remote channel ---
+
+  /** Opens the remote channel; without a token this puts the Allow prompt on the TV. */
+  async pair(patience = 60_000): Promise<string | null> {
+    await this.remoteChannel.open(patience);
+    return this.token;
+  }
+
+  /** Keys go out one at a time, 300 ms apart; the TV drops keys that arrive faster. */
+  key(key: string, command: KeyCommand = 'Click'): Promise<void> {
+    const sent = this.keyQueue.then(async () => {
+      await this.remoteChannel.send(keyMessage(key, command));
+      await this.transports.sleep(KEY_PACE);
+    });
+    this.keyQueue = sent.catch(() => undefined);
+    return sent;
+  }
+
+  async keys(sequence: string): Promise<void> {
+    for (const key of parseKeySequence(sequence)) await this.key(key);
+  }
+
+  async hold(key: string, milliseconds: number): Promise<void> {
+    await this.key(key, 'Press');
+    await this.transports.sleep(milliseconds);
+    await this.key(key, 'Release');
+  }
+
+  /** Types into the text field that has focus on the TV. */
+  text(text: string): Promise<void> {
+    return this.remoteChannel.send({
+      method: 'ms.remote.control',
+      params: { Cmd: Buffer.from(text).toString('base64'), DataOfCmd: 'base64', TypeOfRemote: 'SendInputString' },
+    });
+  }
+
+  private emitToHost(event: string, data?: object): Promise<void> {
+    return this.remoteChannel.send({ method: 'ms.channel.emit', params: { event, to: 'host', ...(data ? { data } : {}) } });
+  }
+
+  /** Installed apps. Newer firmware no longer answers the list request, so known ids are then probed over REST. */
+  async apps(): Promise<TvApp[]> {
+    try {
+      const listed = new Promise<ChannelMessage>((resolve) => {
+        const listener = (message: ChannelMessage) => {
+          if (message.event !== 'ed.installedApp.get') return;
+          this.off('remote', listener);
+          resolve(message);
+        };
+        this.on('remote', listener);
+      });
+      await this.emitToHost('ed.installedApp.get');
+      const reply = await timeout(listed, 3000, 'The TV sent no app list.');
+      const apps = (reply.data as { data: { appId: string; name: string; app_type: number }[] }).data;
+      return apps.map((app) => ({ id: app.appId, name: app.name, type: app.app_type }));
+    } catch {
+      const probes = await Promise.all(Object.entries(KNOWN_APPS).map(async ([id, name]): Promise<TvApp | null> => {
+        try {
+          const status = await this.appRequest(id, 'GET');
+          return { id, name: typeof status['name'] === 'string' ? status['name'] : name, type: 2 };
+        } catch {
+          return null;
+        }
+      }));
+      return probes.filter((app) => app !== null);
+    }
+  }
+
+  launch(app: Pick<TvApp, 'id' | 'type'>, metaTag = ''): Promise<void> {
+    return this.emitToHost('ed.apps.launch', {
+      action_type: app.type === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH', appId: app.id, metaTag,
+    });
+  }
+
+  openUrl(url: string): Promise<void> {
+    return this.launch({ id: 'org.tizen.browser', type: 4 }, url);
+  }
+
+  // --- Art channel ---
+
+  private onArtMessage(message: ChannelMessage): void {
+    const art = parseArtMessage(message);
+    if (!art) return;
+    const waiter = art.requestId === null ? undefined : this.pending.get(art.requestId);
+    if (waiter && art.event === 'error') {
+      waiter.reject(tvError(`The TV refused ${waiter.request} (error ${String(art.body['error_code'])}).`, String(art.body['error_code'])));
+    } else if (waiter) {
+      waiter.resolve(art.body);
+    }
+    this.emit('art', art);
+  }
+
+  /** One art request. Resolves with the TV's reply; rejects on its error or when it stays silent. */
+  async art(request: string, extra: Reply = {}, patience = ART_TIMEOUT): Promise<Reply> {
+    const id = typeof extra['id'] === 'string' ? extra['id'] : randomUUID();
+    const reply = new Promise<Reply>((resolve, reject) => {
+      this.pending.set(id, { request, resolve, reject });
+    });
+    try {
+      await this.artChannel.send(artRequestMessage(request, id, extra));
+      return await timeout(reply, patience, `The TV did not answer ${request}.`);
+    } finally {
+      this.pending.delete(id);
+    }
+  }
+
+  /** Resolves with the next event of that name the TV pushes on the art channel. */
+  private artEvent(event: string, patience: number): Promise<Reply> {
+    let listener: (message: ArtMessage) => void = () => undefined;
+    const pushed = new Promise<Reply>((resolve) => {
+      listener = (message) => {
+        if (message.event === event) resolve(message.body);
+      };
+      this.on('art', listener);
+    });
+    return timeout(pushed, patience, `The TV did not report ${event}.`).finally(() => this.off('art', listener));
+  }
+
+  async artMode(): Promise<boolean> {
+    const reply = await this.art('get_artmode_status');
+    return (reply['value'] ?? reply['status']) === 'on';
+  }
+
+  /** The TV answers either with a reply or only with an art_mode_changed event. */
+  async setArtMode(on: boolean): Promise<void> {
+    await Promise.any([
+      this.art('set_artmode_status', { value: on ? 'on' : 'off' }),
+      this.artEvent('art_mode_changed', ART_TIMEOUT),
+    ]);
+  }
+
+  async artworks(category: string | null = null): Promise<Artwork[]> {
+    const reply = await this.art('get_content_list', { category }, 15_000);
+    return parseNested(reply['content_list']) as Artwork[];
+  }
+
+  async currentArtwork(): Promise<Artwork> {
+    return await this.art('get_current_artwork') as unknown as Artwork;
+  }
+
+  async selectArtwork(contentId: string, show = true): Promise<void> {
+    await this.art('select_image', { category_id: null, content_id: contentId, show });
+  }
+
+  async deleteArtwork(contentId: string): Promise<void> {
+    await this.art('delete_image_list', { content_id_list: [{ content_id: contentId }] });
+  }
+
+  async setMatte(contentId: string, matte: string): Promise<void> {
+    await this.art('change_matte', { content_id: contentId, matte_id: matte });
+  }
+
+  async setPhotoFilter(contentId: string, filter: string): Promise<void> {
+    await this.art('set_photo_filter', { content_id: contentId, filter_id: filter });
+  }
+
+  async setFavourite(contentId: string, favourite: boolean): Promise<void> {
+    await this.art('change_favorite', { content_id: contentId, status: favourite ? 'on' : 'off' });
+  }
+
+  /** The art mode settings as one record of setting name to value. */
+  async artSettings(): Promise<Partial<Record<ArtSetting, string>>> {
+    try {
+      const reply = await this.art('get_artmode_settings');
+      const settings = parseNested(reply['data']) as { item: string; value: string }[];
+      return Object.fromEntries(settings.map((setting) => [setting.item, String(setting.value)]));
+    } catch {
+      // art APIs before 4.x have one getter per setting
+      return { brightness: String((await this.art('get_brightness'))['value']) };
+    }
+  }
+
+  async setArtSetting(setting: ArtSetting, value: string | number): Promise<void> {
+    await this.art(`set_${setting}`, { value: String(value) });
+  }
+
+  /** Frames up to 2021 know the same request as auto rotation. */
+  async setSlideshow({ minutes, category, shuffle }: Slideshow): Promise<void> {
+    const settings = {
+      value: minutes > 0 ? String(minutes) : 'off',
+      category_id: category,
+      type: shuffle ? 'shuffleslideshow' : 'slideshow',
+    };
+    try {
+      await this.art('set_slideshow_status', settings);
+    } catch {
+      await this.art('set_auto_rotation_status', settings);
+    }
+  }
+
+  private async transferConnection(reply: Reply): Promise<TransferConnection> {
+    const connection = parseNested(reply['conn_info']) as { ip: string; port: string | number; key: string; secured?: boolean };
+    const secured = connection.secured === true;
+    // a 2022 Frame resets a secured socket that is opened straight after its reply
+    if (secured) await this.transports.sleep(1000);
+    return { ip: connection.ip, port: Number(connection.port), key: connection.key, secured };
+  }
+
+  private transferRequest(): Reply {
+    const id = randomUUID();
+    return { id, conn_info: { d2d_mode: 'socket', connection_id: randomInt(2 ** 32), id } };
+  }
+
+  /**
+   * Uploads a JPEG or PNG to My Photos and resolves with its content id.
+   * The TV reports the new image without a request id, so uploads must not overlap.
+   */
+  async upload(image: Buffer, { fileType = 'jpg', matte = 'none', portraitMatte = matte }: UploadOptions = {}): Promise<string> {
+    const type = fileType === 'jpeg' ? 'jpg' : fileType;
+    const added = this.artEvent('image_added', 30_000);
+    added.catch(() => undefined);
+    const reply = await this.art('send_image', {
+      ...this.transferRequest(),
+      file_type: type,
+      image_date: imageDate(new Date()),
+      matte_id: matte,
+      portrait_matte_id: portraitMatte,
+      file_size: image.length,
+    }, 10_000);
+    const connection = await this.transferConnection(reply);
+    await this.transports.sendFile(connection, encodeTransfer({
+      num: 0, total: 1, fileLength: image.length, fileName: 'dummy', fileType: type, secKey: connection.key, version: '0.0.1',
+    }, image));
+    return String((await added)['content_id']);
+  }
+
+  /** The thumbnail of one artwork; its header's fileType names the image format. */
+  async thumbnail(contentId: string): Promise<TransferFile> {
+    const reply = await this.art('get_thumbnail_list', {
+      ...this.transferRequest(),
+      content_id_list: [{ content_id: contentId }],
+    }, 10_000);
+    const [file] = decodeTransfer(await this.transports.receiveFile(await this.transferConnection(reply)));
+    if (!file) throw new Error(`The TV sent no thumbnail for ${contentId}.`);
+    return file;
+  }
+
+  // --- UPnP RenderingControl, port 9197 ---
+
+  private async rendering(action: string, argumentsXml = ''): Promise<string> {
+    const response = await this.transports.http(`http://${this.address}:9197/upnp/control/RenderingControl1`, {
+      method: 'POST',
+      ...soapRequest(action, argumentsXml),
+    });
+    if (!response.ok) throw new Error(`The TV refused ${action}.`);
+    return response.text();
+  }
+
+  async volume(): Promise<number> {
+    return Number(soapValue(await this.rendering('GetVolume'), 'CurrentVolume'));
+  }
+
+  async setVolume(volume: number): Promise<void> {
+    await this.rendering('SetVolume', `<DesiredVolume>${Math.round(volume)}</DesiredVolume>`);
+  }
+
+  async muted(): Promise<boolean> {
+    return soapValue(await this.rendering('GetMute'), 'CurrentMute') === '1';
+  }
+
+  async setMuted(muted: boolean): Promise<void> {
+    await this.rendering('SetMute', `<DesiredMute>${muted ? 1 : 0}</DesiredMute>`);
+  }
+
+  // --- Samsung IP Control, JSON-RPC over HTTPS on port 1516 ---
+
+  private async rpc(method: string, params: Reply, patience: number): Promise<Reply> {
+    const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params });
+    const reply = JSON.parse(await this.transports.rpc(this.address, body, patience)) as {
+      result?: Reply;
+      error?: { code: number; message?: string };
+    };
+    if (reply.error) throw tvError(`IP Control ${method}: ${reply.error.message ?? reply.error.code}`, reply.error.code);
+    return reply.result ?? {};
+  }
+
+  ipControl(method: string, params: Reply = {}): Promise<Reply> {
+    // a call without a token would be taken for a pairing attempt
+    if (!this.ipControlToken) return Promise.reject(new Error('IP Control is not paired with this TV.'));
+    return this.rpc(method, { AccessToken: this.ipControlToken, ...params }, 5000);
+  }
+
+  /**
+   * Puts an Allow prompt on the TV, which must be on and not in art mode.
+   * The TV keeps one token only: pairing here signs out any other IP Control client.
+   */
+  async pairIpControl(): Promise<string> {
+    const result = await this.rpc('createAccessToken', {}, 35_000);
+    this.ipControlToken = String(result['AccessToken']);
+    return this.ipControlToken;
+  }
+
+  // --- Wake-on-LAN ---
+
+  async wake(mac: string): Promise<void> {
+    const packet = magicPacket(mac);
+    // shortcut: the directed broadcast assumes a /24 network; make it a setting if a larger LAN needs it
+    const addresses = ['255.255.255.255', this.address.replace(/\d+$/, '255'), this.address];
+    for (let round = 0; round < WAKE_ROUNDS; round++) {
+      await this.transports.sendDatagram(packet, 9, addresses);
+      await this.transports.sleep(100);
+    }
+  }
+
+}

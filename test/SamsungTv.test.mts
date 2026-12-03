@@ -1,0 +1,480 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { decodeTransfer, encodeTransfer } from '../lib/protocol.mts';
+import { SamsungTv } from '../lib/SamsungTv.mts';
+import type { SamsungTvOptions } from '../lib/SamsungTv.mts';
+import { FakeTransports } from './fakes.mts';
+
+type Json = Record<string, unknown>;
+
+function setup(options: Partial<SamsungTvOptions> = {}) {
+  const fake = new FakeTransports();
+  const tv = new SamsungTv({ address: '10.0.0.2', token: '111', ...options }, fake);
+  return { tv, fake };
+}
+
+const paramsOf = (message: Json | undefined) => message?.['params'] as Json;
+
+describe('device information', () => {
+  it('reads the device description over REST', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '{"device":{"PowerState":"on","name":"Bedroom"}}' });
+    assert.deepEqual(await tv.info(), { PowerState: 'on', name: 'Bedroom' });
+    assert.equal(fake.httpRequests[0]?.url, 'http://10.0.0.2:8001/api/v2/');
+  });
+
+  it('is null when the TV does not answer', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => new Error('ECONNREFUSED');
+    assert.equal(await tv.info(), null);
+  });
+});
+
+describe('feature detection', () => {
+  it('reports what a wired 2022 Frame with IP Control offers', async () => {
+    const { tv, fake } = setup();
+    fake.openPorts.add(1516);
+    fake.httpReply = (url) => (url.includes(':9197')
+      ? { body: '<CurrentVolume>7</CurrentVolume>' }
+      : { body: '{"device":{"FrameTVSupport":"true","TokenAuthSupport":"true","PowerState":"on"}}' });
+    const features = await tv.detectFeatures();
+    assert.deepEqual(
+      { ...features, info: undefined },
+      { info: undefined, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true },
+    );
+  });
+
+  it('reports a plain Tizen TV without art mode, UPnP volume or IP Control', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = (url) => (url.includes(':9197')
+      ? new Error('ECONNREFUSED')
+      : { body: '{"device":{"FrameTVSupport":"false","TokenAuthSupport":"false"}}' });
+    const features = await tv.detectFeatures();
+    assert.deepEqual(
+      { ...features, info: undefined },
+      { info: undefined, tokenAuthentication: false, artMode: false, upnpVolume: false, ipControl: false },
+    );
+  });
+
+  it('refuses to detect anything on a TV that does not answer', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => new Error('ECONNREFUSED');
+    await assert.rejects(tv.detectFeatures(), /does not answer/);
+  });
+});
+
+describe('pairing on the remote channel', () => {
+  it('connects without a token, then keeps the token the TV hands out as a string', async () => {
+    const { tv, fake } = setup({ token: null });
+    fake.acceptSockets = false;
+    const tokens: string[] = [];
+    tv.on('token', (token) => tokens.push(token));
+    const paired = tv.pair();
+    const socket = await fake.socket(0);
+    assert.equal(socket.url, 'wss://10.0.0.2:8002/api/v2/channels/samsung.remote.control?name=SG9tZXk=');
+    socket.accept({ token: 12345678 });
+    assert.equal(await paired, '12345678');
+    assert.deepEqual(tokens, ['12345678']);
+    assert.equal(tv.token, '12345678');
+  });
+
+  it('fails with the code unauthorized when the TV denies access', async () => {
+    const { tv, fake } = setup({ token: null });
+    fake.acceptSockets = false;
+    const paired = tv.pair();
+    (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
+    await assert.rejects(paired, { code: 'unauthorized' });
+  });
+
+  it('fails with the code timeOut when nobody chooses Allow', async () => {
+    const { tv, fake } = setup({ token: null });
+    fake.acceptSockets = false;
+    const paired = tv.pair();
+    (await fake.socket(0)).receive({ event: 'ms.channel.timeOut' });
+    await assert.rejects(paired, { code: 'timeOut' });
+  });
+
+  it('fails when the TV never answers', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup({ token: null });
+    fake.acceptSockets = false;
+    const paired = tv.pair(60_000);
+    await fake.socket(0);
+    test.mock.timers.tick(60_000);
+    await assert.rejects(paired, /in time/);
+    assert.equal(fake.sockets[0]?.closed, true);
+  });
+
+  it('uses a plain websocket for a TV without token authentication', async () => {
+    const { tv, fake } = setup({ token: null, secure: false });
+    await tv.pair();
+    assert.match(fake.sockets[0]?.url ?? '', /^ws:\/\/10\.0\.0\.2:8001\//);
+  });
+});
+
+describe('remote keys', () => {
+  it('sends a key click and reuses the open channel', async () => {
+    const { tv, fake } = setup();
+    await tv.key('KEY_HOME');
+    await tv.key('KEY_ENTER');
+    assert.equal(fake.sockets.length, 1);
+    assert.match(fake.sockets[0]?.url ?? '', /&token=111$/);
+    assert.deepEqual(fake.keys, ['Click KEY_HOME', 'Click KEY_ENTER']);
+  });
+
+  it('paces keys 300 ms apart and keeps their order', async () => {
+    const { tv, fake } = setup();
+    await Promise.all([tv.key('KEY_1'), tv.key('KEY_2'), tv.key('KEY_3')]);
+    assert.deepEqual(fake.keys, ['Click KEY_1', 'Click KEY_2', 'Click KEY_3']);
+    assert.deepEqual(fake.sleeps, [300, 300, 300]);
+  });
+
+  it('sends a written key sequence', async () => {
+    const { tv, fake } = setup();
+    await tv.keys('home, down*2');
+    assert.deepEqual(fake.keys, ['Click KEY_HOME', 'Click KEY_DOWN', 'Click KEY_DOWN']);
+  });
+
+  it('holds a key by pressing, waiting and releasing', async () => {
+    const { tv, fake } = setup();
+    await tv.hold('KEY_POWER', 3500);
+    assert.deepEqual(fake.keys, ['Press KEY_POWER', 'Release KEY_POWER']);
+    assert.ok(fake.sleeps.includes(3500));
+  });
+
+  it('opens a new channel after the TV dropped the old one', async () => {
+    const { tv, fake } = setup();
+    await tv.key('KEY_HOME');
+    fake.sockets[0]?.close();
+    await tv.key('KEY_HOME');
+    assert.equal(fake.sockets.length, 2);
+  });
+
+  it('keeps sending keys after one of them failed', async () => {
+    const { tv, fake } = setup();
+    fake.acceptSockets = false;
+    const first = tv.key('KEY_1');
+    (await fake.socket(0)).fail(new Error('ECONNREFUSED'));
+    await assert.rejects(first, /ECONNREFUSED/);
+    fake.acceptSockets = true;
+    await tv.key('KEY_2');
+    assert.deepEqual(fake.keys, ['Click KEY_2']);
+  });
+
+  it('types text into the TV as base64', async () => {
+    const { tv, fake } = setup();
+    await tv.text('søg');
+    assert.deepEqual(paramsOf(fake.sockets[0]?.sent[0]), {
+      Cmd: Buffer.from('søg').toString('base64'), DataOfCmd: 'base64', TypeOfRemote: 'SendInputString',
+    });
+  });
+});
+
+describe('apps', () => {
+  it('lists the installed apps the TV reports on the remote channel', async () => {
+    const { tv, fake } = setup();
+    const listed = tv.apps();
+    const socket = await fake.socket(0);
+    await new Promise(setImmediate);
+    await new Promise(setImmediate);
+    socket.receive({
+      event: 'ed.installedApp.get',
+      data: { data: [{ appId: '111299001912', app_type: 2, name: 'YouTube' }] },
+    });
+    assert.deepEqual(await listed, [{ id: '111299001912', name: 'YouTube', type: 2 }]);
+  });
+
+  it('probes known app ids over REST when the TV no longer answers the list request', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    fake.httpReply = (url) => (url.endsWith('/3201907018807') ? { body: '{"name":"Netflix"}' } : { status: 404 });
+    const listed = tv.apps();
+    await fake.socket(0);
+    await new Promise(setImmediate);
+    await new Promise(setImmediate);
+    test.mock.timers.tick(3000);
+    assert.deepEqual(await listed, [{ id: '3201907018807', name: 'Netflix', type: 2 }]);
+  });
+
+  it('launches a deep-link app and a native app with the right action type', async () => {
+    const { tv, fake } = setup();
+    await tv.launch({ id: '111299001912', type: 2 });
+    await tv.launch({ id: 'org.tizen.browser', type: 4 }, 'https://example.com');
+    const [first, second] = fake.sockets[0]?.sent ?? [];
+    assert.deepEqual(paramsOf(first)['data'], { action_type: 'DEEP_LINK', appId: '111299001912', metaTag: '' });
+    assert.deepEqual(paramsOf(second)['data'], {
+      action_type: 'NATIVE_LAUNCH', appId: 'org.tizen.browser', metaTag: 'https://example.com',
+    });
+  });
+
+  it('reads whether an app is running, and closes it, over REST', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '{"running":true,"visible":true}' });
+    assert.equal(await tv.appRunning('111299001912'), true);
+    await tv.closeApp('111299001912');
+    assert.equal(fake.httpRequests[1]?.request.method, 'DELETE');
+    assert.equal(fake.httpRequests[1]?.url, 'http://10.0.0.2:8001/api/v2/applications/111299001912');
+  });
+
+  it('reports an app that is not installed as not running', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ status: 404 });
+    assert.equal(await tv.appRunning('nope'), false);
+  });
+});
+
+describe('art requests', () => {
+  it('resolves with the reply that carries the request id', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ event: 'artmode_status', value: 'on' });
+    assert.equal(await tv.artMode(), true);
+    assert.equal(fake.artRequests[0]?.['request'], 'get_artmode_status');
+    assert.equal(fake.artRequests[0]?.['id'], fake.artRequests[0]?.['request_id']);
+    assert.match(fake.sockets[0]?.url ?? '', /com\.samsung\.art-app/);
+  });
+
+  it('reads art mode from the status field that art API 5 sends', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ event: 'artmode_status', status: 'off' });
+    assert.equal(await tv.artMode(), false);
+  });
+
+  it('waits for the channel to be ready before it sends', async () => {
+    const { tv, fake } = setup();
+    fake.acceptSockets = false;
+    fake.artReply = () => ({ value: 'on' });
+    const mode = tv.artMode();
+    const socket = await fake.socket(0);
+    socket.receive({ event: 'ms.channel.connect', data: {} });
+    await new Promise(setImmediate);
+    assert.equal(socket.sent.length, 0);
+    socket.receive({ event: 'ms.channel.ready', data: {} });
+    assert.equal(await mode, true);
+  });
+
+  it('rejects with the error code the TV sends', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ event: 'error', error_code: '-9' });
+    await assert.rejects(tv.art('get_nothing'), /get_nothing.*-9/);
+  });
+
+  it('rejects when the TV does not answer in time', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    const reply = tv.art('get_artmode_status');
+    const socket = await fake.socket(0);
+    while (socket.sent.length === 0) await new Promise(setImmediate);
+    test.mock.timers.tick(5000);
+    await assert.rejects(reply, /did not answer get_artmode_status/);
+  });
+
+  it('emits the events the TV pushes on its own', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ value: 'off' });
+    await tv.artMode();
+    const events: string[] = [];
+    tv.on('art', (message) => events.push(message.event));
+    fake.sockets[0]?.receiveArt({ event: 'art_mode_changed', status: 'on' });
+    assert.deepEqual(events, ['art_mode_changed']);
+  });
+
+  it('turns art mode on with the words on and off, never booleans', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ event: 'artmode_status', value: 'on' });
+    await tv.setArtMode(true);
+    assert.equal(fake.artRequests[0]?.['value'], 'on');
+  });
+
+  it('accepts an art_mode_changed event in place of a reply', async () => {
+    const { tv, fake } = setup();
+    const changed = tv.setArtMode(false);
+    const socket = await fake.socket(0);
+    while (socket.sent.length === 0) await new Promise(setImmediate);
+    socket.receiveArt({ event: 'art_mode_changed', status: 'off' });
+    await changed;
+    assert.equal(fake.artRequests[0]?.['value'], 'off');
+  });
+
+  it('lists artworks from the nested content list', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ content_list: '[{"content_id":"MY-F0001","category_id":"MY-C0002"}]' });
+    assert.deepEqual(await tv.artworks('MY-C0002'), [{ content_id: 'MY-F0001', category_id: 'MY-C0002' }]);
+    assert.equal(fake.artRequests[0]?.['category'], 'MY-C0002');
+  });
+
+  it('selects an artwork and shows it', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({});
+    await tv.selectArtwork('MY-F0001');
+    assert.deepEqual(
+      { request: fake.artRequests[0]?.['request'], content_id: fake.artRequests[0]?.['content_id'], show: fake.artRequests[0]?.['show'] },
+      { request: 'select_image', content_id: 'MY-F0001', show: true },
+    );
+  });
+
+  it('reads the art settings as one record', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({
+      data: '[{"item":"brightness","value":"4"},{"item":"motion_timer","value":"off"}]',
+    });
+    assert.deepEqual(await tv.artSettings(), { brightness: '4', motion_timer: 'off' });
+  });
+
+  it('falls back to the single brightness getter of art APIs before 4.x', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'get_brightness'
+      ? { value: '7' }
+      : { event: 'error', error_code: '-9' });
+    assert.deepEqual(await tv.artSettings(), { brightness: '7' });
+  });
+
+  it('sets one art setting by its name', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({});
+    await tv.setArtSetting('brightness', 5);
+    assert.deepEqual(
+      { request: fake.artRequests[0]?.['request'], value: fake.artRequests[0]?.['value'] },
+      { request: 'set_brightness', value: '5' },
+    );
+  });
+
+  it('sets the slideshow, and falls back to auto rotation on Frames up to 2021', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'set_auto_rotation_status'
+      ? {}
+      : { event: 'error', error_code: '-9' });
+    await tv.setSlideshow({ minutes: 60, category: 'MY-C0002', shuffle: true });
+    assert.deepEqual(fake.artRequests.map((request) => request['request']), ['set_slideshow_status', 'set_auto_rotation_status']);
+    assert.deepEqual(
+      { value: fake.artRequests[1]?.['value'], category_id: fake.artRequests[1]?.['category_id'], type: fake.artRequests[1]?.['type'] },
+      { value: '60', category_id: 'MY-C0002', type: 'shuffleslideshow' },
+    );
+  });
+
+  it('turns the slideshow off with zero minutes', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({});
+    await tv.setSlideshow({ minutes: 0, category: 'MY-C0002', shuffle: false });
+    assert.equal(fake.artRequests[0]?.['value'], 'off');
+    assert.equal(fake.artRequests[0]?.['type'], 'slideshow');
+  });
+});
+
+describe('art file transfer', () => {
+  const connection = '{"ip":"10.0.0.2","port":"51317","key":"secret","secured":true}';
+
+  it('uploads an image over the side socket and resolves with its content id', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'send_image' ? { conn_info: connection } : {});
+    const image = Buffer.from('jpeg bytes');
+    const uploaded = tv.upload(image, { fileType: 'jpeg', matte: 'shadowbox_polar' });
+    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
+    assert.equal(await uploaded, 'MY-F0042');
+
+    const request = fake.artRequests[0] ?? {};
+    assert.equal(request['file_type'], 'jpg');
+    assert.equal(request['file_size'], image.length);
+    assert.equal(request['matte_id'], 'shadowbox_polar');
+    assert.equal((request['conn_info'] as Json)['id'], request['id']);
+    assert.equal(request['id'], request['request_id']);
+
+    const sent = fake.sentFiles[0];
+    assert.deepEqual(sent?.connection, { ip: '10.0.0.2', port: 51317, key: 'secret', secured: true });
+    const [file] = decodeTransfer(sent?.frame ?? Buffer.alloc(0));
+    assert.equal(file?.header['secKey'], 'secret');
+    assert.equal(file?.data.toString(), 'jpeg bytes');
+  });
+
+  it('waits a second before opening a secured socket, which a 2022 Frame resets otherwise', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'send_image' ? { conn_info: connection } : {});
+    const uploaded = tv.upload(Buffer.from('x'));
+    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    assert.deepEqual(fake.sleeps, [1000]);
+    fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
+    await uploaded;
+  });
+
+  it('downloads the thumbnail of an artwork', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ conn_info: connection });
+    fake.receivedFile = encodeTransfer({ fileLength: 5, fileType: 'jpg', num: 0, total: 1 }, Buffer.from('thumb'));
+    const thumbnail = await tv.thumbnail('MY-F0001');
+    assert.equal(thumbnail.data.toString(), 'thumb');
+    assert.equal(thumbnail.header.fileType, 'jpg');
+    assert.equal(fake.artRequests[0]?.['request'], 'get_thumbnail_list');
+    assert.deepEqual(fake.artRequests[0]?.['content_id_list'], [{ content_id: 'MY-F0001' }]);
+  });
+
+  it('fails when the TV sends no thumbnail', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ conn_info: connection });
+    await assert.rejects(tv.thumbnail('MY-F0001'), /no thumbnail/);
+  });
+});
+
+describe('UPnP volume', () => {
+  it('reads volume and mute', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '<CurrentVolume>12</CurrentVolume><CurrentMute>1</CurrentMute>' });
+    assert.equal(await tv.volume(), 12);
+    assert.equal(await tv.muted(), true);
+    assert.equal(fake.httpRequests[0]?.url, 'http://10.0.0.2:9197/upnp/control/RenderingControl1');
+  });
+
+  it('sets volume as a whole number and mute as 0 or 1', async () => {
+    const { tv, fake } = setup();
+    await tv.setVolume(19.6);
+    await tv.setMuted(false);
+    assert.match(fake.httpRequests[0]?.request.body ?? '', /<DesiredVolume>20<\/DesiredVolume>/);
+    assert.match(fake.httpRequests[1]?.request.body ?? '', /<DesiredMute>0<\/DesiredMute>/);
+  });
+
+  it('fails when the TV refuses the request', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ status: 500 });
+    await assert.rejects(tv.setVolume(5), /SetVolume/);
+  });
+});
+
+describe('IP Control', () => {
+  it('sends its access token with every call and returns the result', async () => {
+    const { tv, fake } = setup({ ipControlToken: 'abc' });
+    fake.rpcReply = () => ({ result: { inputSource: 'HDMI1' } });
+    assert.deepEqual(await tv.ipControl('getTVStates'), { inputSource: 'HDMI1' });
+    assert.deepEqual(fake.rpcRequests[0], { jsonrpc: '2.0', id: 1, method: 'getTVStates', params: { AccessToken: 'abc' } });
+  });
+
+  it('rejects with the code of a JSON-RPC error', async () => {
+    const { tv, fake } = setup({ ipControlToken: 'abc' });
+    fake.rpcReply = () => ({ error: { code: -32601, message: 'Method not found' } });
+    await assert.rejects(tv.ipControl('inputSourceControl', { inputSource: 'HDMI1' }), { code: -32601 });
+  });
+
+  it('refuses to call without a token, so the TV never shows a surprise prompt', async () => {
+    const { tv, fake } = setup();
+    await assert.rejects(tv.ipControl('getTVStates'), /not paired/);
+    assert.equal(fake.rpcRequests.length, 0);
+  });
+
+  it('pairs by asking for a token without sending one, and keeps it', async () => {
+    const { tv, fake } = setup({ ipControlToken: 'stale' });
+    fake.rpcReply = () => ({ result: { AccessToken: 'fresh' } });
+    assert.equal(await tv.pairIpControl(), 'fresh');
+    assert.deepEqual(fake.rpcRequests[0]?.['params'], {});
+    assert.equal(tv.ipControlToken, 'fresh');
+  });
+});
+
+describe('Wake-on-LAN', () => {
+  it('sends the magic packet three times to the broadcast addresses and the TV itself', async () => {
+    const { tv, fake } = setup();
+    await tv.wake('80:8a:bd:c8:83:3d');
+    assert.equal(fake.datagrams.length, 3);
+    assert.equal(fake.datagrams[0]?.port, 9);
+    assert.equal(fake.datagrams[0]?.packet.length, 102);
+    assert.deepEqual(fake.datagrams[0]?.addresses, ['255.255.255.255', '10.0.0.255', '10.0.0.2']);
+  });
+});
