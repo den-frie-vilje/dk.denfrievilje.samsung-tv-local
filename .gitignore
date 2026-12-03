@@ -5,3 +5,5 @@ env.json
 # written by Homey compose from .homeycompose/drivers
 drivers/*/pair/
 drivers/*/repair/
+# Ole's original photos stay out of git until he decides otherwise
+art/photos/
