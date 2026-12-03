@@ -520,6 +520,30 @@ describe('UPnP volume', () => {
   });
 });
 
+describe('playing a URL on the TV renderer', () => {
+  it('hands the URL and its description to AVTransport, then plays it', async () => {
+    const { tv, fake } = setup();
+    await tv.playUrl('http://10.0.0.5/v.mp4', { mimeType: 'video/mp4', title: 'Printer' });
+    const calls = fake.httpRequests.map((call) => [call.url, call.request.headers?.['SOAPAction']]);
+    assert.deepEqual(calls, [
+      ['http://10.0.0.2:9197/upnp/control/AVTransport1', '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"'],
+      ['http://10.0.0.2:9197/upnp/control/AVTransport1', '"urn:schemas-upnp-org:service:AVTransport:1#Play"'],
+    ]);
+  });
+
+  it('stops what the renderer plays', async () => {
+    const { tv, fake } = setup();
+    await tv.stopPlayback();
+    assert.equal(fake.httpRequests[0]?.request.headers?.['SOAPAction'], '"urn:schemas-upnp-org:service:AVTransport:1#Stop"');
+  });
+
+  it('reports the UPnP error the TV sends when it refuses a URL', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ status: 500, body: '<s:Fault><detail><UPnPError><errorCode>714</errorCode><errorDescription>Illegal MIME-type</errorDescription></UPnPError></detail></s:Fault>' });
+    await assert.rejects(tv.playUrl('rtsp://x/', { mimeType: 'video/mp4', title: 'X' }), /714.*Illegal MIME-type/);
+  });
+});
+
 describe('IP Control', () => {
   it('sends its access token with every call and returns the result', async () => {
     const { tv, fake } = setup({ ipControlToken: 'abc' });

@@ -13,7 +13,9 @@ import {
   parseArtMessage,
   parseKeySequence,
   parseNested,
+  mediaMetadata,
   soapRequest,
+  transportRequest,
   soapValue,
 } from '../lib/protocol.mts';
 
@@ -189,6 +191,43 @@ describe('SOAP', () => {
 
   it('throws when the value is missing', () => {
     assert.throws(() => soapValue('<s:Body/>', 'CurrentVolume'), /CurrentVolume/);
+  });
+});
+
+describe('media for the TV renderer', () => {
+  it('describes a video URL as a DIDL-Lite item with its MIME type, escaping the URL', () => {
+    const didl = mediaMetadata({ url: 'http://10.0.0.5:1984/api/stream.mp4?src=printer&x=1', mimeType: 'video/mp4', title: 'Printer' });
+    assert.match(didl, /^<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0\/DIDL-Lite\/"/);
+    assert.match(didl, /<upnp:class>object\.item\.videoItem<\/upnp:class>/);
+    assert.match(didl, /<res protocolInfo="http-get:\*:video\/mp4:\*">http:\/\/10\.0\.0\.5:1984\/api\/stream\.mp4\?src=printer&amp;x=1<\/res>/);
+    assert.match(didl, /<dc:title>Printer<\/dc:title>/);
+  });
+
+  it('describes an image as a photo', () => {
+    const didl = mediaMetadata({ url: 'http://10.0.0.4/api/image/abc', mimeType: 'image/jpeg', title: 'Message' });
+    assert.match(didl, /<upnp:class>object\.item\.imageItem\.photo<\/upnp:class>/);
+  });
+
+  it('describes audio as a music track', () => {
+    assert.match(mediaMetadata({ url: 'http://x/a.mp3', mimeType: 'audio/mpeg', title: 'Radio' }), /object\.item\.audioItem\.musicTrack/);
+  });
+
+  it('escapes the title', () => {
+    assert.match(mediaMetadata({ url: 'http://x/', mimeType: 'video/mp4', title: 'Tom & <Jerry>' }), /Tom &amp; &lt;Jerry&gt;/);
+  });
+
+  it('builds an AVTransport request that carries the URL and its description, escaped once more inside SOAP', () => {
+    const didl = mediaMetadata({ url: 'http://x/v.mp4?a=1&b=2', mimeType: 'video/mp4', title: 'V' });
+    const request = transportRequest('SetAVTransportURI', { CurrentURI: 'http://x/v.mp4?a=1&b=2', CurrentURIMetaData: didl });
+    assert.equal(request.headers['SOAPAction'], '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"');
+    assert.match(request.body, /<InstanceID>0<\/InstanceID><CurrentURI>http:\/\/x\/v\.mp4\?a=1&amp;b=2<\/CurrentURI>/);
+    assert.match(request.body, /<CurrentURIMetaData>&lt;DIDL-Lite /);
+    assert.doesNotMatch(request.body, /<Channel>/);
+  });
+
+  it('builds Play with its speed and Stop with nothing else', () => {
+    assert.match(transportRequest('Play', { Speed: '1' }).body, /<u:Play xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0<\/InstanceID><Speed>1<\/Speed><\/u:Play>/);
+    assert.match(transportRequest('Stop').body, /<u:Stop xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0<\/InstanceID><\/u:Stop>/);
   });
 });
 

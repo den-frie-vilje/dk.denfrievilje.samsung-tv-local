@@ -154,6 +154,47 @@ export function soapRequest(action: string, argumentsXml = '') {
   };
 }
 
+const AV_TRANSPORT = 'urn:schemas-upnp-org:service:AVTransport:1';
+
+const escapeXml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export interface Media {
+  readonly url: string;
+  readonly mimeType: string;
+  readonly title: string;
+}
+
+/** The DIDL-Lite description a UPnP renderer reads to know what a URL holds. */
+export function mediaMetadata({ url, mimeType, title }: Media): string {
+  const kind = mimeType.split('/')[0];
+  const upnpClass = kind === 'image' ? 'object.item.imageItem.photo'
+    : kind === 'audio' ? 'object.item.audioItem.musicTrack'
+      : 'object.item.videoItem';
+  return '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" '
+    + 'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="-1" restricted="1">'
+    + `<dc:title>${escapeXml(title)}</dc:title><upnp:class>${upnpClass}</upnp:class>`
+    + `<res protocolInfo="http-get:*:${escapeXml(mimeType)}:*">${escapeXml(url)}</res></item></DIDL-Lite>`;
+}
+
+/** An AVTransport call; each argument's text is escaped, so the DIDL-Lite description travels as text. */
+export function transportRequest(action: string, args: Readonly<Record<string, string>> = {}) {
+  const argumentsXml = Object.entries(args).map(([name, value]) => `<${name}>${escapeXml(value)}</${name}>`).join('');
+  return {
+    headers: { 'Content-Type': 'text/xml; charset="utf-8"', SOAPAction: `"${AV_TRANSPORT}#${action}"` },
+    body: '<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+      + 's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
+      + `<u:${action} xmlns:u="${AV_TRANSPORT}"><InstanceID>0</InstanceID>${argumentsXml}</u:${action}></s:Body></s:Envelope>`,
+  };
+}
+
+/** The error code and description in a UPnP fault, for a message people can act on. */
+export function upnpFault(xml: string): string | null {
+  const code = /<errorCode>([^<]*)</.exec(xml)?.[1];
+  if (code === undefined) return null;
+  const description = /<errorDescription>([^<]*)</.exec(xml)?.[1];
+  return description ? `${code} ${description}` : code;
+}
+
 export function soapValue(xml: string, tag: string): string {
   const value = new RegExp(`<${tag}>([^<]*)<`).exec(xml)?.[1];
   if (value === undefined) throw new Error(`The TV's reply has no ${tag}.`);

@@ -15,10 +15,13 @@ import {
   parseArtMessage,
   parseKeySequence,
   parseNested,
+  mediaMetadata,
   soapRequest,
   soapValue,
+  transportRequest,
+  upnpFault,
 } from './protocol.mts';
-import type { ArtMessage, ChannelMessage, DeviceInfo, KeyCommand, TransferFile } from './protocol.mts';
+import type { ArtMessage, ChannelMessage, DeviceInfo, KeyCommand, Media, TransferFile } from './protocol.mts';
 import { networkTransports } from './transports.mts';
 import type { TransferConnection, Transports, TvSocket } from './transports.mts';
 
@@ -565,6 +568,32 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     });
     if (!response.ok) throw new Error(`The TV refused ${action}.`);
     return response.text();
+  }
+
+  // --- UPnP AVTransport, port 9197: the TV's media renderer ---
+
+  private async transport(action: string, args: Readonly<Record<string, string>> = {}): Promise<string> {
+    const response = await this.transports.http(`http://${this.address}:9197/upnp/control/AVTransport1`, {
+      method: 'POST',
+      timeout: 10_000,
+      ...transportRequest(action, args),
+    });
+    const body = await response.text();
+    if (!response.ok) {
+      const fault = upnpFault(body);
+      throw new Error(`The TV refused ${action}${fault ? ` (${fault})` : ''}.`);
+    }
+    return body;
+  }
+
+  /** Plays a URL on the TV's own media renderer: the TV fetches it over HTTP. */
+  async playUrl(url: string, media: Omit<Media, 'url'>): Promise<void> {
+    await this.transport('SetAVTransportURI', { CurrentURI: url, CurrentURIMetaData: mediaMetadata({ url, ...media }) });
+    await this.transport('Play', { Speed: '1' });
+  }
+
+  async stopPlayback(): Promise<void> {
+    await this.transport('Stop');
   }
 
   async volume(): Promise<number> {
