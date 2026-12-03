@@ -9,3 +9,5 @@ drivers/*/repair/
 art/photos/
 art/build/
 .venv/
+# fetched by tools/fonts.py
+art/sources/fonts/
