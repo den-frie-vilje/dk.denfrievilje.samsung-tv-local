@@ -642,6 +642,12 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return soapValue(await this.transport('GetTransportInfo'), 'CurrentTransportState');
   }
 
+  /** The URL the renderer holds now, or an empty string. */
+  async currentMediaUrl(): Promise<string> {
+    return soapValue(await this.transport('GetMediaInfo'), 'CurrentURI')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  }
+
   async stopPlayback(): Promise<void> {
     await this.transport('Stop');
   }

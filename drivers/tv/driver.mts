@@ -109,6 +109,10 @@ function candidateController(candidate: PairingCandidate, translate: (key: strin
     now: () => Date.now(),
     onArtworkChanged: () => undefined,
     translate,
+    // a TV that is not a Homey device yet shows no messages
+    drawMessage: () => Promise.reject(new Error('Not paired.')),
+    publish: () => Promise.reject(new Error('Not paired.')),
+    later: () => undefined,
   });
 }
 

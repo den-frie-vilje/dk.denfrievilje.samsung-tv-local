@@ -20,6 +20,12 @@ export interface TvControllerOptions {
   onArtworkChanged(artwork: Artwork, changed: boolean): void;
   /** Homey's translation of a key in locales/<language>.json. */
   translate(key: string): string;
+  /** The message as a PNG picture. */
+  drawMessage(text: string): Promise<Buffer>;
+  /** Serves bytes to the TV and gives their address, for `lifetime` milliseconds. */
+  publish(bytes: Buffer, type: string, extension: string, lifetime: number): Promise<string>;
+  /** Runs `run` once after `milliseconds`, without holding up the caller. */
+  later(milliseconds: number, run: () => Promise<void>): void;
 }
 
 /** Whether a Frame should come up showing television or art. */
@@ -31,6 +37,7 @@ const TURN_ON_WITHIN = 30_000;
 const WAKE_EVERY = 5;
 const ART_MODE_ATTEMPTS = 5;
 const SECONDS_TO_SETTLE = 4;
+const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
 /** The capabilities a TV's Homey device gets, in the order Homey shows them. */
@@ -371,6 +378,33 @@ export class TvController {
       if (!(await this.powered())) return false;
     }
     return true;
+  }
+
+  // --- Messages: a TV has no overlay, so a message replaces the picture for a while ---
+
+  /** Shows the message for `seconds`, on a TV that is on; a TV that is off stays off, as nobody would see it. */
+  async showMessage(text: string, seconds: number): Promise<void> {
+    if (!(await this.powered())) return;
+    const artMode = this.has('art_mode') && await this.tv.artMode().catch(() => false);
+    const png = await this.options.drawMessage(text);
+    if (artMode) return this.showMessageAsArt(png, seconds);
+    const url = await this.options.publish(png, 'image/png', 'png', seconds * 1000 + MESSAGE_GRACE);
+    await this.tv.playUrl(url, { mimeType: 'image/png', title: text });
+    this.options.later(seconds * 1000, async () => {
+      // only if the message is still up: by now the TV may play something else
+      if (await this.tv.currentMediaUrl().catch(() => null) === url) await this.tv.stopPlayback();
+    });
+  }
+
+  /** A Frame in art mode shows the message as an artwork, and the artwork before it afterwards. */
+  private async showMessageAsArt(png: Buffer, seconds: number): Promise<void> {
+    const previous = await this.tv.currentArtwork();
+    const message = await this.tv.upload(png, { fileType: 'png' });
+    await this.tv.selectArtwork(message);
+    this.options.later(seconds * 1000, async () => {
+      await this.tv.selectArtwork(previous.content_id);
+      await this.tv.deleteArtwork(message);
+    });
   }
 
   async setArtBrightness(brightness: number): Promise<void> {

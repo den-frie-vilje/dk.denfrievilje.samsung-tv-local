@@ -37,6 +37,16 @@ class FakeHost implements TvHost {
 
 }
 
+const quietOptions = {
+  sleep: async () => undefined,
+  now: () => 0,
+  onArtworkChanged: () => undefined,
+  translate: (key: string) => key,
+  drawMessage: async () => Buffer.alloc(0),
+  publish: async () => 'http://10.0.0.4/media/x.png',
+  later: () => undefined,
+};
+
 const FRAME = ['onoff', 'volume_set', 'volume_mute', 'art_mode', 'off_shows_art', 'art_brightness', 'media_input'];
 
 interface Scene {
@@ -95,6 +105,8 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
   const tv = new SamsungTv({ address: '10.0.0.2', token: '111', ipControlToken: null, ...tokens }, fake);
   const artworks: Artwork[] = [];
   const changes: boolean[] = [];
+  const published: { url: string; type: string; lifetime: number }[] = [];
+  const pending: (() => Promise<void>)[] = [];
   const controller = new TvController(tv, host, {
     sleep: (milliseconds) => fake.sleep(milliseconds),
     now: () => fake.now(),
@@ -103,8 +115,15 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
       changes.push(changed);
     },
     translate: (key) => key,
+    drawMessage: async (text) => Buffer.from(`png:${text}`),
+    publish: async (_bytes, type, extension, lifetime) => {
+      const url = `http://10.0.0.4:40000/media/${published.length}.${extension}`;
+      published.push({ url, type, lifetime });
+      return url;
+    },
+    later: (_milliseconds, run) => { pending.push(run); },
   });
-  return { fake, world, host, tv, controller, artworks, changes };
+  return { fake, world, host, tv, controller, artworks, changes, published, pending };
 }
 
 describe('capabilitiesFor', () => {
@@ -505,6 +524,67 @@ describe('art mode', () => {
   });
 });
 
+describe('messages', () => {
+  const mediaUrl = (fake: FakeTransports) => fake.httpRequests
+    .find((call) => call.request.headers?.['SOAPAction']?.includes('SetAVTransportURI'))?.request.body ?? '';
+
+  it('leaves a TV that is off alone, drawing nothing', async () => {
+    const { controller, published, fake } = setup(['onoff'], { power: 'standby' });
+    await controller.showMessage('Godnat', 10);
+    assert.equal(published.length, 0);
+    assert.equal(mediaUrl(fake), '');
+  });
+
+  it('shows the message as a picture on a TV that shows television, for as long as asked', async () => {
+    const { controller, published, pending, fake } = setup(FRAME);
+    await controller.showMessage('Godnat', 10);
+    assert.equal(published[0]?.type, 'image/png');
+    assert.ok((published[0]?.lifetime ?? 0) >= 10_000);
+    assert.match(mediaUrl(fake), /http:\/\/10\.0\.0\.4:40000\/media\/0\.png/);
+    assert.match(mediaUrl(fake), /image\/png/);
+    assert.equal(pending.length, 1);
+  });
+
+  it('takes the picture away afterwards, when it is still on the screen', async () => {
+    const { controller, pending, fake } = setup(['onoff']);
+    await controller.showMessage('Godnat', 10);
+    fake.httpReply = (_url, request) => (request.headers?.['SOAPAction']?.includes('GetMediaInfo')
+      ? { body: '<CurrentURI>http://10.0.0.4:40000/media/0.png</CurrentURI>' }
+      : { body: '' });
+    const before = fake.httpRequests.length;
+    await pending[0]?.();
+    assert.ok(fake.httpRequests.slice(before).some((call) => call.request.headers?.['SOAPAction']?.includes('#Stop')));
+  });
+
+  it('leaves the screen alone afterwards when something else plays by then', async () => {
+    const { controller, pending, fake } = setup(['onoff']);
+    await controller.showMessage('Godnat', 10);
+    fake.httpReply = () => ({ body: '<CurrentURI>http://10.0.0.5/film.mp4</CurrentURI>' });
+    const before = fake.httpRequests.length;
+    await pending[0]?.();
+    assert.ok(!fake.httpRequests.slice(before).some((call) => call.request.headers?.['SOAPAction']?.includes('#Stop')));
+  });
+
+  it('shows the message as artwork on a Frame in art mode, then brings back the artwork before it', async () => {
+    const { controller, pending, fake } = setup(FRAME, { artMode: true });
+    const artReply = fake.artReply;
+    fake.artReply = (request) => (request['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : artReply(request));
+    const shown = controller.showMessage('Godnat', 10);
+    await until(() => fake.sentFiles.length > 0);
+    fake.sockets.find((socket) => socket.url.includes('art-app'))?.receiveArt({ event: 'image_added', content_id: 'MY_F0099' });
+    await shown;
+    const requests = () => fake.artRequests.map((request) => `${String(request['request'])} ${String(request['content_id'] ?? '')}`);
+    assert.ok(requests().includes('select_image MY_F0099'));
+    assert.equal(fake.artRequests.find((request) => request['request'] === 'send_image')?.['file_type'], 'png');
+    await pending[0]?.();
+    assert.ok(requests().includes('select_image MY-F0001'));
+    assert.ok(fake.artRequests.some((request) => request['request'] === 'delete_image_list'
+      && JSON.stringify(request['content_id_list']).includes('MY_F0099')));
+  });
+});
+
 describe('volume and input', () => {
   it('sets the volume from a fraction and mirrors it', async () => {
     const { controller, world, host } = setup(FRAME);
@@ -600,7 +680,7 @@ describe('pairing', () => {
     fake.httpReply = () => ({ body: '{"device":{}}' });
     const host = new FakeHost(['onoff']);
     const tv = new SamsungTv({ address: '10.0.0.2', token: null, secure: false }, fake);
-    const controller = new TvController(tv, host, { sleep: async () => undefined, now: () => 0, onArtworkChanged: () => undefined, translate: (key) => key });
+    const controller = new TvController(tv, host, { ...quietOptions });
     await controller.poll();
     assert.equal(host.unavailable, null);
     assert.deepEqual(controller.pairing, { paired: true, ipControl: 'unsupported' });
@@ -633,7 +713,7 @@ describe('pairing', () => {
     const store: Record<string, unknown> = { address: '10.0.0.2', secure: true };
     const host = memoryHost(['onoff', 'media_input'], store);
     const tv = new SamsungTv({ address: '10.0.0.2', token: null }, fake);
-    const controller = new TvController(tv, host, { sleep: async () => undefined, now: () => 0, onArtworkChanged: () => undefined, translate: (key) => key });
+    const controller = new TvController(tv, host, { ...quietOptions });
     fake.acceptSockets = false;
     const paired = controller.pairAgain();
     (await fake.socket(0)).accept({ token: 42 });

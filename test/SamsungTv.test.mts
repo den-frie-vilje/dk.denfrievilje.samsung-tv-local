@@ -553,6 +553,12 @@ describe('playing a URL on the TV renderer', () => {
     assert.equal(action(fake.httpRequests.at(-1) ?? { request: {} }), 'Play');
   });
 
+  it('tells which URL the renderer holds, unescaped', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '<CurrentURI>http://10.0.0.4/a?b=1&amp;c=2</CurrentURI>' });
+    assert.equal(await tv.currentMediaUrl(), 'http://10.0.0.4/a?b=1&c=2');
+  });
+
   it('stops what the renderer plays', async () => {
     const { tv, fake } = setup();
     await tv.stopPlayback();

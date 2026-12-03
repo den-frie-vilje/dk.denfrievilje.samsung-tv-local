@@ -46,6 +46,9 @@ function setup() {
     now: () => fake.now(),
     onArtworkChanged: () => undefined,
     translate: (key) => key,
+    drawMessage: async (text) => Buffer.from(text),
+    publish: async () => 'http://10.0.0.4:40000/media/m.png',
+    later: () => undefined,
   });
   const context: FlowContext = { tv, controller, random: () => 0 };
   const requests = () => fake.artRequests.map((request) => request['request']);
@@ -201,6 +204,18 @@ describe('media cards', () => {
     const { context, fake } = setup();
     await run('stop_playback', context, {});
     assert.match(fake.httpRequests[0]?.request.headers?.['SOAPAction'] ?? '', /#Stop/);
+  });
+});
+
+describe('message card', () => {
+  it('shows the message for the seconds asked, within sensible bounds', async () => {
+    const { context, controller } = setup();
+    const shown: [string, number][] = [];
+    controller.showMessage = async (text: string, seconds: number) => { shown.push([text, seconds]); };
+    await run('show_message', context, { text: 'Godnat', seconds: 10 });
+    await run('show_message', context, { text: 'Kort', seconds: 0 });
+    await run('show_message', context, { text: 'Lang', seconds: 99999 });
+    assert.deepEqual(shown, [['Godnat', 10], ['Kort', 3], ['Lang', 600]]);
   });
 });
 

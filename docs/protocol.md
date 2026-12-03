@@ -23,6 +23,7 @@ On a QE43LS03BAUXXC (2022 Frame, wired, art API 6.0.0.0), 2026-12-03, with `tool
 | Thumbnail | `get_thumbnail_list` over the TLS side socket; the header's numbers arrive as strings and `fileType` is `jpeg`. |
 | UPnP volume | With the TV's own speaker: `SetVolume` and `SetMute` take effect and read back at once. With an external speaker selected the TV answers success and changes nothing. |
 | Media renderer | `GetProtocolInfo` lists about 30 types, among them `video/mp4`, MPEG-TS (`video/vnd.dlna.mpeg-tts`, `video/mpeg`), `image/jpeg` and `image/png`; no HLS type. Pushed with `SetAVTransportURI` and `Play`, an MP4, a JPEG and a live HLS playlist all played; the TV sends HEAD before each GET, and plays HLS whether it is announced as `application/x-mpegurl` or as MPEG-TS. `Stop` returns the transport to `STOPPED`. |
+| Messages | A PNG drawn on the Homey (resvg WebAssembly with Inter; Node 22.23.5 on Homey Pro) and served from the app's own HTTP server at `http://<homey>:<port>/media/<id>.png` played through the renderer and was stopped after its seconds. In art mode the same picture went up as an artwork, and the previous artwork returned. |
 | IP Control | `createAccessToken`, `getTVStates`, `inputSourceControl` (read, and set to a connected input), `powerControl` off and on. Selecting an input with nothing connected answers "Server error". After `powerOn` the Frame comes up in art mode. In art mode on this firmware `getTVStates` still answers. |
 
 Not exercised on the set: text entry, app launch and close, the slideshow, motion and sensor

@@ -5,7 +5,9 @@ import Homey from 'homey';
 import type { FlowContext } from '../../lib/flows.mts';
 import { SamsungTv } from '../../lib/SamsungTv.mts';
 import type { Artwork } from '../../lib/SamsungTv.mts';
+import { drawPng, messageSvg } from '../../lib/message.mts';
 import { capabilitiesFor, TvController } from '../../lib/TvController.mts';
+import type SamsungTvApp from '../../app.mts';
 
 const POLL_INTERVAL = 10_000;
 const RETIRED_CAPABILITIES = ['button.pair_tv', 'button.pair_ip_control'];
@@ -32,6 +34,11 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       now: () => Date.now(),
       onArtworkChanged: (artwork, changed) => this.onArtworkChanged(artwork, changed),
       translate: (key) => this.homey.__(key),
+      drawMessage: (text) => drawPng(messageSvg(text)),
+      publish: (bytes, type, extension, lifetime) => (this.homey.app as SamsungTvApp).media.publish(bytes, type, extension, lifetime),
+      later: (milliseconds, run) => {
+        this.homey.setTimeout(() => run().catch(this.error), milliseconds);
+      },
     });
 
     // the pairing buttons of the first build moved to Repair; maintenance actions carry no Flow cards

@@ -616,6 +616,50 @@
       }
     },
     {
+      "id": "show_message",
+      "title": {
+        "en": "Show a message...",
+        "da": "Vis en besked..."
+      },
+      "titleFormatted": {
+        "en": "Show [[text]] for [[seconds]] seconds",
+        "da": "Vis [[text]] i [[seconds]] sekunder"
+      },
+      "hint": {
+        "en": "The message replaces what the TV shows while it is up; on a Frame in art mode it shows as an artwork. A TV that is off stays off.",
+        "da": "Beskeden erstatter det, TV'et viser, mens den står der; på en Frame i kunsttilstand vises den som kunstværk. Et TV, der er slukket, forbliver slukket."
+      },
+      "args": [
+        {
+          "name": "text",
+          "type": "text",
+          "title": {
+            "en": "Message",
+            "da": "Besked"
+          },
+          "placeholder": {
+            "en": "The washing is done",
+            "da": "Vasketøjet er færdigt"
+          }
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "Seconds",
+            "da": "Sekunder"
+          },
+          "min": 3,
+          "max": 600,
+          "step": 1,
+          "placeholder": {
+            "en": "10",
+            "da": "10"
+          }
+        }
+      ]
+    },
+    {
       "id": "turn_on_in_mode",
       "$filter": "capabilities=art_mode",
       "title": {
