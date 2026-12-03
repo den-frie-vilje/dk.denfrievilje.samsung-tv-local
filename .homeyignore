@@ -1,0 +1,6 @@
+# Development files that stay out of the app Homey installs; Homey already leaves out dotfiles, TypeScript sources and node_modules
+README.md
+docs/
+test/
+tools/
+tsconfig.test.json

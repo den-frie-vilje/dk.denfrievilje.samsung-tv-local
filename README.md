@@ -23,13 +23,16 @@ brightness are custom.
 
 1. Turn the TV on. For input selection, switch on IP Control on the TV first: Settings, General,
    Network, Expert Settings, IP Remote.
-2. In Homey, add a device from Samsung TV LAN and pick the TV.
-3. Choose Allow on the TV when it asks.
-4. For input selection, open the device's maintenance actions and use Pair IP Control while the TV
-   shows television, then choose Allow again.
+2. In Homey, add a device from this app and pick the TV.
+3. On the permission screen, ask the TV and choose Allow on it with its remote. Where the TV offers
+   IP Control, ask for that too, while the TV shows television, and choose Allow again.
+
+A TV that later forgets the permission shows as unavailable and says so. The same permission
+screen opens from the device's settings under Repair, which also picks up IP Control once it has
+been switched on.
 
 On The Frame, off means art mode, as on its own remote; the device's settings can make it mean
-standby.
+standby. A TV that is already off stays off.
 
 ## Development
 
