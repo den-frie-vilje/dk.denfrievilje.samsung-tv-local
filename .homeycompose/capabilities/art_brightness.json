@@ -1,6 +1,9 @@
 {
   "type": "number",
-  "title": { "en": "Art brightness" },
+  "title": {
+    "en": "Art brightness",
+    "da": "Kunstlysstyrke"
+  },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",

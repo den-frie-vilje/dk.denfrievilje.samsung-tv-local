@@ -1,5 +1,8 @@
 {
   "type": "mdns-sd",
-  "mdns-sd": { "name": "samsungmsf", "protocol": "tcp" },
+  "mdns-sd": {
+    "name": "samsungmsf",
+    "protocol": "tcp"
+  },
   "id": "{{txt.id}}"
 }

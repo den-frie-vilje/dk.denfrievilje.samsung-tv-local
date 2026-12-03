@@ -1,11 +1,20 @@
 {
   "type": "boolean",
-  "title": { "en": "Art mode" },
+  "title": {
+    "en": "Art mode",
+    "da": "Kunsttilstand"
+  },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",
   "uiQuickAction": false,
   "uiState": false,
-  "insightsTitleTrue": { "en": "Art mode turned on" },
-  "insightsTitleFalse": { "en": "Art mode turned off" }
+  "insightsTitleTrue": {
+    "en": "Art mode turned on",
+    "da": "Kunsttilstand slået til"
+  },
+  "insightsTitleFalse": {
+    "en": "Art mode turned off",
+    "da": "Kunsttilstand slået fra"
+  }
 }

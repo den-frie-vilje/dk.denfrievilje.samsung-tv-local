@@ -1,0 +1,16 @@
+{
+  "pair": {
+    "allow": "Vælg Tillad på tv'et, så Homey kan styre det.",
+    "denied": "Tv'et afviste adgang. Åbn Indstillinger, Generelt, Ekstern enhedsstyring, Styring af enhedstilslutning, Enhedsliste på tv'et, fjern Homey der, og brug så Par med tv'et igen under enhedens vedligeholdelseshandlinger.",
+    "ip_control_needs_tv_mode": "Tænd tv'et, og forlad kunsttilstand først: tv'et viser kun IP Control-beskeden, mens det viser fjernsyn."
+  },
+  "error": {
+    "did_not_turn_on": "Tv'et tændte ikke.",
+    "art_mode_not_reached": "Tv'et skiftede ikke kunsttilstand.",
+    "ip_control_not_paired": "Valg af indgang kræver IP Control. Brug Par IP Control under enhedens vedligeholdelseshandlinger.",
+    "volume_not_applied": "Tv'et beholdt sin lydstyrke. Når lyden går til en soundbar eller receiver, så brug lydstyrke op og ned i stedet.",
+    "no_artworks": "Der er ingen kunstværker i den samling.",
+    "no_image": "Flowet gav ikke dette kort noget billede."
+  },
+  "artwork": "Kunstværk"
+}

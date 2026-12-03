@@ -1,8 +1,15 @@
 {
-  "name": { "en": "Samsung TV" },
+  "name": {
+    "en": "Samsung TV",
+    "da": "Samsung-tv"
+  },
   "class": "tv",
-  "platforms": ["local"],
-  "connectivity": ["lan"],
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "lan"
+  ],
   "discovery": "samsung-tv",
   "capabilities": [
     "onoff",
@@ -19,25 +26,69 @@
     "button.pair_ip_control"
   ],
   "capabilitiesOptions": {
-    "onoff": { "uiState": true },
+    "onoff": {
+      "uiState": true
+    },
     "media_input": {
       "values": [
-        { "id": "TV", "title": { "en": "TV" } },
-        { "id": "HDMI1", "title": { "en": "HDMI 1" } },
-        { "id": "HDMI2", "title": { "en": "HDMI 2" } },
-        { "id": "HDMI3", "title": { "en": "HDMI 3" } },
-        { "id": "HDMI4", "title": { "en": "HDMI 4" } }
+        {
+          "id": "TV",
+          "title": {
+            "en": "TV",
+            "da": "Tv"
+          }
+        },
+        {
+          "id": "HDMI1",
+          "title": {
+            "en": "HDMI 1",
+            "da": "HDMI 1"
+          }
+        },
+        {
+          "id": "HDMI2",
+          "title": {
+            "en": "HDMI 2",
+            "da": "HDMI 2"
+          }
+        },
+        {
+          "id": "HDMI3",
+          "title": {
+            "en": "HDMI 3",
+            "da": "HDMI 3"
+          }
+        },
+        {
+          "id": "HDMI4",
+          "title": {
+            "en": "HDMI 4",
+            "da": "HDMI 4"
+          }
+        }
       ]
     },
     "button.pair_tv": {
       "maintenanceAction": true,
-      "title": { "en": "Pair with the TV again" },
-      "desc": { "en": "Forgets the TV's permission and asks for it again. The TV has to be on; choose Allow on it." }
+      "title": {
+        "en": "Pair with the TV again",
+        "da": "Par med tv'et igen"
+      },
+      "desc": {
+        "en": "Forgets the TV's permission and asks for it again. The TV has to be on; choose Allow on it.",
+        "da": "Glemmer tv'ets tilladelse og beder om den igen. Tv'et skal være tændt; vælg Tillad på det."
+      }
     },
     "button.pair_ip_control": {
       "maintenanceAction": true,
-      "title": { "en": "Pair IP Control" },
-      "desc": { "en": "Lets Homey select inputs and switch the TV fully off. The TV has to show television, not art; choose Allow on it. The TV keeps one IP Control pairing only, so another controller using it is signed out." }
+      "title": {
+        "en": "Pair IP Control",
+        "da": "Par IP Control"
+      },
+      "desc": {
+        "en": "Lets Homey select inputs and switch the TV fully off. The TV has to show television, not art; choose Allow on it. The TV keeps one IP Control pairing only, so another controller using it is signed out.",
+        "da": "Lader Homey vælge indgang og slukke tv'et helt. Tv'et skal vise fjernsyn, ikke kunst; vælg Tillad på det. Tv'et husker kun én IP Control-parring, så en anden styring, der bruger den, bliver logget af."
+      }
     }
   },
   "images": {
@@ -48,8 +99,13 @@
     {
       "id": "list_devices",
       "template": "list_devices",
-      "navigation": { "next": "add_devices" }
+      "navigation": {
+        "next": "add_devices"
+      }
     },
-    { "id": "add_devices", "template": "add_devices" }
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
   ]
 }

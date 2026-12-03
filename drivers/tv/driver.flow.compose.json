@@ -3,148 +3,612 @@
     {
       "id": "artwork_changed",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "The artwork changed" },
+      "title": {
+        "en": "The artwork changed",
+        "da": "Kunstværket skiftede"
+      },
       "tokens": [
-        { "name": "content_id", "type": "string", "title": { "en": "Artwork ID" }, "example": "MY-F0001" },
-        { "name": "artwork", "type": "image", "title": { "en": "Artwork" } }
+        {
+          "name": "content_id",
+          "type": "string",
+          "title": {
+            "en": "Artwork ID",
+            "da": "Kunstværkets id"
+          },
+          "example": "MY-F0001"
+        },
+        {
+          "name": "artwork",
+          "type": "image",
+          "title": {
+            "en": "Artwork",
+            "da": "Kunstværk"
+          }
+        }
       ]
     }
   ],
   "conditions": [
     {
       "id": "power_state_is",
-      "title": { "en": "The screen !{{shows|does not show}}..." },
-      "titleFormatted": { "en": "The screen !{{shows|does not show}} [[state]]" },
+      "title": {
+        "en": "The screen !{{shows|does not show}}...",
+        "da": "Skærmen !{{viser|viser ikke}}..."
+      },
+      "titleFormatted": {
+        "en": "The screen !{{shows|does not show}} [[state]]",
+        "da": "Skærmen !{{viser|viser ikke}} [[state]]"
+      },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
-          "title": { "en": "Screen" },
+          "title": {
+            "en": "Screen",
+            "da": "Skærm"
+          },
           "values": [
-            { "id": "tv", "title": { "en": "Television" } },
-            { "id": "art", "title": { "en": "Art" } },
-            { "id": "standby", "title": { "en": "Nothing, in standby" } },
-            { "id": "off", "title": { "en": "Nothing, powered down" } }
+            {
+              "id": "tv",
+              "title": {
+                "en": "Television",
+                "da": "Fjernsyn"
+              }
+            },
+            {
+              "id": "art",
+              "title": {
+                "en": "Art",
+                "da": "Kunst"
+              }
+            },
+            {
+              "id": "standby",
+              "title": {
+                "en": "Nothing, in standby",
+                "da": "Ingenting, på standby"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Nothing, powered down",
+                "da": "Ingenting, helt slukket"
+              }
+            }
           ]
         }
       ]
     },
     {
       "id": "app_is_running",
-      "title": { "en": "An app !{{is|is not}} running..." },
-      "titleFormatted": { "en": "[[app]] !{{is|is not}} running" },
-      "args": [{ "name": "app", "type": "autocomplete", "title": { "en": "App" }, "placeholder": { "en": "YouTube" } }]
+      "title": {
+        "en": "An app !{{is|is not}} running...",
+        "da": "En app !{{kører|kører ikke}}..."
+      },
+      "titleFormatted": {
+        "en": "[[app]] !{{is|is not}} running",
+        "da": "[[app]] !{{kører|kører ikke}}"
+      },
+      "args": [
+        {
+          "name": "app",
+          "type": "autocomplete",
+          "title": {
+            "en": "App",
+            "da": "App"
+          },
+          "placeholder": {
+            "en": "YouTube",
+            "da": "YouTube"
+          }
+        }
+      ]
     },
     {
       "id": "art_mode_is_on",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Art mode !{{is|is not}} on" }
+      "title": {
+        "en": "Art mode !{{is|is not}} on",
+        "da": "Kunsttilstand !{{er|er ikke}} slået til"
+      }
     }
   ],
   "actions": [
     {
       "id": "send_key",
-      "title": { "en": "Press a remote key..." },
-      "titleFormatted": { "en": "Press [[key]]" },
+      "title": {
+        "en": "Press a remote key...",
+        "da": "Tryk på en fjernbetjeningstast..."
+      },
+      "titleFormatted": {
+        "en": "Press [[key]]",
+        "da": "Tryk på [[key]]"
+      },
       "args": [
         {
           "name": "key",
           "type": "dropdown",
-          "title": { "en": "Key" },
+          "title": {
+            "en": "Key",
+            "da": "Tast"
+          },
           "values": [
-            { "id": "KEY_POWER", "title": { "en": "Power" } },
-            { "id": "KEY_HOME", "title": { "en": "Home" } },
-            { "id": "KEY_MENU", "title": { "en": "Menu" } },
-            { "id": "KEY_SOURCE", "title": { "en": "Source" } },
-            { "id": "KEY_RETURN", "title": { "en": "Back" } },
-            { "id": "KEY_EXIT", "title": { "en": "Exit" } },
-            { "id": "KEY_ENTER", "title": { "en": "Select" } },
-            { "id": "KEY_UP", "title": { "en": "Up" } },
-            { "id": "KEY_DOWN", "title": { "en": "Down" } },
-            { "id": "KEY_LEFT", "title": { "en": "Left" } },
-            { "id": "KEY_RIGHT", "title": { "en": "Right" } },
-            { "id": "KEY_VOLUP", "title": { "en": "Volume up" } },
-            { "id": "KEY_VOLDOWN", "title": { "en": "Volume down" } },
-            { "id": "KEY_MUTE", "title": { "en": "Mute" } },
-            { "id": "KEY_CHUP", "title": { "en": "Channel up" } },
-            { "id": "KEY_CHDOWN", "title": { "en": "Channel down" } },
-            { "id": "KEY_PRECH", "title": { "en": "Previous channel" } },
-            { "id": "KEY_CH_LIST", "title": { "en": "Channel list" } },
-            { "id": "KEY_GUIDE", "title": { "en": "Guide" } },
-            { "id": "KEY_INFO", "title": { "en": "Info" } },
-            { "id": "KEY_TOOLS", "title": { "en": "Tools" } },
-            { "id": "KEY_PLAY", "title": { "en": "Play" } },
-            { "id": "KEY_PAUSE", "title": { "en": "Pause" } },
-            { "id": "KEY_STOP", "title": { "en": "Stop" } },
-            { "id": "KEY_REWIND", "title": { "en": "Rewind" } },
-            { "id": "KEY_FF", "title": { "en": "Fast forward" } },
-            { "id": "KEY_RED", "title": { "en": "Red" } },
-            { "id": "KEY_GREEN", "title": { "en": "Green" } },
-            { "id": "KEY_YELLOW", "title": { "en": "Yellow" } },
-            { "id": "KEY_BLUE", "title": { "en": "Blue" } },
-            { "id": "KEY_TV", "title": { "en": "TV" } },
-            { "id": "KEY_HDMI", "title": { "en": "HDMI" } },
-            { "id": "KEY_AMBIENT", "title": { "en": "Ambient" } },
-            { "id": "KEY_MULTI_VIEW", "title": { "en": "Multi View" } },
-            { "id": "KEY_0", "title": { "en": "0" } },
-            { "id": "KEY_1", "title": { "en": "1" } },
-            { "id": "KEY_2", "title": { "en": "2" } },
-            { "id": "KEY_3", "title": { "en": "3" } },
-            { "id": "KEY_4", "title": { "en": "4" } },
-            { "id": "KEY_5", "title": { "en": "5" } },
-            { "id": "KEY_6", "title": { "en": "6" } },
-            { "id": "KEY_7", "title": { "en": "7" } },
-            { "id": "KEY_8", "title": { "en": "8" } },
-            { "id": "KEY_9", "title": { "en": "9" } }
+            {
+              "id": "KEY_POWER",
+              "title": {
+                "en": "Power",
+                "da": "Tænd/sluk"
+              }
+            },
+            {
+              "id": "KEY_HOME",
+              "title": {
+                "en": "Home",
+                "da": "Hjem"
+              }
+            },
+            {
+              "id": "KEY_MENU",
+              "title": {
+                "en": "Menu",
+                "da": "Menu"
+              }
+            },
+            {
+              "id": "KEY_SOURCE",
+              "title": {
+                "en": "Source",
+                "da": "Kilde"
+              }
+            },
+            {
+              "id": "KEY_RETURN",
+              "title": {
+                "en": "Back",
+                "da": "Tilbage"
+              }
+            },
+            {
+              "id": "KEY_EXIT",
+              "title": {
+                "en": "Exit",
+                "da": "Afslut"
+              }
+            },
+            {
+              "id": "KEY_ENTER",
+              "title": {
+                "en": "Select",
+                "da": "Vælg"
+              }
+            },
+            {
+              "id": "KEY_UP",
+              "title": {
+                "en": "Up",
+                "da": "Op"
+              }
+            },
+            {
+              "id": "KEY_DOWN",
+              "title": {
+                "en": "Down",
+                "da": "Ned"
+              }
+            },
+            {
+              "id": "KEY_LEFT",
+              "title": {
+                "en": "Left",
+                "da": "Venstre"
+              }
+            },
+            {
+              "id": "KEY_RIGHT",
+              "title": {
+                "en": "Right",
+                "da": "Højre"
+              }
+            },
+            {
+              "id": "KEY_VOLUP",
+              "title": {
+                "en": "Volume up",
+                "da": "Lydstyrke op"
+              }
+            },
+            {
+              "id": "KEY_VOLDOWN",
+              "title": {
+                "en": "Volume down",
+                "da": "Lydstyrke ned"
+              }
+            },
+            {
+              "id": "KEY_MUTE",
+              "title": {
+                "en": "Mute",
+                "da": "Lydløs"
+              }
+            },
+            {
+              "id": "KEY_CHUP",
+              "title": {
+                "en": "Channel up",
+                "da": "Kanal op"
+              }
+            },
+            {
+              "id": "KEY_CHDOWN",
+              "title": {
+                "en": "Channel down",
+                "da": "Kanal ned"
+              }
+            },
+            {
+              "id": "KEY_PRECH",
+              "title": {
+                "en": "Previous channel",
+                "da": "Forrige kanal"
+              }
+            },
+            {
+              "id": "KEY_CH_LIST",
+              "title": {
+                "en": "Channel list",
+                "da": "Kanalliste"
+              }
+            },
+            {
+              "id": "KEY_GUIDE",
+              "title": {
+                "en": "Guide",
+                "da": "Guide"
+              }
+            },
+            {
+              "id": "KEY_INFO",
+              "title": {
+                "en": "Info",
+                "da": "Info"
+              }
+            },
+            {
+              "id": "KEY_TOOLS",
+              "title": {
+                "en": "Tools",
+                "da": "Værktøjer"
+              }
+            },
+            {
+              "id": "KEY_PLAY",
+              "title": {
+                "en": "Play",
+                "da": "Afspil"
+              }
+            },
+            {
+              "id": "KEY_PAUSE",
+              "title": {
+                "en": "Pause",
+                "da": "Pause"
+              }
+            },
+            {
+              "id": "KEY_STOP",
+              "title": {
+                "en": "Stop",
+                "da": "Stop"
+              }
+            },
+            {
+              "id": "KEY_REWIND",
+              "title": {
+                "en": "Rewind",
+                "da": "Spol tilbage"
+              }
+            },
+            {
+              "id": "KEY_FF",
+              "title": {
+                "en": "Fast forward",
+                "da": "Spol frem"
+              }
+            },
+            {
+              "id": "KEY_RED",
+              "title": {
+                "en": "Red",
+                "da": "Rød"
+              }
+            },
+            {
+              "id": "KEY_GREEN",
+              "title": {
+                "en": "Green",
+                "da": "Grøn"
+              }
+            },
+            {
+              "id": "KEY_YELLOW",
+              "title": {
+                "en": "Yellow",
+                "da": "Gul"
+              }
+            },
+            {
+              "id": "KEY_BLUE",
+              "title": {
+                "en": "Blue",
+                "da": "Blå"
+              }
+            },
+            {
+              "id": "KEY_TV",
+              "title": {
+                "en": "TV",
+                "da": "Tv"
+              }
+            },
+            {
+              "id": "KEY_HDMI",
+              "title": {
+                "en": "HDMI",
+                "da": "HDMI"
+              }
+            },
+            {
+              "id": "KEY_AMBIENT",
+              "title": {
+                "en": "Ambient",
+                "da": "Ambient"
+              }
+            },
+            {
+              "id": "KEY_MULTI_VIEW",
+              "title": {
+                "en": "Multi View",
+                "da": "Multi View"
+              }
+            },
+            {
+              "id": "KEY_0",
+              "title": {
+                "en": "0",
+                "da": "0"
+              }
+            },
+            {
+              "id": "KEY_1",
+              "title": {
+                "en": "1",
+                "da": "1"
+              }
+            },
+            {
+              "id": "KEY_2",
+              "title": {
+                "en": "2",
+                "da": "2"
+              }
+            },
+            {
+              "id": "KEY_3",
+              "title": {
+                "en": "3",
+                "da": "3"
+              }
+            },
+            {
+              "id": "KEY_4",
+              "title": {
+                "en": "4",
+                "da": "4"
+              }
+            },
+            {
+              "id": "KEY_5",
+              "title": {
+                "en": "5",
+                "da": "5"
+              }
+            },
+            {
+              "id": "KEY_6",
+              "title": {
+                "en": "6",
+                "da": "6"
+              }
+            },
+            {
+              "id": "KEY_7",
+              "title": {
+                "en": "7",
+                "da": "7"
+              }
+            },
+            {
+              "id": "KEY_8",
+              "title": {
+                "en": "8",
+                "da": "8"
+              }
+            },
+            {
+              "id": "KEY_9",
+              "title": {
+                "en": "9",
+                "da": "9"
+              }
+            }
           ]
         }
       ]
     },
     {
       "id": "send_keys",
-      "title": { "en": "Press a sequence of remote keys..." },
-      "titleFormatted": { "en": "Press the keys [[keys]]" },
-      "hint": { "en": "Key names separated by commas, such as home, right*3, enter. A star repeats a key." },
-      "args": [{ "name": "keys", "type": "text", "title": { "en": "Keys" }, "placeholder": { "en": "home, right*3, enter" } }]
+      "title": {
+        "en": "Press a sequence of remote keys...",
+        "da": "Tryk på en række fjernbetjeningstaster..."
+      },
+      "titleFormatted": {
+        "en": "Press the keys [[keys]]",
+        "da": "Tryk på tasterne [[keys]]"
+      },
+      "hint": {
+        "en": "Key names separated by commas, such as home, right*3, enter. A star repeats a key.",
+        "da": "Tastnavne adskilt af kommaer, for eksempel home, right*3, enter. En stjerne gentager en tast."
+      },
+      "args": [
+        {
+          "name": "keys",
+          "type": "text",
+          "title": {
+            "en": "Keys",
+            "da": "Taster"
+          },
+          "placeholder": {
+            "en": "home, right*3, enter",
+            "da": "home, right*3, enter"
+          }
+        }
+      ]
     },
     {
       "id": "send_text",
-      "title": { "en": "Type text..." },
-      "titleFormatted": { "en": "Type [[text]]" },
-      "hint": { "en": "Types into the text field that has focus on the TV." },
-      "args": [{ "name": "text", "type": "text", "title": { "en": "Text" } }]
+      "title": {
+        "en": "Type text...",
+        "da": "Skriv tekst..."
+      },
+      "titleFormatted": {
+        "en": "Type [[text]]",
+        "da": "Skriv [[text]]"
+      },
+      "hint": {
+        "en": "Types into the text field that has focus on the TV.",
+        "da": "Skriver i det tekstfelt, der er aktivt på tv'et."
+      },
+      "args": [
+        {
+          "name": "text",
+          "type": "text",
+          "title": {
+            "en": "Text",
+            "da": "Tekst"
+          }
+        }
+      ]
     },
     {
       "id": "launch_app",
-      "title": { "en": "Open an app..." },
-      "titleFormatted": { "en": "Open [[app]]" },
-      "args": [{ "name": "app", "type": "autocomplete", "title": { "en": "App" }, "placeholder": { "en": "YouTube" } }]
+      "title": {
+        "en": "Open an app...",
+        "da": "Åbn en app..."
+      },
+      "titleFormatted": {
+        "en": "Open [[app]]",
+        "da": "Åbn [[app]]"
+      },
+      "args": [
+        {
+          "name": "app",
+          "type": "autocomplete",
+          "title": {
+            "en": "App",
+            "da": "App"
+          },
+          "placeholder": {
+            "en": "YouTube",
+            "da": "YouTube"
+          }
+        }
+      ]
     },
     {
       "id": "close_app",
-      "title": { "en": "Close an app..." },
-      "titleFormatted": { "en": "Close [[app]]" },
-      "args": [{ "name": "app", "type": "autocomplete", "title": { "en": "App" }, "placeholder": { "en": "YouTube" } }]
+      "title": {
+        "en": "Close an app...",
+        "da": "Luk en app..."
+      },
+      "titleFormatted": {
+        "en": "Close [[app]]",
+        "da": "Luk [[app]]"
+      },
+      "args": [
+        {
+          "name": "app",
+          "type": "autocomplete",
+          "title": {
+            "en": "App",
+            "da": "App"
+          },
+          "placeholder": {
+            "en": "YouTube",
+            "da": "YouTube"
+          }
+        }
+      ]
     },
     {
       "id": "open_url",
-      "title": { "en": "Open a web page..." },
-      "titleFormatted": { "en": "Open [[url]] in the browser" },
-      "args": [{ "name": "url", "type": "text", "title": { "en": "Address" }, "placeholder": { "en": "https://example.com" } }]
+      "title": {
+        "en": "Open a web page...",
+        "da": "Åbn en webside..."
+      },
+      "titleFormatted": {
+        "en": "Open [[url]] in the browser",
+        "da": "Åbn [[url]] i browseren"
+      },
+      "args": [
+        {
+          "name": "url",
+          "type": "text",
+          "title": {
+            "en": "Address",
+            "da": "Adresse"
+          },
+          "placeholder": {
+            "en": "https://example.com",
+            "da": "https://example.com"
+          }
+        }
+      ]
     },
     {
       "id": "turn_on_in_mode",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Turn on showing..." },
-      "titleFormatted": { "en": "Turn on showing [[mode]]" },
+      "title": {
+        "en": "Turn on showing...",
+        "da": "Tænd og vis..."
+      },
+      "titleFormatted": {
+        "en": "Turn on showing [[mode]]",
+        "da": "Tænd og vis [[mode]]"
+      },
       "args": [
         {
           "name": "mode",
           "type": "dropdown",
-          "title": { "en": "Screen" },
+          "title": {
+            "en": "Screen",
+            "da": "Skærm"
+          },
           "values": [
-            { "id": "tv", "title": { "en": "Television" } },
-            { "id": "art", "title": { "en": "Art" } }
+            {
+              "id": "tv",
+              "title": {
+                "en": "Television",
+                "da": "Fjernsyn"
+              }
+            },
+            {
+              "id": "art",
+              "title": {
+                "en": "Art",
+                "da": "Kunst"
+              }
+            }
           ]
         }
       ]
@@ -153,16 +617,37 @@
       "id": "set_art_mode",
       "$filter": "capabilities=art_mode",
       "highlight": true,
-      "title": { "en": "Turn art mode on or off..." },
-      "titleFormatted": { "en": "Turn art mode [[mode]]" },
+      "title": {
+        "en": "Turn art mode on or off...",
+        "da": "Slå kunsttilstand til eller fra..."
+      },
+      "titleFormatted": {
+        "en": "Turn art mode [[mode]]",
+        "da": "Slå kunsttilstand [[mode]]"
+      },
       "args": [
         {
           "name": "mode",
           "type": "dropdown",
-          "title": { "en": "Art mode" },
+          "title": {
+            "en": "Art mode",
+            "da": "Kunsttilstand"
+          },
           "values": [
-            { "id": "on", "title": { "en": "On" } },
-            { "id": "off", "title": { "en": "Off" } }
+            {
+              "id": "on",
+              "title": {
+                "en": "On",
+                "da": "Til"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off",
+                "da": "Fra"
+              }
+            }
           ]
         }
       ]
@@ -170,33 +655,94 @@
     {
       "id": "select_artwork",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Show an artwork..." },
-      "titleFormatted": { "en": "Show the artwork [[artwork]]" },
-      "args": [{ "name": "artwork", "type": "autocomplete", "title": { "en": "Artwork" }, "placeholder": { "en": "MY-F0001" } }]
+      "title": {
+        "en": "Show an artwork...",
+        "da": "Vis et kunstværk..."
+      },
+      "titleFormatted": {
+        "en": "Show the artwork [[artwork]]",
+        "da": "Vis kunstværket [[artwork]]"
+      },
+      "args": [
+        {
+          "name": "artwork",
+          "type": "autocomplete",
+          "title": {
+            "en": "Artwork",
+            "da": "Kunstværk"
+          },
+          "placeholder": {
+            "en": "MY-F0001",
+            "da": "MY-F0001"
+          }
+        }
+      ]
     },
     {
       "id": "show_next_artwork",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Show another artwork..." },
-      "titleFormatted": { "en": "Show the [[direction]] artwork in [[category]]" },
+      "title": {
+        "en": "Show another artwork...",
+        "da": "Vis et andet kunstværk..."
+      },
+      "titleFormatted": {
+        "en": "Show the [[direction]] artwork in [[category]]",
+        "da": "Vis det [[direction]] kunstværk i [[category]]"
+      },
       "args": [
         {
           "name": "direction",
           "type": "dropdown",
-          "title": { "en": "Which" },
+          "title": {
+            "en": "Which",
+            "da": "Hvilket"
+          },
           "values": [
-            { "id": "next", "title": { "en": "Next" } },
-            { "id": "previous", "title": { "en": "Previous" } },
-            { "id": "random", "title": { "en": "Random" } }
+            {
+              "id": "next",
+              "title": {
+                "en": "Next",
+                "da": "Næste"
+              }
+            },
+            {
+              "id": "previous",
+              "title": {
+                "en": "Previous",
+                "da": "Forrige"
+              }
+            },
+            {
+              "id": "random",
+              "title": {
+                "en": "Random",
+                "da": "Tilfældige"
+              }
+            }
           ]
         },
         {
           "name": "category",
           "type": "dropdown",
-          "title": { "en": "Collection" },
+          "title": {
+            "en": "Collection",
+            "da": "Samling"
+          },
           "values": [
-            { "id": "MY-C0002", "title": { "en": "My photos" } },
-            { "id": "MY-C0004", "title": { "en": "Favourites" } }
+            {
+              "id": "MY-C0002",
+              "title": {
+                "en": "My photos",
+                "da": "Mine fotos"
+              }
+            },
+            {
+              "id": "MY-C0004",
+              "title": {
+                "en": "Favourites",
+                "da": "Favoritter"
+              }
+            }
           ]
         }
       ]
@@ -204,106 +750,477 @@
     {
       "id": "upload_artwork",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Add an image as artwork..." },
-      "titleFormatted": { "en": "Add [[droptoken]] to My photos with matte [[matte_type]] in [[matte_colour]], show it: [[show]]" },
-      "hint": { "en": "Takes a JPEG or PNG image tag. Not every matte fits every image size." },
-      "droptoken": ["image"],
+      "title": {
+        "en": "Add an image as artwork...",
+        "da": "Tilføj et billede som kunstværk..."
+      },
+      "titleFormatted": {
+        "en": "Add [[droptoken]] to My photos with matte [[matte_type]] in [[matte_colour]], show it: [[show]]",
+        "da": "Føj [[droptoken]] til Mine fotos med passepartout [[matte_type]] i [[matte_colour]], vis det: [[show]]"
+      },
+      "hint": {
+        "en": "Takes a JPEG or PNG image tag. Not every matte fits every image size.",
+        "da": "Tager et billedtag i JPEG eller PNG. Ikke alle passepartouter passer til alle billedstørrelser."
+      },
+      "droptoken": [
+        "image"
+      ],
       "args": [
         {
           "name": "matte_type",
           "type": "dropdown",
-          "title": { "en": "Matte" },
+          "title": {
+            "en": "Matte",
+            "da": "Passepartout"
+          },
           "values": [
-            { "id": "none", "title": { "en": "None" } },
-            { "id": "modernthin", "title": { "en": "Modern thin" } },
-            { "id": "modern", "title": { "en": "Modern" } },
-            { "id": "modernwide", "title": { "en": "Modern wide" } },
-            { "id": "flexible", "title": { "en": "Flexible" } },
-            { "id": "shadowbox", "title": { "en": "Shadow box" } },
-            { "id": "panoramic", "title": { "en": "Panoramic" } },
-            { "id": "triptych", "title": { "en": "Triptych" } },
-            { "id": "mix", "title": { "en": "Mix" } },
-            { "id": "squares", "title": { "en": "Squares" } }
+            {
+              "id": "none",
+              "title": {
+                "en": "None",
+                "da": "Ingen"
+              }
+            },
+            {
+              "id": "modernthin",
+              "title": {
+                "en": "Modern thin",
+                "da": "Moderne, smal"
+              }
+            },
+            {
+              "id": "modern",
+              "title": {
+                "en": "Modern",
+                "da": "Moderne"
+              }
+            },
+            {
+              "id": "modernwide",
+              "title": {
+                "en": "Modern wide",
+                "da": "Moderne, bred"
+              }
+            },
+            {
+              "id": "flexible",
+              "title": {
+                "en": "Flexible",
+                "da": "Fleksibel"
+              }
+            },
+            {
+              "id": "shadowbox",
+              "title": {
+                "en": "Shadow box",
+                "da": "Skyggeboks"
+              }
+            },
+            {
+              "id": "panoramic",
+              "title": {
+                "en": "Panoramic",
+                "da": "Panorama"
+              }
+            },
+            {
+              "id": "triptych",
+              "title": {
+                "en": "Triptych",
+                "da": "Triptykon"
+              }
+            },
+            {
+              "id": "mix",
+              "title": {
+                "en": "Mix",
+                "da": "Blandet"
+              }
+            },
+            {
+              "id": "squares",
+              "title": {
+                "en": "Squares",
+                "da": "Kvadrater"
+              }
+            }
           ]
         },
         {
           "name": "matte_colour",
           "type": "dropdown",
-          "title": { "en": "Matte colour" },
+          "title": {
+            "en": "Matte colour",
+            "da": "Passepartoutfarve"
+          },
           "values": [
-            { "id": "polar", "title": { "en": "Polar" } },
-            { "id": "black", "title": { "en": "Black" } },
-            { "id": "neutral", "title": { "en": "Neutral" } },
-            { "id": "antique", "title": { "en": "Antique" } },
-            { "id": "warm", "title": { "en": "Warm" } },
-            { "id": "sand", "title": { "en": "Sand" } },
-            { "id": "seafoam", "title": { "en": "Seafoam" } },
-            { "id": "sage", "title": { "en": "Sage" } },
-            { "id": "burgandy", "title": { "en": "Burgundy" } },
-            { "id": "navy", "title": { "en": "Navy" } },
-            { "id": "apricot", "title": { "en": "Apricot" } },
-            { "id": "byzantine", "title": { "en": "Byzantine" } },
-            { "id": "lavender", "title": { "en": "Lavender" } },
-            { "id": "redorange", "title": { "en": "Red orange" } },
-            { "id": "skyblue", "title": { "en": "Sky blue" } },
-            { "id": "turquoise", "title": { "en": "Turquoise" } }
+            {
+              "id": "polar",
+              "title": {
+                "en": "Polar",
+                "da": "Polar"
+              }
+            },
+            {
+              "id": "black",
+              "title": {
+                "en": "Black",
+                "da": "Sort"
+              }
+            },
+            {
+              "id": "neutral",
+              "title": {
+                "en": "Neutral",
+                "da": "Neutral"
+              }
+            },
+            {
+              "id": "antique",
+              "title": {
+                "en": "Antique",
+                "da": "Antik"
+              }
+            },
+            {
+              "id": "warm",
+              "title": {
+                "en": "Warm",
+                "da": "Varm"
+              }
+            },
+            {
+              "id": "sand",
+              "title": {
+                "en": "Sand",
+                "da": "Sand"
+              }
+            },
+            {
+              "id": "seafoam",
+              "title": {
+                "en": "Seafoam",
+                "da": "Havskum"
+              }
+            },
+            {
+              "id": "sage",
+              "title": {
+                "en": "Sage",
+                "da": "Salvie"
+              }
+            },
+            {
+              "id": "burgandy",
+              "title": {
+                "en": "Burgundy",
+                "da": "Bordeaux"
+              }
+            },
+            {
+              "id": "navy",
+              "title": {
+                "en": "Navy",
+                "da": "Marineblå"
+              }
+            },
+            {
+              "id": "apricot",
+              "title": {
+                "en": "Apricot",
+                "da": "Abrikos"
+              }
+            },
+            {
+              "id": "byzantine",
+              "title": {
+                "en": "Byzantine",
+                "da": "Byzantinsk"
+              }
+            },
+            {
+              "id": "lavender",
+              "title": {
+                "en": "Lavender",
+                "da": "Lavendel"
+              }
+            },
+            {
+              "id": "redorange",
+              "title": {
+                "en": "Red orange",
+                "da": "Rødorange"
+              }
+            },
+            {
+              "id": "skyblue",
+              "title": {
+                "en": "Sky blue",
+                "da": "Himmelblå"
+              }
+            },
+            {
+              "id": "turquoise",
+              "title": {
+                "en": "Turquoise",
+                "da": "Turkis"
+              }
+            }
           ]
         },
-        { "name": "show", "type": "checkbox", "title": { "en": "Show it" }, "value": true }
+        {
+          "name": "show",
+          "type": "checkbox",
+          "title": {
+            "en": "Show it",
+            "da": "Vis det"
+          },
+          "value": true
+        }
       ]
     },
     {
       "id": "delete_artwork",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Delete an artwork..." },
-      "titleFormatted": { "en": "Delete the artwork [[artwork]]" },
-      "args": [{ "name": "artwork", "type": "autocomplete", "title": { "en": "Artwork" }, "placeholder": { "en": "MY-F0001" } }]
+      "title": {
+        "en": "Delete an artwork...",
+        "da": "Slet et kunstværk..."
+      },
+      "titleFormatted": {
+        "en": "Delete the artwork [[artwork]]",
+        "da": "Slet kunstværket [[artwork]]"
+      },
+      "args": [
+        {
+          "name": "artwork",
+          "type": "autocomplete",
+          "title": {
+            "en": "Artwork",
+            "da": "Kunstværk"
+          },
+          "placeholder": {
+            "en": "MY-F0001",
+            "da": "MY-F0001"
+          }
+        }
+      ]
     },
     {
       "id": "set_matte",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Change the matte of the artwork on show..." },
-      "titleFormatted": { "en": "Change the matte to [[matte_type]] in [[matte_colour]]" },
-      "hint": { "en": "Not every matte fits every image size." },
+      "title": {
+        "en": "Change the matte of the artwork on show...",
+        "da": "Skift passepartout på det viste kunstværk..."
+      },
+      "titleFormatted": {
+        "en": "Change the matte to [[matte_type]] in [[matte_colour]]",
+        "da": "Skift passepartout til [[matte_type]] i [[matte_colour]]"
+      },
+      "hint": {
+        "en": "Not every matte fits every image size.",
+        "da": "Ikke alle passepartouter passer til alle billedstørrelser."
+      },
       "args": [
         {
           "name": "matte_type",
           "type": "dropdown",
-          "title": { "en": "Matte" },
+          "title": {
+            "en": "Matte",
+            "da": "Passepartout"
+          },
           "values": [
-            { "id": "none", "title": { "en": "None" } },
-            { "id": "modernthin", "title": { "en": "Modern thin" } },
-            { "id": "modern", "title": { "en": "Modern" } },
-            { "id": "modernwide", "title": { "en": "Modern wide" } },
-            { "id": "flexible", "title": { "en": "Flexible" } },
-            { "id": "shadowbox", "title": { "en": "Shadow box" } },
-            { "id": "panoramic", "title": { "en": "Panoramic" } },
-            { "id": "triptych", "title": { "en": "Triptych" } },
-            { "id": "mix", "title": { "en": "Mix" } },
-            { "id": "squares", "title": { "en": "Squares" } }
+            {
+              "id": "none",
+              "title": {
+                "en": "None",
+                "da": "Ingen"
+              }
+            },
+            {
+              "id": "modernthin",
+              "title": {
+                "en": "Modern thin",
+                "da": "Moderne, smal"
+              }
+            },
+            {
+              "id": "modern",
+              "title": {
+                "en": "Modern",
+                "da": "Moderne"
+              }
+            },
+            {
+              "id": "modernwide",
+              "title": {
+                "en": "Modern wide",
+                "da": "Moderne, bred"
+              }
+            },
+            {
+              "id": "flexible",
+              "title": {
+                "en": "Flexible",
+                "da": "Fleksibel"
+              }
+            },
+            {
+              "id": "shadowbox",
+              "title": {
+                "en": "Shadow box",
+                "da": "Skyggeboks"
+              }
+            },
+            {
+              "id": "panoramic",
+              "title": {
+                "en": "Panoramic",
+                "da": "Panorama"
+              }
+            },
+            {
+              "id": "triptych",
+              "title": {
+                "en": "Triptych",
+                "da": "Triptykon"
+              }
+            },
+            {
+              "id": "mix",
+              "title": {
+                "en": "Mix",
+                "da": "Blandet"
+              }
+            },
+            {
+              "id": "squares",
+              "title": {
+                "en": "Squares",
+                "da": "Kvadrater"
+              }
+            }
           ]
         },
         {
           "name": "matte_colour",
           "type": "dropdown",
-          "title": { "en": "Matte colour" },
+          "title": {
+            "en": "Matte colour",
+            "da": "Passepartoutfarve"
+          },
           "values": [
-            { "id": "polar", "title": { "en": "Polar" } },
-            { "id": "black", "title": { "en": "Black" } },
-            { "id": "neutral", "title": { "en": "Neutral" } },
-            { "id": "antique", "title": { "en": "Antique" } },
-            { "id": "warm", "title": { "en": "Warm" } },
-            { "id": "sand", "title": { "en": "Sand" } },
-            { "id": "seafoam", "title": { "en": "Seafoam" } },
-            { "id": "sage", "title": { "en": "Sage" } },
-            { "id": "burgandy", "title": { "en": "Burgundy" } },
-            { "id": "navy", "title": { "en": "Navy" } },
-            { "id": "apricot", "title": { "en": "Apricot" } },
-            { "id": "byzantine", "title": { "en": "Byzantine" } },
-            { "id": "lavender", "title": { "en": "Lavender" } },
-            { "id": "redorange", "title": { "en": "Red orange" } },
-            { "id": "skyblue", "title": { "en": "Sky blue" } },
-            { "id": "turquoise", "title": { "en": "Turquoise" } }
+            {
+              "id": "polar",
+              "title": {
+                "en": "Polar",
+                "da": "Polar"
+              }
+            },
+            {
+              "id": "black",
+              "title": {
+                "en": "Black",
+                "da": "Sort"
+              }
+            },
+            {
+              "id": "neutral",
+              "title": {
+                "en": "Neutral",
+                "da": "Neutral"
+              }
+            },
+            {
+              "id": "antique",
+              "title": {
+                "en": "Antique",
+                "da": "Antik"
+              }
+            },
+            {
+              "id": "warm",
+              "title": {
+                "en": "Warm",
+                "da": "Varm"
+              }
+            },
+            {
+              "id": "sand",
+              "title": {
+                "en": "Sand",
+                "da": "Sand"
+              }
+            },
+            {
+              "id": "seafoam",
+              "title": {
+                "en": "Seafoam",
+                "da": "Havskum"
+              }
+            },
+            {
+              "id": "sage",
+              "title": {
+                "en": "Sage",
+                "da": "Salvie"
+              }
+            },
+            {
+              "id": "burgandy",
+              "title": {
+                "en": "Burgundy",
+                "da": "Bordeaux"
+              }
+            },
+            {
+              "id": "navy",
+              "title": {
+                "en": "Navy",
+                "da": "Marineblå"
+              }
+            },
+            {
+              "id": "apricot",
+              "title": {
+                "en": "Apricot",
+                "da": "Abrikos"
+              }
+            },
+            {
+              "id": "byzantine",
+              "title": {
+                "en": "Byzantine",
+                "da": "Byzantinsk"
+              }
+            },
+            {
+              "id": "lavender",
+              "title": {
+                "en": "Lavender",
+                "da": "Lavendel"
+              }
+            },
+            {
+              "id": "redorange",
+              "title": {
+                "en": "Red orange",
+                "da": "Rødorange"
+              }
+            },
+            {
+              "id": "skyblue",
+              "title": {
+                "en": "Sky blue",
+                "da": "Himmelblå"
+              }
+            },
+            {
+              "id": "turquoise",
+              "title": {
+                "en": "Turquoise",
+                "da": "Turkis"
+              }
+            }
           ]
         }
       ]
@@ -311,21 +1228,72 @@
     {
       "id": "set_photo_filter",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Set the photo filter of the artwork on show..." },
-      "titleFormatted": { "en": "Set the photo filter to [[filter]]" },
+      "title": {
+        "en": "Set the photo filter of the artwork on show...",
+        "da": "Vælg fotofilter til det viste kunstværk..."
+      },
+      "titleFormatted": {
+        "en": "Set the photo filter to [[filter]]",
+        "da": "Sæt fotofilteret til [[filter]]"
+      },
       "args": [
         {
           "name": "filter",
           "type": "dropdown",
-          "title": { "en": "Filter" },
+          "title": {
+            "en": "Filter",
+            "da": "Filter"
+          },
           "values": [
-            { "id": "None", "title": { "en": "None" } },
-            { "id": "Aqua", "title": { "en": "Aqua" } },
-            { "id": "ArtDeco", "title": { "en": "Art Deco" } },
-            { "id": "Ink", "title": { "en": "Ink" } },
-            { "id": "Wash", "title": { "en": "Wash" } },
-            { "id": "Pastel", "title": { "en": "Pastel" } },
-            { "id": "Feuve", "title": { "en": "Feuve" } }
+            {
+              "id": "None",
+              "title": {
+                "en": "None",
+                "da": "Ingen"
+              }
+            },
+            {
+              "id": "Aqua",
+              "title": {
+                "en": "Aqua",
+                "da": "Aqua"
+              }
+            },
+            {
+              "id": "ArtDeco",
+              "title": {
+                "en": "Art Deco",
+                "da": "Art Deco"
+              }
+            },
+            {
+              "id": "Ink",
+              "title": {
+                "en": "Ink",
+                "da": "Blæk"
+              }
+            },
+            {
+              "id": "Wash",
+              "title": {
+                "en": "Wash",
+                "da": "Lavering"
+              }
+            },
+            {
+              "id": "Pastel",
+              "title": {
+                "en": "Pastel",
+                "da": "Pastel"
+              }
+            },
+            {
+              "id": "Feuve",
+              "title": {
+                "en": "Feuve",
+                "da": "Feuve"
+              }
+            }
           ]
         }
       ]
@@ -333,16 +1301,37 @@
     {
       "id": "set_favourite",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Mark the artwork on show as favourite..." },
-      "titleFormatted": { "en": "Turn favourite [[favourite]] for the artwork on show" },
+      "title": {
+        "en": "Mark the artwork on show as favourite...",
+        "da": "Markér det viste kunstværk som favorit..."
+      },
+      "titleFormatted": {
+        "en": "Turn favourite [[favourite]] for the artwork on show",
+        "da": "Slå favorit [[favourite]] for det viste kunstværk"
+      },
       "args": [
         {
           "name": "favourite",
           "type": "dropdown",
-          "title": { "en": "Favourite" },
+          "title": {
+            "en": "Favourite",
+            "da": "Favorit"
+          },
           "values": [
-            { "id": "on", "title": { "en": "On" } },
-            { "id": "off", "title": { "en": "Off" } }
+            {
+              "id": "on",
+              "title": {
+                "en": "On",
+                "da": "Til"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off",
+                "da": "Fra"
+              }
+            }
           ]
         }
       ]
@@ -350,56 +1339,191 @@
     {
       "id": "set_art_brightness",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Set the art brightness..." },
-      "titleFormatted": { "en": "Set the art brightness to [[brightness]]" },
-      "args": [{ "name": "brightness", "type": "number", "title": { "en": "Brightness" }, "min": 0, "max": 10, "step": 1 }]
+      "title": {
+        "en": "Set the art brightness...",
+        "da": "Indstil kunstlysstyrken..."
+      },
+      "titleFormatted": {
+        "en": "Set the art brightness to [[brightness]]",
+        "da": "Sæt kunstlysstyrken til [[brightness]]"
+      },
+      "args": [
+        {
+          "name": "brightness",
+          "type": "number",
+          "title": {
+            "en": "Brightness",
+            "da": "Lysstyrke"
+          },
+          "min": 0,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "set_art_colour_temperature",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Set the art colour temperature..." },
-      "titleFormatted": { "en": "Set the art colour temperature to [[colour_temperature]]" },
-      "hint": { "en": "From -5, the coolest, to 5, the warmest." },
-      "args": [{ "name": "colour_temperature", "type": "number", "title": { "en": "Colour temperature" }, "min": -5, "max": 5, "step": 1 }]
+      "title": {
+        "en": "Set the art colour temperature...",
+        "da": "Indstil kunstens farvetemperatur..."
+      },
+      "titleFormatted": {
+        "en": "Set the art colour temperature to [[colour_temperature]]",
+        "da": "Sæt kunstens farvetemperatur til [[colour_temperature]]"
+      },
+      "hint": {
+        "en": "From -5, the coolest, to 5, the warmest.",
+        "da": "Fra -5, den koldeste, til 5, den varmeste."
+      },
+      "args": [
+        {
+          "name": "colour_temperature",
+          "type": "number",
+          "title": {
+            "en": "Colour temperature",
+            "da": "Farvetemperatur"
+          },
+          "min": -5,
+          "max": 5,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "set_slideshow",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Set the art slideshow..." },
-      "titleFormatted": { "en": "Change artwork every [[minutes]] minutes from [[category]], shuffled: [[shuffle]]" },
-      "hint": { "en": "0 minutes turns the slideshow off. The TV accepts only the intervals its own menu offers." },
+      "title": {
+        "en": "Set the art slideshow...",
+        "da": "Indstil kunstdiasshowet..."
+      },
+      "titleFormatted": {
+        "en": "Change artwork every [[minutes]] minutes from [[category]], shuffled: [[shuffle]]",
+        "da": "Skift kunstværk hvert [[minutes]]. minut fra [[category]], blandet: [[shuffle]]"
+      },
+      "hint": {
+        "en": "0 minutes turns the slideshow off. The TV accepts only the intervals its own menu offers.",
+        "da": "0 minutter slår diasshowet fra. Tv'et tager kun imod de intervaller, dets egen menu tilbyder."
+      },
       "args": [
-        { "name": "minutes", "type": "number", "title": { "en": "Minutes" }, "min": 0, "step": 1, "placeholder": { "en": "60" } },
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Minutes",
+            "da": "Minutter"
+          },
+          "min": 0,
+          "step": 1,
+          "placeholder": {
+            "en": "60",
+            "da": "60"
+          }
+        },
         {
           "name": "category",
           "type": "dropdown",
-          "title": { "en": "Collection" },
+          "title": {
+            "en": "Collection",
+            "da": "Samling"
+          },
           "values": [
-            { "id": "MY-C0002", "title": { "en": "My photos" } },
-            { "id": "MY-C0004", "title": { "en": "Favourites" } }
+            {
+              "id": "MY-C0002",
+              "title": {
+                "en": "My photos",
+                "da": "Mine fotos"
+              }
+            },
+            {
+              "id": "MY-C0004",
+              "title": {
+                "en": "Favourites",
+                "da": "Favoritter"
+              }
+            }
           ]
         },
-        { "name": "shuffle", "type": "checkbox", "title": { "en": "Shuffle" }, "value": false }
+        {
+          "name": "shuffle",
+          "type": "checkbox",
+          "title": {
+            "en": "Shuffle",
+            "da": "Bland"
+          },
+          "value": false
+        }
       ]
     },
     {
       "id": "set_motion_timer",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Set the art motion timer..." },
-      "titleFormatted": { "en": "Turn the art off after [[minutes]] without motion" },
+      "title": {
+        "en": "Set the art motion timer...",
+        "da": "Indstil kunstens bevægelsestimer..."
+      },
+      "titleFormatted": {
+        "en": "Turn the art off after [[minutes]] without motion",
+        "da": "Sluk kunsten efter [[minutes]] uden bevægelse"
+      },
       "args": [
         {
           "name": "minutes",
           "type": "dropdown",
-          "title": { "en": "After" },
+          "title": {
+            "en": "After",
+            "da": "Efter"
+          },
           "values": [
-            { "id": "off", "title": { "en": "Never" } },
-            { "id": "5", "title": { "en": "5 minutes" } },
-            { "id": "15", "title": { "en": "15 minutes" } },
-            { "id": "30", "title": { "en": "30 minutes" } },
-            { "id": "60", "title": { "en": "1 hour" } },
-            { "id": "120", "title": { "en": "2 hours" } },
-            { "id": "240", "title": { "en": "4 hours" } }
+            {
+              "id": "off",
+              "title": {
+                "en": "Never",
+                "da": "Aldrig"
+              }
+            },
+            {
+              "id": "5",
+              "title": {
+                "en": "5 minutes",
+                "da": "5 minutter"
+              }
+            },
+            {
+              "id": "15",
+              "title": {
+                "en": "15 minutes",
+                "da": "15 minutter"
+              }
+            },
+            {
+              "id": "30",
+              "title": {
+                "en": "30 minutes",
+                "da": "30 minutter"
+              }
+            },
+            {
+              "id": "60",
+              "title": {
+                "en": "1 hour",
+                "da": "1 time"
+              }
+            },
+            {
+              "id": "120",
+              "title": {
+                "en": "2 hours",
+                "da": "2 timer"
+              }
+            },
+            {
+              "id": "240",
+              "title": {
+                "en": "4 hours",
+                "da": "4 timer"
+              }
+            }
           ]
         }
       ]
@@ -407,17 +1531,44 @@
     {
       "id": "set_motion_sensitivity",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Set the art motion sensitivity..." },
-      "titleFormatted": { "en": "Set the art motion sensitivity to [[sensitivity]]" },
+      "title": {
+        "en": "Set the art motion sensitivity...",
+        "da": "Indstil kunstens bevægelsesfølsomhed..."
+      },
+      "titleFormatted": {
+        "en": "Set the art motion sensitivity to [[sensitivity]]",
+        "da": "Sæt kunstens bevægelsesfølsomhed til [[sensitivity]]"
+      },
       "args": [
         {
           "name": "sensitivity",
           "type": "dropdown",
-          "title": { "en": "Sensitivity" },
+          "title": {
+            "en": "Sensitivity",
+            "da": "Følsomhed"
+          },
           "values": [
-            { "id": "1", "title": { "en": "Low" } },
-            { "id": "2", "title": { "en": "Medium" } },
-            { "id": "3", "title": { "en": "High" } }
+            {
+              "id": "1",
+              "title": {
+                "en": "Low",
+                "da": "Lav"
+              }
+            },
+            {
+              "id": "2",
+              "title": {
+                "en": "Medium",
+                "da": "Middel"
+              }
+            },
+            {
+              "id": "3",
+              "title": {
+                "en": "High",
+                "da": "Høj"
+              }
+            }
           ]
         }
       ]
@@ -425,16 +1576,37 @@
     {
       "id": "set_brightness_sensor",
       "$filter": "capabilities=art_mode",
-      "title": { "en": "Turn the art brightness sensor on or off..." },
-      "titleFormatted": { "en": "Turn the art brightness sensor [[enabled]]" },
+      "title": {
+        "en": "Turn the art brightness sensor on or off...",
+        "da": "Slå kunstens lysstyrkesensor til eller fra..."
+      },
+      "titleFormatted": {
+        "en": "Turn the art brightness sensor [[enabled]]",
+        "da": "Slå kunstens lysstyrkesensor [[enabled]]"
+      },
       "args": [
         {
           "name": "enabled",
           "type": "dropdown",
-          "title": { "en": "Brightness sensor" },
+          "title": {
+            "en": "Brightness sensor",
+            "da": "Lysstyrkesensor"
+          },
           "values": [
-            { "id": "on", "title": { "en": "On" } },
-            { "id": "off", "title": { "en": "Off" } }
+            {
+              "id": "on",
+              "title": {
+                "en": "On",
+                "da": "Til"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off",
+                "da": "Fra"
+              }
+            }
           ]
         }
       ]
