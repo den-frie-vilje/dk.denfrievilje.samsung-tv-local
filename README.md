@@ -1,4 +1,4 @@
-# Samsung TV LAN
+# Samsung TV Local
 
 A Homey app for Samsung Tizen TVs, The Frame included, that talks to the TV on the local network
 only. It needs no Samsung account and no SmartThings token.

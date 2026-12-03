@@ -1,5 +1,5 @@
 {
-  "id": "dk.denfrievilje.samsungtv",
+  "id": "dk.denfrievilje.samsung-tv-local",
   "version": "0.1.0",
   "compatibility": ">=13.5.0",
   "sdk": 3,
@@ -7,12 +7,12 @@
     "local"
   ],
   "name": {
-    "en": "Samsung TV LAN",
-    "da": "Samsung TV LAN"
+    "en": "Samsung TV Local",
+    "da": "Samsung TV Local"
   },
   "description": {
-    "en": "Samsung Tizen TVs and The Frame on your own network, without the cloud.",
-    "da": "Samsung Tizen-tv og The Frame på dit eget netværk, uden skyen."
+    "en": "Your TV and The Frame, on your own network",
+    "da": "Dit tv og The Frame, på dit eget netværk"
   },
   "category": [
     "video"
