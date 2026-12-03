@@ -1,29 +1,29 @@
 {
   "permissions": {
-    "title": "Lad Homey styre tv'et",
-    "tv_intro": "Tv'et spørger, før det lader Homey styre det. Tænd tv'et, tryk på knappen herunder, og vælg så Tillad på tv'et med fjernbetjeningen.",
-    "tv_button": "Spørg tv'et",
-    "tv_waiting": "Vælg Tillad på tv'et nu.",
-    "tv_done": "Tv'et tillader Homey.",
-    "ip_intro": "Dette tv kan også lade Homey vælge indgang og slukke det helt, gennem IP Control. Tv'et spørger en gang til, og kun mens det viser fjernsyn, ikke kunst. Det husker kun én sådan tilladelse, så en anden styring, der bruger IP Control, bliver logget af.",
-    "ip_button": "Spørg tv'et om IP Control",
-    "ip_waiting": "Vælg Tillad på tv'et nu.",
-    "ip_done": "Tv'et tillader IP Control.",
+    "title": "Lad Homey styre TV'et",
+    "tv_intro": "TV'et spørger, før det lader Homey styre det. Tænd TV'et, tryk på knappen herunder, og vælg så Tillad på TV'et med fjernbetjeningen.",
+    "tv_button": "Spørg TV'et",
+    "tv_waiting": "Vælg Tillad på TV'et nu.",
+    "tv_done": "TV'et tillader Homey.",
+    "ip_intro": "Dette TV kan også lade Homey vælge medieindgang og slukke det helt, gennem IP Control. TV'et spørger en gang til, og kun mens det viser fjernsyn, ikke kunst. Det husker kun én sådan tilladelse, så en anden styring, der bruger IP Control, bliver logget af.",
+    "ip_button": "Spørg TV'et om IP Control",
+    "ip_waiting": "Vælg Tillad på TV'et nu.",
+    "ip_done": "TV'et tillader IP Control.",
     "finish": "Færdig"
   },
   "pair": {
-    "repair_needed": "Tv'et har ikke givet Homey tilladelse. Åbn enhedens indstillinger, og vælg Reparer.",
-    "not_allowed": "Ingen valgte Tillad på tv'et. Tryk på knappen for at spørge igen.",
-    "denied": "Tv'et afviste adgang. Åbn Indstillinger, Generelt, Ekstern enhedsstyring, Styring af enhedstilslutning, Enhedsliste på tv'et, fjern Homey der, og spørg så igen.",
-    "tv_not_on": "Tv'et er ikke tændt. Tænd det, og spørg så igen.",
-    "no_tv_picked": "Der blev ikke valgt noget tv. Gå tilbage, og vælg et.",
-    "ip_control_needs_tv_mode": "Tænd tv'et, og forlad kunsttilstand først: tv'et viser kun IP Control-beskeden, mens det viser fjernsyn."
+    "repair_needed": "TV'et har ikke givet Homey tilladelse. Åbn enheden i Homey, og vælg Reparer.",
+    "not_allowed": "Ingen valgte Tillad på TV'et. Tryk på knappen for at spørge igen.",
+    "denied": "TV'et afviste adgang. Fjern Homey fra listen over tilsluttede enheder i TV'ets indstillinger for eksterne enheder, og spørg så igen.",
+    "tv_not_on": "TV'et er ikke tændt. Tænd det, og spørg så igen.",
+    "no_tv_picked": "Der blev ikke valgt noget TV. Gå tilbage, og vælg et.",
+    "ip_control_needs_tv_mode": "Tænd TV'et, og forlad kunsttilstand først: TV'et viser kun IP Control-beskeden, mens det viser fjernsyn."
   },
   "error": {
-    "did_not_turn_on": "Tv'et tændte ikke.",
-    "art_mode_not_reached": "Tv'et skiftede ikke kunsttilstand.",
-    "ip_control_not_paired": "Valg af indgang kræver IP Control. Åbn enhedens indstillinger, og vælg Reparer for at tillade det.",
-    "volume_not_applied": "Tv'et beholdt sin lydstyrke. Når lyden går til en soundbar eller receiver, så brug lydstyrke op og ned i stedet.",
+    "did_not_turn_on": "TV'et tændte ikke.",
+    "art_mode_not_reached": "TV'et skiftede ikke kunsttilstand.",
+    "ip_control_not_paired": "Valg af medieindgang kræver IP Control. Åbn enheden i Homey, og vælg Reparer for at tillade det.",
+    "volume_not_applied": "TV'et beholdt sin lydstyrke. Når lyden går til en soundbar eller receiver, så skru op og ned for lyden med tasterne i stedet.",
     "no_artworks": "Der er ingen kunstværker i den samling.",
     "no_image": "Flowet gav ikke dette kort noget billede."
   },

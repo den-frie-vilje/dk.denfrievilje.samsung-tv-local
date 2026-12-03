@@ -1,7 +1,7 @@
 {
   "name": {
     "en": "Samsung TV",
-    "da": "Samsung-tv"
+    "da": "Samsung-TV"
   },
   "class": "tv",
   "platforms": [
@@ -33,7 +33,7 @@
           "id": "TV",
           "title": {
             "en": "TV",
-            "da": "Tv"
+            "da": "TV"
           }
         },
         {

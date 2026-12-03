@@ -12,7 +12,7 @@
     "finish": "Done"
   },
   "pair": {
-    "repair_needed": "The TV has not given Homey permission. Open this device's settings and choose Repair.",
+    "repair_needed": "The TV has not given Homey permission. Open this device in Homey and choose Repair.",
     "not_allowed": "Nobody chose Allow on the TV. Press the button to ask again.",
     "denied": "The TV denied access. On the TV, open Settings, General, External Device Manager, Device Connection Manager, Device List, remove Homey there, then ask again.",
     "tv_not_on": "The TV is not on. Turn it on, then ask again.",
@@ -22,8 +22,8 @@
   "error": {
     "did_not_turn_on": "The TV did not turn on.",
     "art_mode_not_reached": "The TV did not change art mode.",
-    "ip_control_not_paired": "Selecting an input needs IP Control. Open this device's settings and choose Repair to allow it.",
-    "volume_not_applied": "The TV kept its volume. When its sound goes to a soundbar or receiver, use volume up and down instead.",
+    "ip_control_not_paired": "Selecting an input needs IP Control. Open this device in Homey and choose Repair to allow it.",
+    "volume_not_applied": "The TV kept its volume. When its sound goes to a soundbar or receiver, turn the volume up and down with the keys instead.",
     "no_artworks": "There are no artworks in that collection.",
     "no_image": "The Flow gave this card no image."
   },

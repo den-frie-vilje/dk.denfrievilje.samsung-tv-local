@@ -13,7 +13,7 @@
   },
   "description": {
     "en": "Your TV and The Frame, on your own network",
-    "da": "Dit tv og The Frame, på dit eget netværk"
+    "da": "Dit TV og The Frame, på dit eget netværk"
   },
   "category": [
     "video"
@@ -272,21 +272,21 @@
                 "id": "KEY_VOLUP",
                 "title": {
                   "en": "Volume up",
-                  "da": "Lydstyrke op"
+                  "da": "Op for lyden"
                 }
               },
               {
                 "id": "KEY_VOLDOWN",
                 "title": {
                   "en": "Volume down",
-                  "da": "Lydstyrke ned"
+                  "da": "Ned for lyden"
                 }
               },
               {
                 "id": "KEY_MUTE",
                 "title": {
                   "en": "Mute",
-                  "da": "Lydløs"
+                  "da": "Slå lyden til/fra"
                 }
               },
               {
@@ -405,7 +405,7 @@
                 "id": "KEY_TV",
                 "title": {
                   "en": "TV",
-                  "da": "Tv"
+                  "da": "TV"
                 }
               },
               {
@@ -549,7 +549,7 @@
         },
         "hint": {
           "en": "Types into the text field that has focus on the TV.",
-          "da": "Skriver i det tekstfelt, der er aktivt på tv'et."
+          "da": "Skriver i det tekstfelt, der er aktivt på TV'et."
         },
         "args": [
           {
@@ -1528,7 +1528,7 @@
         },
         "hint": {
           "en": "0 minutes turns the slideshow off. The TV accepts only the intervals its own menu offers.",
-          "da": "0 minutter slår diasshowet fra. Tv'et tager kun imod de intervaller, dets egen menu tilbyder."
+          "da": "0 minutter slår diasshowet fra. TV'et tager kun imod de intervaller, dets egen menu tilbyder."
         },
         "args": [
           {
@@ -1759,7 +1759,7 @@
     {
       "name": {
         "en": "Samsung TV",
-        "da": "Samsung-tv"
+        "da": "Samsung-TV"
       },
       "class": "tv",
       "platforms": [
@@ -1791,7 +1791,7 @@
               "id": "TV",
               "title": {
                 "en": "TV",
-                "da": "Tv"
+                "da": "TV"
               }
             },
             {
@@ -1864,7 +1864,7 @@
           },
           "hint": {
             "en": "What off means on The Frame. Its own remote switches to art mode; standby turns the screen fully off. Other TVs always go to standby.",
-            "da": "Hvad sluk betyder på The Frame. Dens egen fjernbetjening skifter til kunsttilstand; standby slukker skærmen helt. Andre tv går altid på standby."
+            "da": "Hvad sluk betyder på The Frame. Dens egen fjernbetjening skifter til kunsttilstand; standby slukker skærmen helt. Andre TV går altid på standby."
           },
           "value": "standby",
           "values": [
