@@ -17,6 +17,7 @@ On a QE43LS03BAUXXC (2022 Frame, wired, art API 6.0.0.0), 2026-12-03, with `tool
 | App list | `ed.installedApp.get` is not answered; the REST probe of known app ids finds the installed ones. |
 | Art reads | `api_version`, `get_artmode_status`, `get_current_artwork`, `get_artmode_settings`, `get_content_list`, `get_matte_list`, `get_photo_filter_list`, `get_slideshow_status`, `get_device_info`. |
 | Art mode | `set_artmode_status` on and off; the reply carries `status`, not `value`. |
+| Art mode quirks | A request for the mode the TV is already in gets no reply and no event. Leaving art mode ended in television once and in standby once; the app checks and turns the TV on. |
 | Art writes | `set_brightness`, `select_image`, `change_matte`, `set_photo_filter`, `delete_image_list`. Photo filter ids are capitalised: `None`, `Aqua`, `ArtDeco`, `Ink`, `Wash`, `Pastel`, `Feuve`. |
 | Upload | `send_image` over the TLS side socket; `image_added` returns the id, in the form `MY_F0028`. |
 | Thumbnail | `get_thumbnail_list` over the TLS side socket; the header's numbers arrive as strings and `fileType` is `jpeg`. |

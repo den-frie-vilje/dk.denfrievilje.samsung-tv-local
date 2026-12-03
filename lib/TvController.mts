@@ -25,6 +25,7 @@ export type ScreenMode = 'tv' | 'art';
 const HOLD_TO_POWER_OFF = 3500;
 const SECONDS_TO_TURN_ON = 30;
 const ART_MODE_ATTEMPTS = 5;
+const SETTLE_AFTER_ART_MODE = 3000;
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
 /** The capabilities a TV's Homey device gets, in the order Homey shows them. */
@@ -265,7 +266,16 @@ export class TvController {
   async setArtMode(on: boolean): Promise<void> {
     const powered = derivePowerState(await this.tv.info(), null) === 'tv';
     if (on && !powered) return this.turnOn('art');
-    await this.tv.setArtMode(on);
+    if (!powered) return this.poll();
+    // the TV does not answer a request for the mode it is already in
+    if (await this.tv.artMode().catch(() => !on) !== on) {
+      await this.tv.setArtMode(on);
+      if (!on) {
+        // leaving art mode can end in standby instead of television; give the TV a moment, then check
+        await this.options.sleep(SETTLE_AFTER_ART_MODE);
+        if (derivePowerState(await this.tv.info(), null) !== 'tv') return this.turnOn('tv');
+      }
+    }
     await this.poll();
   }
 

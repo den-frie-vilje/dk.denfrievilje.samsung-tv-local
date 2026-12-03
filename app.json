@@ -1182,43 +1182,43 @@
             },
             "values": [
               {
-                "id": "none",
+                "id": "None",
                 "title": {
                   "en": "None"
                 }
               },
               {
-                "id": "aqua",
+                "id": "Aqua",
                 "title": {
                   "en": "Aqua"
                 }
               },
               {
-                "id": "artdeco",
+                "id": "ArtDeco",
                 "title": {
                   "en": "Art Deco"
                 }
               },
               {
-                "id": "ink",
+                "id": "Ink",
                 "title": {
                   "en": "Ink"
                 }
               },
               {
-                "id": "wash",
+                "id": "Wash",
                 "title": {
                   "en": "Wash"
                 }
               },
               {
-                "id": "pastel",
+                "id": "Pastel",
                 "title": {
                   "en": "Pastel"
                 }
               },
               {
-                "id": "feuve",
+                "id": "Feuve",
                 "title": {
                   "en": "Feuve"
                 }
