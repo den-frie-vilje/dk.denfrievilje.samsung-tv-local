@@ -44,6 +44,22 @@ export function capabilitiesFor(features: Features): string[] {
   ];
 }
 
+/** The device Homey adds for a TV found at pairing; its capabilities follow the TV's detected features. */
+export function pairingDevice(id: string, address: string, features: Features, resolvedMac: string | null) {
+  return {
+    name: features.info.name ?? features.info.modelName ?? 'Samsung TV',
+    data: { id },
+    store: {
+      address,
+      secure: features.tokenAuthentication,
+      mac: resolvedMac ?? features.info.wifiMac ?? null,
+    },
+    // a Frame's own remote goes to art mode on power; other TVs go to standby
+    settings: { off_behaviour: features.artMode ? 'art' : 'standby' },
+    capabilities: capabilitiesFor(features),
+  };
+}
+
 export class TvController {
 
   state: PowerState = 'off';
@@ -67,6 +83,10 @@ export class TvController {
         this.noteArtwork(message.body as unknown as Artwork);
       }
     });
+  }
+
+  translate(key: string): string {
+    return this.options.translate(key);
   }
 
   private has(capability: string): boolean {

@@ -1,0 +1,344 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
+import { describe, it } from 'node:test';
+
+import { actions, autocompletes, conditions } from '../lib/flows.mts';
+import type { FlowContext } from '../lib/flows.mts';
+import { decodeTransfer } from '../lib/protocol.mts';
+import { SamsungTv } from '../lib/SamsungTv.mts';
+import { pairingDevice, TvController } from '../lib/TvController.mts';
+import type { TvHost } from '../lib/TvController.mts';
+import { FakeTransports } from './fakes.mts';
+
+type Json = Record<string, unknown>;
+
+interface FlowCard {
+  id: string;
+  $filter?: string;
+  droptoken?: string[];
+  args?: { name: string; type: string }[];
+}
+
+const manifest = JSON.parse(
+  await readFile(new URL('../drivers/tv/driver.flow.compose.json', import.meta.url), 'utf8'),
+) as { actions: FlowCard[]; conditions: FlowCard[]; triggers: FlowCard[] };
+
+const host: TvHost = {
+  hasCapability: () => true,
+  getCapabilityValue: () => null,
+  setCapabilityValue: async () => undefined,
+  getStoreValue: () => null,
+  setStoreValue: async () => undefined,
+  getSetting: () => null,
+  setAvailable: async () => undefined,
+  setUnavailable: async () => undefined,
+  error: () => undefined,
+};
+
+function setup() {
+  const fake = new FakeTransports();
+  fake.artReply = () => ({});
+  fake.httpReply = () => ({ body: '{"device":{"PowerState":"on"}}' });
+  const tv = new SamsungTv({ address: '10.0.0.2', token: '111' }, fake);
+  const controller = new TvController(tv, host, {
+    sleep: (milliseconds) => fake.sleep(milliseconds),
+    onArtworkChanged: () => undefined,
+    translate: (key) => key,
+  });
+  const context: FlowContext = { tv, controller, random: () => 0 };
+  const requests = () => fake.artRequests.map((request) => request['request']);
+  const request = (name: string) => fake.artRequests.find((sent) => sent['request'] === name) ?? {};
+  return { fake, tv, controller, context, requests, request };
+}
+
+const run = (id: string, context: FlowContext, args: Json = {}) => {
+  const action = actions[id];
+  assert.ok(action, `no action ${id}`);
+  return action(context, args);
+};
+
+describe('the Flow manifest and its handlers', () => {
+  it('has a handler for every action card, and a card for every handler', () => {
+    assert.deepEqual(manifest.actions.map((card) => card.id).sort(), Object.keys(actions).sort());
+  });
+
+  it('has a handler for every condition card, and a card for every handler', () => {
+    assert.deepEqual(manifest.conditions.map((card) => card.id).sort(), Object.keys(conditions).sort());
+  });
+
+  it('has a listener for every autocomplete argument', () => {
+    const cards = [...manifest.actions, ...manifest.conditions];
+    const wanted = cards.flatMap((card) => (card.args ?? [])
+      .filter((argument) => argument.type === 'autocomplete')
+      .map((argument) => argument.name));
+    assert.ok(wanted.length > 0);
+    for (const name of wanted) assert.ok(autocompletes[name], `no autocomplete listener for ${name}`);
+  });
+
+  it('hides every art card on TVs without art mode', () => {
+    const cards = [...manifest.actions, ...manifest.conditions, ...manifest.triggers];
+    const art = cards.filter((card) => /art|matte|slideshow|photo_filter|favourite|motion|brightness_sensor/.test(card.id));
+    assert.ok(art.length >= 15);
+    for (const card of art) assert.equal(card.$filter, 'capabilities=art_mode', card.id);
+  });
+
+  it('shows the cards that every Tizen TV supports on every TV', () => {
+    for (const id of ['send_key', 'send_keys', 'send_text', 'launch_app', 'close_app', 'open_url', 'app_is_running', 'power_state_is']) {
+      const card = [...manifest.actions, ...manifest.conditions].find((candidate) => candidate.id === id);
+      assert.ok(card, id);
+      assert.equal(card.$filter, undefined, id);
+    }
+  });
+});
+
+describe('remote and app cards', () => {
+  it('sends one key', async () => {
+    const { context, fake } = setup();
+    await run('send_key', context, { key: 'KEY_HOME' });
+    assert.deepEqual(fake.keys, ['Click KEY_HOME']);
+  });
+
+  it('sends a written key sequence', async () => {
+    const { context, fake } = setup();
+    await run('send_keys', context, { keys: 'home, down*2' });
+    assert.deepEqual(fake.keys, ['Click KEY_HOME', 'Click KEY_DOWN', 'Click KEY_DOWN']);
+  });
+
+  it('launches the app chosen from autocomplete', async () => {
+    const { context, fake } = setup();
+    await run('launch_app', context, { app: { id: '111299001912', name: 'YouTube', type: 2 } });
+    const params = fake.sockets[0]?.sent[0]?.['params'] as Json;
+    assert.deepEqual(params['data'], { action_type: 'DEEP_LINK', appId: '111299001912', metaTag: '' });
+  });
+
+  it('opens a web page in the TV browser', async () => {
+    const { context, fake } = setup();
+    await run('open_url', context, { url: 'https://example.com' });
+    const params = fake.sockets[0]?.sent[0]?.['params'] as Json;
+    assert.equal((params['data'] as Json)['metaTag'], 'https://example.com');
+  });
+
+  it('offers the installed apps that match what was typed', async () => {
+    const { context, fake } = setup();
+    fake.acceptSockets = false;
+    const offered = autocompletes['app']?.(context, 'you');
+    const socket = await fake.socket(0);
+    socket.accept();
+    while (socket.sent.length === 0) await new Promise(setImmediate);
+    socket.receive({
+      event: 'ed.installedApp.get',
+      data: { data: [{ appId: '1', app_type: 2, name: 'YouTube' }, { appId: '2', app_type: 2, name: 'Netflix' }] },
+    });
+    assert.deepEqual(await offered, [{ name: 'YouTube', id: '1', type: 2 }]);
+  });
+
+  it('tells whether an app is running', async () => {
+    const { context, fake } = setup();
+    fake.httpReply = () => ({ body: '{"running":true}' });
+    assert.equal(await conditions['app_is_running']?.(context, { app: { id: '1' } }), true);
+  });
+
+  it('tells what the screen shows', async () => {
+    const { context, controller } = setup();
+    controller.state = 'art';
+    assert.equal(await conditions['power_state_is']?.(context, { state: 'art' }), true);
+    assert.equal(await conditions['power_state_is']?.(context, { state: 'tv' }), false);
+  });
+});
+
+describe('art cards', () => {
+  it('selects the artwork chosen from autocomplete', async () => {
+    const { context, request } = setup();
+    await run('select_artwork', context, { artwork: { id: 'MY-F0003' } });
+    assert.equal(request('select_image')['content_id'], 'MY-F0003');
+  });
+
+  it('offers my photos and favourites as artworks, described by size and date', async () => {
+    const { context, fake } = setup();
+    fake.artReply = (sent) => ({
+      content_list: sent['category'] === 'MY-C0002'
+        ? '[{"content_id":"MY-F0001","width":3840,"height":2160,"image_date":"2026:12:03 10:00:00"}]'
+        : '[{"content_id":"SAM-S0397"}]',
+    });
+    assert.deepEqual(await autocompletes['artwork']?.(context, ''), [
+      { name: 'MY-F0001', description: '3840 × 2160, 2026:12:03 10:00:00', id: 'MY-F0001' },
+      { name: 'SAM-S0397', description: '', id: 'SAM-S0397' },
+    ]);
+  });
+
+  it('shows the next artwork in a category, and wraps around at the end', async () => {
+    const { context, fake, request } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'get_content_list'
+      ? { content_list: '[{"content_id":"A"},{"content_id":"B"}]' }
+      : { content_id: 'B' });
+    await run('show_next_artwork', context, { direction: 'next', category: 'MY-C0002' });
+    assert.equal(request('select_image')['content_id'], 'A');
+    assert.equal(request('get_content_list')['category'], 'MY-C0002');
+  });
+
+  it('shows the previous artwork', async () => {
+    const { context, fake, request } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'get_content_list'
+      ? { content_list: '[{"content_id":"A"},{"content_id":"B"},{"content_id":"C"}]' }
+      : { content_id: 'C' });
+    await run('show_next_artwork', context, { direction: 'previous', category: 'MY-C0002' });
+    assert.equal(request('select_image')['content_id'], 'B');
+  });
+
+  it('shows a random artwork other than the one on show', async () => {
+    const { context, fake, request } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'get_content_list'
+      ? { content_list: '[{"content_id":"A"},{"content_id":"B"}]' }
+      : { content_id: 'A' });
+    await run('show_next_artwork', context, { direction: 'random', category: 'MY-C0002' });
+    assert.equal(request('select_image')['content_id'], 'B');
+  });
+
+  it('fails clearly when the category is empty', async () => {
+    const { context, fake } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'get_content_list' ? { content_list: '' } : { content_id: 'A' });
+    await assert.rejects(run('show_next_artwork', context, { direction: 'next', category: 'MY-C0002' }), /error.no_artworks/);
+  });
+
+  it('uploads the image of a Flow tag with a matte, and shows it', async () => {
+    const { context, fake, request } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : {});
+    const image = {
+      getStream: async () => Object.assign(Readable.from([Buffer.from('png '), Buffer.from('bytes')]), { contentType: 'image/png' }),
+    };
+    const uploaded = run('upload_artwork', context, { droptoken: image, matte_type: 'shadowbox', matte_colour: 'polar', show: true });
+    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
+    await uploaded;
+    assert.equal(request('send_image')['file_type'], 'png');
+    assert.equal(request('send_image')['matte_id'], 'shadowbox_polar');
+    assert.equal(decodeTransfer(fake.sentFiles[0]?.frame ?? Buffer.alloc(0))[0]?.data.toString(), 'png bytes');
+    assert.equal(request('select_image')['content_id'], 'MY-F0042');
+  });
+
+  it('uploads without a matte when the matte type is none', async () => {
+    const { context, fake, request, requests } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : {});
+    const image = { getStream: async () => Object.assign(Readable.from([Buffer.from('x')]), { contentType: 'image/jpeg' }) };
+    const uploaded = run('upload_artwork', context, { droptoken: image, matte_type: 'none', matte_colour: 'polar', show: false });
+    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
+    await uploaded;
+    assert.equal(request('send_image')['matte_id'], 'none');
+    assert.equal(request('send_image')['file_type'], 'jpg');
+    assert.ok(!requests().includes('select_image'));
+  });
+
+  it('refuses to upload when the Flow has no image in the tag', async () => {
+    const { context } = setup();
+    await assert.rejects(run('upload_artwork', context, { droptoken: null }), /error.no_image/);
+  });
+
+  it('changes the matte of the artwork on show', async () => {
+    const { context, fake, request } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {});
+    await run('set_matte', context, { matte_type: 'modern', matte_colour: 'navy' });
+    assert.deepEqual(
+      { content_id: request('change_matte')['content_id'], matte_id: request('change_matte')['matte_id'] },
+      { content_id: 'MY-F0001', matte_id: 'modern_navy' },
+    );
+  });
+
+  it('sets a photo filter and the favourite mark on the artwork on show', async () => {
+    const { context, fake, request } = setup();
+    fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {});
+    await run('set_photo_filter', context, { filter: 'ink' });
+    await run('set_favourite', context, { favourite: 'on' });
+    assert.equal(request('set_photo_filter')['filter_id'], 'ink');
+    assert.equal(request('change_favorite')['status'], 'on');
+  });
+
+  it('deletes the artwork chosen from autocomplete', async () => {
+    const { context, request } = setup();
+    await run('delete_artwork', context, { artwork: { id: 'MY-F0009' } });
+    assert.deepEqual(request('delete_image_list')['content_id_list'], [{ content_id: 'MY-F0009' }]);
+  });
+
+  it('sets each art setting under its own request name', async () => {
+    const { context, request } = setup();
+    await run('set_art_brightness', context, { brightness: 3 });
+    await run('set_art_colour_temperature', context, { colour_temperature: -2 });
+    await run('set_motion_timer', context, { minutes: '15' });
+    await run('set_motion_sensitivity', context, { sensitivity: '2' });
+    await run('set_brightness_sensor', context, { enabled: 'on' });
+    assert.equal(request('set_brightness')['value'], '3');
+    assert.equal(request('set_color_temperature')['value'], '-2');
+    assert.equal(request('set_motion_timer')['value'], '15');
+    assert.equal(request('set_motion_sensitivity')['value'], '2');
+    assert.equal(request('set_brightness_sensor_setting')['value'], 'on');
+  });
+
+  it('sets the slideshow', async () => {
+    const { context, request } = setup();
+    await run('set_slideshow', context, { minutes: 60, category: 'MY-C0004', shuffle: true });
+    assert.deepEqual(
+      { value: request('set_slideshow_status')['value'], category_id: request('set_slideshow_status')['category_id'], type: request('set_slideshow_status')['type'] },
+      { value: '60', category_id: 'MY-C0004', type: 'shuffleslideshow' },
+    );
+  });
+
+  it('switches art mode, and turns on into a screen mode', async () => {
+    const { context, fake } = setup();
+    let artMode = false;
+    fake.artReply = (sent) => {
+      if (sent['request'] === 'set_artmode_status') artMode = sent['value'] === 'on';
+      return { value: artMode ? 'on' : 'off' };
+    };
+    await run('set_art_mode', context, { mode: 'on' });
+    assert.equal(artMode, true);
+    await run('turn_on_in_mode', context, { mode: 'tv' });
+    assert.equal(artMode, false);
+  });
+
+  it('tells whether art mode is on', async () => {
+    const { context, controller } = setup();
+    controller.state = 'art';
+    assert.equal(await conditions['art_mode_is_on']?.(context, {}), true);
+  });
+});
+
+describe('pairingDevice', () => {
+  const frame = {
+    info: { name: 'Soveværelse TV', modelName: 'QE43LS03BAUXXC', wifiMac: '80:8a:bd:c8:83:3d' },
+    tokenAuthentication: true,
+    artMode: true,
+    upnpVolume: true,
+    ipControl: true,
+  };
+
+  it('describes a Frame with its capabilities, address and MAC address', () => {
+    const device = pairingDevice('uuid:1', '10.0.0.2', frame, null);
+    assert.equal(device.name, 'Soveværelse TV');
+    assert.deepEqual(device.data, { id: 'uuid:1' });
+    assert.deepEqual(device.store, { address: '10.0.0.2', secure: true, mac: '80:8a:bd:c8:83:3d' });
+    assert.ok(device.capabilities.includes('art_mode'));
+  });
+
+  it('prefers the MAC address Homey resolved over the one the TV reports', () => {
+    assert.equal(pairingDevice('uuid:1', '10.0.0.2', frame, 'aa:bb:cc:dd:ee:ff').store.mac, 'aa:bb:cc:dd:ee:ff');
+  });
+
+  it('lets off mean art mode on a Frame, as its own remote does, and standby elsewhere', () => {
+    assert.equal(pairingDevice('uuid:1', '10.0.0.2', frame, null).settings.off_behaviour, 'art');
+    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, artMode: false }, null).settings.off_behaviour, 'standby');
+  });
+
+  it('marks a TV without token authentication as a plain websocket TV', () => {
+    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, tokenAuthentication: false }, null).store.secure, false);
+  });
+
+  it('falls back to the model name, then to a generic name', () => {
+    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, info: { modelName: 'UE55' } }, null).name, 'UE55');
+    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, info: {} }, null).name, 'Samsung TV');
+  });
+});
