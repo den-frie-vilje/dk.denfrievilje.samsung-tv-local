@@ -1,0 +1,444 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { SamsungTv } from '../lib/SamsungTv.mts';
+import type { Artwork } from '../lib/SamsungTv.mts';
+import { capabilitiesFor, TvController } from '../lib/TvController.mts';
+import type { TvHost } from '../lib/TvController.mts';
+import { FakeTransports } from './fakes.mts';
+
+type Json = Record<string, unknown>;
+
+/** The slice of a Homey device the controller uses. */
+class FakeHost implements TvHost {
+
+  readonly capabilities = new Map<string, unknown>();
+  readonly store = new Map<string, unknown>();
+  readonly settings = new Map<string, unknown>();
+  readonly errors: unknown[] = [];
+  unavailable: string | null = null;
+
+  constructor(capabilities: string[]) {
+    for (const capability of capabilities) this.capabilities.set(capability, null);
+  }
+
+  hasCapability(id: string) { return this.capabilities.has(id); }
+  getCapabilityValue(id: string) { return this.capabilities.get(id); }
+  async setCapabilityValue(id: string, value: unknown) {
+    if (!this.capabilities.has(id)) throw new Error(`invalid_capability ${id}`);
+    this.capabilities.set(id, value);
+  }
+  getStoreValue(key: string) { return this.store.get(key) ?? null; }
+  async setStoreValue(key: string, value: unknown) { this.store.set(key, value); }
+  getSetting(key: string) { return this.settings.get(key) ?? null; }
+  async setAvailable() { this.unavailable = null; }
+  async setUnavailable(message?: string | null) { this.unavailable = message ?? ''; }
+  error(...values: unknown[]) { this.errors.push(values); }
+
+}
+
+const FRAME = ['onoff', 'volume_set', 'volume_mute', 'art_mode', 'art_brightness', 'media_input'];
+
+interface Scene {
+  power?: 'on' | 'standby' | null;
+  artMode?: boolean;
+  volume?: number;
+  muted?: boolean;
+  input?: string;
+}
+
+function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { token?: string | null; ipControlToken?: string | null } = {}) {
+  const fake = new FakeTransports();
+  const world = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', ...scene };
+  fake.httpReply = (url, request) => {
+    if (url.includes(':9197')) {
+      const set = /<Desired(Volume|Mute)>(\d+)</.exec(request.body ?? '');
+      if (set?.[1] === 'Volume') world.volume = Number(set[2]);
+      if (set?.[1] === 'Mute') world.muted = set[2] === '1';
+      return { body: `<CurrentVolume>${world.volume}</CurrentVolume><CurrentMute>${world.muted ? 1 : 0}</CurrentMute>` };
+    }
+    return world.power === null ? new Error('EHOSTUNREACH') : { body: JSON.stringify({ device: { PowerState: world.power } }) };
+  };
+  fake.artReply = (request) => {
+    switch (request['request']) {
+      case 'get_artmode_status': return { value: world.artMode ? 'on' : 'off' };
+      case 'set_artmode_status': world.artMode = request['value'] === 'on'; return { value: request['value'] };
+      case 'get_current_artwork': return { content_id: 'MY-F0001', category_id: 'MY-C0002' };
+      case 'get_artmode_settings': return { data: '[{"item":"brightness","value":"4"}]' };
+      default: return {};
+    }
+  };
+  fake.rpcReply = (request) => {
+    const params = request['params'] as Json;
+    if (request['method'] === 'powerControl') world.power = params['power'] === 'powerOn' ? 'on' : 'standby';
+    if (request['method'] === 'inputSourceControl') world.input = String(params['inputSource']);
+    return { result: { inputSource: world.input } };
+  };
+  const host = new FakeHost(capabilities);
+  const tv = new SamsungTv({ address: '10.0.0.2', token: '111', ipControlToken: null, ...tokens }, fake);
+  const artworks: Artwork[] = [];
+  const controller = new TvController(tv, host, {
+    sleep: (milliseconds) => fake.sleep(milliseconds),
+    onArtworkChanged: (artwork) => artworks.push(artwork),
+    translate: (key) => key,
+  });
+  return { fake, world, host, tv, controller, artworks };
+}
+
+describe('capabilitiesFor', () => {
+  const info = {};
+
+  it('gives every Tizen TV power, relative volume, channel keys and a way to pair again', () => {
+    assert.deepEqual(
+      capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: false }),
+      ['onoff', 'volume_up', 'volume_down', 'channel_up', 'channel_down', 'button.pair_tv'],
+    );
+  });
+
+  it('adds absolute volume and mute when the TV answers UPnP', () => {
+    const capabilities = capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: true, ipControl: false });
+    assert.ok(capabilities.includes('volume_set') && capabilities.includes('volume_mute'));
+  });
+
+  it('adds art mode only on a Frame', () => {
+    const frame = capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: false, ipControl: false });
+    assert.ok(frame.includes('art_mode') && frame.includes('art_brightness'));
+  });
+
+  it('adds input selection and its pairing action when IP Control is switched on', () => {
+    const capabilities = capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: true });
+    assert.ok(capabilities.includes('media_input') && capabilities.includes('button.pair_ip_control'));
+  });
+
+  it('gives a wired 2022 Frame with IP Control everything', () => {
+    assert.deepEqual(
+      capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true }),
+      ['onoff', 'art_mode', 'volume_set', 'volume_mute', 'volume_up', 'volume_down', 'channel_up', 'channel_down',
+        'media_input', 'art_brightness', 'button.pair_tv', 'button.pair_ip_control'],
+    );
+  });
+});
+
+describe('polling', () => {
+  it('reports a TV showing television', async () => {
+    const { controller, host } = setup(FRAME, { volume: 25, muted: true });
+    await controller.poll();
+    assert.equal(controller.state, 'tv');
+    assert.equal(host.capabilities.get('onoff'), true);
+    assert.equal(host.capabilities.get('art_mode'), false);
+    assert.equal(host.capabilities.get('volume_set'), 0.25);
+    assert.equal(host.capabilities.get('volume_mute'), true);
+  });
+
+  it('reports a Frame in art mode, with its brightness', async () => {
+    const { controller, host } = setup(FRAME, { artMode: true });
+    await controller.poll();
+    assert.equal(controller.state, 'art');
+    assert.equal(host.capabilities.get('art_mode'), true);
+    assert.equal(host.capabilities.get('art_brightness'), 4);
+  });
+
+  it('reports standby without asking the art channel, and keeps the device available', async () => {
+    const { controller, host, fake } = setup(FRAME, { power: 'standby', artMode: true });
+    await controller.poll();
+    assert.equal(controller.state, 'standby');
+    assert.equal(host.capabilities.get('onoff'), false);
+    assert.equal(host.capabilities.get('art_mode'), false);
+    assert.equal(fake.artRequests.length, 0);
+    assert.equal(host.unavailable, null);
+  });
+
+  it('reports a TV that does not answer as off', async () => {
+    const { controller, host } = setup(FRAME, { power: null });
+    await controller.poll();
+    assert.equal(controller.state, 'off');
+    assert.equal(host.capabilities.get('onoff'), false);
+  });
+
+  it('never touches art mode or volume on a TV that has neither', async () => {
+    const { controller, host, fake } = setup(['onoff']);
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), true);
+    assert.equal(fake.artRequests.length, 0);
+    assert.equal(fake.httpRequests.filter((call) => call.url.includes(':9197')).length, 0);
+    assert.deepEqual(host.errors, []);
+  });
+
+  it('keeps the last art mode when the art channel stays silent', async () => {
+    const { controller, host, fake } = setup(FRAME, { artMode: true });
+    await controller.poll();
+    fake.artReply = () => ({ event: 'error', error_code: '-1' });
+    await controller.poll();
+    assert.equal(host.capabilities.get('art_mode'), true);
+  });
+
+  it('reads the input source over IP Control while the TV shows television', async () => {
+    const { controller, host } = setup(FRAME, { input: 'HDMI2' }, { ipControlToken: 'abc' });
+    await controller.poll();
+    assert.equal(host.capabilities.get('media_input'), 'HDMI2');
+  });
+
+  it('leaves IP Control alone in art mode, where the TV refuses those calls', async () => {
+    const { controller, fake } = setup(FRAME, { artMode: true }, { ipControlToken: 'abc' });
+    await controller.poll();
+    assert.equal(fake.rpcRequests.length, 0);
+  });
+
+  it('does not start a second poll while one is running', async () => {
+    const { controller, fake } = setup(['onoff']);
+    await Promise.all([controller.poll(), controller.poll()]);
+    assert.equal(fake.httpRequests.length, 1);
+  });
+});
+
+describe('what on and off mean', () => {
+  it('counts art mode as on by default', async () => {
+    const { controller, host } = setup(FRAME, { artMode: true });
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), true);
+  });
+
+  it('counts art mode as off when off is set to mean art mode', async () => {
+    const { controller, host } = setup(FRAME, { artMode: true });
+    host.settings.set('off_behaviour', 'art');
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), false);
+  });
+
+  it('switches to art mode on off, when off is set to mean art mode', async () => {
+    const { controller, host, world } = setup(FRAME);
+    host.settings.set('off_behaviour', 'art');
+    await controller.poll();
+    await controller.setOn(false);
+    assert.equal(world.artMode, true);
+    assert.equal(world.power, 'on');
+    assert.equal(host.capabilities.get('onoff'), false);
+  });
+
+  it('leaves art mode for television on on, when off is set to mean art mode', async () => {
+    const { controller, host, world } = setup(FRAME, { artMode: true });
+    host.settings.set('off_behaviour', 'art');
+    await controller.poll();
+    await controller.setOn(true);
+    assert.equal(world.artMode, false);
+    assert.equal(host.capabilities.get('onoff'), true);
+  });
+});
+
+describe('turning off', () => {
+  it('uses IP Control when it is paired', async () => {
+    const { controller, world, fake, host } = setup(FRAME, {}, { ipControlToken: 'abc' });
+    await controller.setOn(false);
+    assert.equal(world.power, 'standby');
+    assert.deepEqual(fake.keys, []);
+    assert.equal(host.capabilities.get('onoff'), false);
+  });
+
+  it('holds the power key on a Frame, where a click only toggles art mode', async () => {
+    const { controller, fake } = setup(FRAME);
+    await controller.setOn(false);
+    assert.deepEqual(fake.keys, ['Press KEY_POWER', 'Release KEY_POWER']);
+    assert.ok(fake.sleeps.includes(3500));
+  });
+
+  it('clicks the power key on a TV without art mode', async () => {
+    const { controller, fake } = setup(['onoff']);
+    await controller.setOn(false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+
+  it('falls back to the power key when IP Control fails', async () => {
+    const { controller, fake } = setup(['onoff'], {}, { ipControlToken: 'abc' });
+    fake.rpcReply = () => ({ error: { code: -32601 } });
+    await controller.setOn(false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+});
+
+describe('turning on', () => {
+  it('does nothing to a TV that is already on', async () => {
+    const { controller, fake } = setup(['onoff']);
+    await controller.setOn(true);
+    assert.deepEqual(fake.keys, []);
+    assert.equal(fake.datagrams.length, 0);
+  });
+
+  it('uses IP Control from standby when it is paired', async () => {
+    const { controller, world, fake } = setup(['onoff'], { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.setOn(true);
+    assert.equal(world.power, 'on');
+    assert.deepEqual(fake.keys, []);
+  });
+
+  it('clicks the power key from standby without IP Control', async () => {
+    const { controller, world, fake } = setup(['onoff'], { power: 'standby' });
+    const keysBefore = fake.keys.length;
+    const turnedOn = controller.setOn(true);
+    while (fake.keys.length === keysBefore) await new Promise(setImmediate);
+    world.power = 'on';
+    await turnedOn;
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+
+  it('sends Wake-on-LAN to a TV that does not answer, using the stored MAC address', async () => {
+    const { controller, world, fake, host } = setup(['onoff'], { power: null });
+    host.store.set('mac', '80:8a:bd:c8:83:3d');
+    const turnedOn = controller.setOn(true);
+    while (fake.datagrams.length === 0) await new Promise(setImmediate);
+    world.power = 'on';
+    await turnedOn;
+    assert.equal(fake.datagrams[0]?.packet.subarray(6, 12).toString('hex'), '808abdc8833d');
+  });
+
+  it('fails when the TV stays off', async () => {
+    const { controller } = setup(['onoff'], { power: 'standby' });
+    await assert.rejects(controller.setOn(true), /error.did_not_turn_on/);
+  });
+
+  it('can turn on straight into art mode', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.turnOn('art');
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, true);
+  });
+
+  it('can turn on into television, leaving the art mode the Frame woke up in', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby', artMode: true }, { ipControlToken: 'abc' });
+    await controller.turnOn('tv');
+    assert.equal(world.artMode, false);
+  });
+});
+
+describe('art mode', () => {
+  it('switches art mode on and off on a TV that is on', async () => {
+    const { controller, world, host } = setup(FRAME);
+    await controller.setArtMode(true);
+    assert.equal(world.artMode, true);
+    assert.equal(host.capabilities.get('art_mode'), true);
+    await controller.setArtMode(false);
+    assert.equal(world.artMode, false);
+  });
+
+  it('turns the TV on first when art mode is asked for from standby', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.poll();
+    await controller.setArtMode(true);
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, true);
+  });
+
+  it('sets the art brightness', async () => {
+    const { controller, fake, host } = setup(FRAME, { artMode: true });
+    await controller.setArtBrightness(7);
+    assert.deepEqual(
+      fake.artRequests.filter((request) => request['request'] === 'set_brightness').map((request) => request['value']),
+      ['7'],
+    );
+    assert.equal(host.capabilities.get('art_brightness'), 7);
+  });
+
+  it('reports the artwork on show once, and again when the TV changes it', async () => {
+    const { controller, fake, artworks } = setup(FRAME, { artMode: true });
+    await controller.poll();
+    await controller.poll();
+    assert.deepEqual(artworks.map((artwork) => artwork.content_id), ['MY-F0001']);
+    fake.sockets[0]?.receiveArt({ event: 'image_selected', content_id: 'MY-F0002' });
+    assert.deepEqual(artworks.map((artwork) => artwork.content_id), ['MY-F0001', 'MY-F0002']);
+    assert.equal(controller.artwork?.content_id, 'MY-F0002');
+  });
+
+  it('polls again when the TV reports that art mode changed', async () => {
+    const { controller, fake, world, host } = setup(FRAME);
+    await controller.poll();
+    world.artMode = true;
+    fake.sockets[0]?.receiveArt({ event: 'art_mode_changed', status: 'on' });
+    while (host.capabilities.get('art_mode') !== true) await new Promise(setImmediate);
+    assert.equal(controller.state, 'art');
+  });
+});
+
+describe('volume and input', () => {
+  it('sets the volume from a fraction and mirrors it', async () => {
+    const { controller, world, host } = setup(FRAME);
+    await controller.setVolume(0.3);
+    assert.equal(world.volume, 30);
+    assert.equal(host.capabilities.get('volume_set'), 0.3);
+  });
+
+  it('mutes', async () => {
+    const { controller, world } = setup(FRAME);
+    await controller.setMuted(true);
+    assert.equal(world.muted, true);
+  });
+
+  it('selects an input over IP Control', async () => {
+    const { controller, world } = setup(FRAME, {}, { ipControlToken: 'abc' });
+    await controller.setInput('HDMI3');
+    assert.equal(world.input, 'HDMI3');
+  });
+
+  it('explains that input selection needs IP Control to be paired', async () => {
+    const { controller } = setup(FRAME);
+    await assert.rejects(controller.setInput('HDMI3'), /error.ip_control_not_paired/);
+  });
+});
+
+describe('pairing', () => {
+  it('marks the device unavailable until someone chooses Allow, then stores the token', async () => {
+    const { controller, host, fake } = setup(['onoff'], {}, { token: null });
+    fake.acceptSockets = false;
+    const polled = controller.poll();
+    const socket = await fake.socket(0);
+    assert.equal(host.unavailable, 'pair.allow');
+    socket.accept({ token: 987 });
+    await polled;
+    assert.equal(host.store.get('token'), '987');
+    assert.equal(host.unavailable, null);
+    assert.equal(host.capabilities.get('onoff'), true);
+  });
+
+  it('stops asking after the TV denied access, and says how to fix it', async () => {
+    const { controller, host, fake } = setup(['onoff'], {}, { token: null });
+    fake.acceptSockets = false;
+    const polled = controller.poll();
+    (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
+    await polled;
+    assert.equal(host.unavailable, 'pair.denied');
+    await controller.poll();
+    assert.equal(fake.sockets.length, 1);
+  });
+
+  it('asks again, without the old token, when told to pair again', async () => {
+    const { controller, host, fake, tv } = setup(['onoff'], {}, { token: null });
+    fake.acceptSockets = false;
+    const polled = controller.poll();
+    (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
+    await polled;
+    tv.token = 'forgotten';
+    const paired = controller.pairAgain();
+    const socket = await fake.socket(1);
+    assert.doesNotMatch(socket.url, /token=/);
+    socket.accept({ token: 555 });
+    await paired;
+    assert.equal(host.store.get('token'), '555');
+    assert.equal(host.unavailable, null);
+  });
+
+  it('does not put a prompt on a TV that is in standby', async () => {
+    const { controller, fake } = setup(['onoff'], { power: 'standby' }, { token: null });
+    await controller.poll();
+    assert.equal(fake.sockets.length, 0);
+  });
+
+  it('pairs IP Control and stores its token', async () => {
+    const { controller, host, fake } = setup(FRAME);
+    fake.rpcReply = () => ({ result: { AccessToken: 'fresh' } });
+    await controller.pairIpControl();
+    assert.equal(host.store.get('ipControlToken'), 'fresh');
+  });
+
+  it('refuses to pair IP Control in art mode, where the TV shows no prompt', async () => {
+    const { controller } = setup(FRAME, { artMode: true });
+    await assert.rejects(controller.pairIpControl(), /pair.ip_control_needs_tv_mode/);
+  });
+});

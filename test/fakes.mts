@@ -125,8 +125,10 @@ export class FakeTransports implements Transports {
     return this.openPorts.has(port);
   }
 
+  /** Records the wait and yields one turn of the event loop, so a test can change the TV meanwhile. */
   async sleep(milliseconds: number): Promise<void> {
     this.sleeps.push(milliseconds);
+    await nextTurn();
   }
 
   /** Waits until the client has opened its nth socket. */
