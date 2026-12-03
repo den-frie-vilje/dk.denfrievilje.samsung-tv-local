@@ -14,6 +14,7 @@
   "capabilities": [
     "onoff",
     "art_mode",
+    "off_shows_art",
     "volume_set",
     "volume_mute",
     "volume_up",
@@ -65,6 +66,9 @@
           }
         }
       ]
+    },
+    "off_shows_art": {
+      "preventInsights": true
     }
   },
   "images": {

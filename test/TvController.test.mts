@@ -37,7 +37,7 @@ class FakeHost implements TvHost {
 
 }
 
-const FRAME = ['onoff', 'volume_set', 'volume_mute', 'art_mode', 'art_brightness', 'media_input'];
+const FRAME = ['onoff', 'volume_set', 'volume_mute', 'art_mode', 'off_shows_art', 'art_brightness', 'media_input'];
 
 interface Scene {
   power?: 'on' | 'standby' | null;
@@ -124,7 +124,7 @@ describe('capabilitiesFor', () => {
 
   it('adds art mode only on a Frame', () => {
     const frame = capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: false, ipControl: false });
-    assert.ok(frame.includes('art_mode') && frame.includes('art_brightness'));
+    assert.ok(frame.includes('art_mode') && frame.includes('art_brightness') && frame.includes('off_shows_art'));
   });
 
   it('adds input selection when IP Control is switched on', () => {
@@ -140,8 +140,8 @@ describe('capabilitiesFor', () => {
   it('gives a wired 2022 Frame with IP Control everything', () => {
     assert.deepEqual(
       capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true }),
-      ['onoff', 'art_mode', 'volume_set', 'volume_mute', 'volume_up', 'volume_down', 'channel_up', 'channel_down',
-        'media_input', 'art_brightness'],
+      ['onoff', 'art_mode', 'off_shows_art', 'volume_set', 'volume_mute', 'volume_up', 'volume_down', 'channel_up',
+        'channel_down', 'media_input', 'art_brightness'],
     );
   });
 });
@@ -219,22 +219,29 @@ describe('polling', () => {
 });
 
 describe('what on and off mean', () => {
-  it('counts art mode as on by default', async () => {
+  it('counts art mode as on while off means fully off, which it does unless the switch says otherwise', async () => {
     const { controller, host } = setup(FRAME, { artMode: true });
     await controller.poll();
     assert.equal(host.capabilities.get('onoff'), true);
   });
 
-  it('counts art mode as off when off is set to mean art mode', async () => {
+  it('powers a Frame fully off on off, also while it shows art', async () => {
+    const { controller, world } = setup(FRAME, { artMode: true }, { ipControlToken: 'abc' });
+    await controller.poll();
+    await controller.setOn(false);
+    assert.equal(world.power, 'standby');
+  });
+
+  it('counts art mode as off when the switch says off shows art', async () => {
     const { controller, host } = setup(FRAME, { artMode: true });
-    host.settings.set('off_behaviour', 'art');
+    host.capabilities.set('off_shows_art', true);
     await controller.poll();
     assert.equal(host.capabilities.get('onoff'), false);
   });
 
-  it('switches to art mode on off, when off is set to mean art mode', async () => {
+  it('switches to art mode on off when the switch says off shows art', async () => {
     const { controller, host, world } = setup(FRAME);
-    host.settings.set('off_behaviour', 'art');
+    host.capabilities.set('off_shows_art', true);
     await controller.poll();
     await controller.setOn(false);
     assert.equal(world.artMode, true);
@@ -242,13 +249,22 @@ describe('what on and off mean', () => {
     assert.equal(host.capabilities.get('onoff'), false);
   });
 
-  it('leaves art mode for television on on, when off is set to mean art mode', async () => {
+  it('leaves art mode for television on on, when the switch says off shows art', async () => {
     const { controller, host, world } = setup(FRAME, { artMode: true });
-    host.settings.set('off_behaviour', 'art');
+    host.capabilities.set('off_shows_art', true);
     await controller.poll();
     await controller.setOn(true);
     assert.equal(world.artMode, false);
     assert.equal(host.capabilities.get('onoff'), true);
+  });
+
+  it('updates on and off at once when the switch is flipped', async () => {
+    const { controller, host } = setup(FRAME, { artMode: true });
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), true);
+    await controller.setOffShowsArt(true);
+    assert.equal(host.capabilities.get('off_shows_art'), true);
+    assert.equal(host.capabilities.get('onoff'), false);
   });
 });
 
@@ -268,7 +284,7 @@ describe('turning off a TV that is already off', () => {
 
   it('leaves a Frame in standby dark when off means art mode', async () => {
     const { controller, fake, world, host } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
-    host.settings.set('off_behaviour', 'art');
+    host.capabilities.set('off_shows_art', true);
     await controller.setOn(false);
     assert.equal(world.power, 'standby');
     assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'powerOn'));
@@ -425,7 +441,7 @@ describe('art mode', () => {
 
   it('reaches television from the on switch too, when leaving art mode drops the Frame to standby', async () => {
     const { controller, world, host } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 1, wakesInArtMode: true }, { ipControlToken: 'abc' });
-    host.settings.set('off_behaviour', 'art');
+    host.capabilities.set('off_shows_art', true);
     await controller.setOn(true);
     assert.equal(world.power, 'on');
     assert.equal(world.artMode, false);

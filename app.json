@@ -1773,6 +1773,7 @@
       "capabilities": [
         "onoff",
         "art_mode",
+        "off_shows_art",
         "volume_set",
         "volume_mute",
         "volume_up",
@@ -1824,6 +1825,9 @@
               }
             }
           ]
+        },
+        "off_shows_art": {
+          "preventInsights": true
         }
       },
       "images": {
@@ -1854,38 +1858,7 @@
           "id": "permissions"
         }
       ],
-      "id": "tv",
-      "settings": [
-        {
-          "id": "off_behaviour",
-          "type": "dropdown",
-          "label": {
-            "en": "Turning off",
-            "da": "Når der slukkes"
-          },
-          "hint": {
-            "en": "What off means on The Frame. Its own remote switches to art mode; standby turns the screen fully off. Other TVs always go to standby.",
-            "da": "Hvad sluk betyder på The Frame. Dens egen fjernbetjening skifter til kunsttilstand; standby slukker skærmen helt. Andre TV går altid på standby."
-          },
-          "value": "standby",
-          "values": [
-            {
-              "id": "art",
-              "label": {
-                "en": "Switches to art mode",
-                "da": "Skifter til kunsttilstand"
-              }
-            },
-            {
-              "id": "standby",
-              "label": {
-                "en": "Goes to standby",
-                "da": "Går på standby"
-              }
-            }
-          ]
-        }
-      ]
+      "id": "tv"
     }
   ],
   "capabilities": {
@@ -1921,6 +1894,26 @@
       "insightsTitleFalse": {
         "en": "Art mode turned off",
         "da": "Kunsttilstand slået fra"
+      }
+    },
+    "off_shows_art": {
+      "type": "boolean",
+      "title": {
+        "en": "Off shows art",
+        "da": "Sluk viser kunst"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "uiState": false,
+      "insightsTitleTrue": {
+        "en": "Off shows art",
+        "da": "Sluk viser kunst"
+      },
+      "insightsTitleFalse": {
+        "en": "Off turns the TV off",
+        "da": "Sluk slukker TV'et"
       }
     }
   },

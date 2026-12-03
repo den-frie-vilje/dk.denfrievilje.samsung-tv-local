@@ -37,7 +37,7 @@ const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'au
 export function capabilitiesFor(features: Features): string[] {
   return [
     'onoff',
-    ...(features.artMode ? ['art_mode'] : []),
+    ...(features.artMode ? ['art_mode', 'off_shows_art'] : []),
     ...(features.upnpVolume ? ['volume_set', 'volume_mute'] : []),
     'volume_up',
     'volume_down',
@@ -58,8 +58,6 @@ export function pairingDevice(id: string, address: string, features: Features, r
       secure: features.tokenAuthentication,
       mac: resolvedMac ?? features.info.wifiMac ?? null,
     },
-    // a Frame's own remote goes to art mode on power; other TVs go to standby
-    settings: { off_behaviour: features.artMode ? 'art' : 'standby' },
     capabilities: capabilitiesFor(features),
   };
 }
@@ -136,9 +134,15 @@ export class TvController {
     this.host.setStoreValue(key, value).catch((error: unknown) => this.host.error(error));
   }
 
-  /** Off can mean standby, or art mode, as the device's setting says. */
+  /** Off powers the TV off, unless the Frame's switch on the device page says off shows art. */
   private get offMeansArtMode(): boolean {
-    return this.has('art_mode') && this.host.getSetting('off_behaviour') === 'art';
+    return this.has('off_shows_art') && this.host.getCapabilityValue('off_shows_art') === true;
+  }
+
+  /** The switch on the device page; on and off follow it at once. */
+  async setOffShowsArt(showsArt: boolean): Promise<void> {
+    await this.host.setCapabilityValue('off_shows_art', showsArt);
+    await this.poll();
   }
 
   private noteArtwork(artwork: Artwork): void {

@@ -31,8 +31,8 @@ A TV that later forgets the permission shows as unavailable and says so. The sam
 screen opens from the device's settings under Repair, which also picks up IP Control once it has
 been switched on.
 
-On The Frame, off means art mode, as on its own remote; the device's settings can make it mean
-standby. A TV that is already off stays off.
+On and off power the TV on and off. On The Frame, the switch Off shows art on the device page makes
+off switch to art mode instead, as the Frame's own remote does. A TV that is already off stays off.
 
 ## Development
 

@@ -38,6 +38,11 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     for (const button of RETIRED_CAPABILITIES) {
       if (this.hasCapability(button)) await this.removeCapability(button);
     }
+    // a Frame paired before the switch existed gets it, set so that off powers the TV off
+    if (this.hasCapability('art_mode') && !this.hasCapability('off_shows_art')) await this.addCapability('off_shows_art');
+    if (this.hasCapability('off_shows_art') && this.getCapabilityValue('off_shows_art') === null) {
+      await this.setCapabilityValue('off_shows_art', false);
+    }
     for (const capability of this.getCapabilities()) this.listen(capability);
 
     if (this.hasCapability('art_mode')) await this.showArtworkImage();
@@ -51,6 +56,7 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       onoff: (on: boolean) => controller.setOn(on),
       art_mode: (on: boolean) => controller.setArtMode(on),
       art_brightness: (brightness: number) => controller.setArtBrightness(brightness),
+      off_shows_art: (showsArt: boolean) => controller.setOffShowsArt(showsArt),
       volume_set: (fraction: number) => controller.setVolume(fraction),
       volume_mute: (muted: boolean) => controller.setMuted(muted),
       volume_up: () => tv.key('KEY_VOLUP'),

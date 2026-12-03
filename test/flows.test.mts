@@ -376,9 +376,9 @@ describe('pairingDevice', () => {
     assert.equal(pairingDevice('uuid:1', '10.0.0.2', frame, 'aa:bb:cc:dd:ee:ff').store.mac, 'aa:bb:cc:dd:ee:ff');
   });
 
-  it('lets off mean art mode on a Frame, as its own remote does, and standby elsewhere', () => {
-    assert.equal(pairingDevice('uuid:1', '10.0.0.2', frame, null).settings.off_behaviour, 'art');
-    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, artMode: false }, null).settings.off_behaviour, 'standby');
+  it('gives a Frame the switch for what off means, and other TVs none', () => {
+    assert.ok(pairingDevice('uuid:1', '10.0.0.2', frame, null).capabilities.includes('off_shows_art'));
+    assert.ok(!pairingDevice('uuid:1', '10.0.0.2', { ...frame, artMode: false }, null).capabilities.includes('off_shows_art'));
   });
 
   it('marks a TV without token authentication as a plain websocket TV', () => {
