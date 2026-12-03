@@ -1,0 +1,117 @@
+# Protocol reference
+
+The wire formats this app speaks, as implemented in `lib/protocol.mts` and `lib/SamsungTv.mts`.
+Read from the sources named in [prior-work.md](prior-work.md), chiefly
+[NickWaterton/samsung-tv-ws-api](https://github.com/NickWaterton/samsung-tv-ws-api) and its capture
+of a wired 2022 Frame.
+
+## Verified on a real set
+
+On a QE43LS03BAUXXC (2022 Frame, wired), 2026-12-03:
+
+- `GET http://<tv>:8001/api/v2/` answers with `PowerState`, `FrameTVSupport`, `TokenAuthSupport`
+  and `wifiMac`. The reported `wifiMac` equals the MAC address the wired set answers ARP with.
+- UPnP `GetVolume` and `GetMute` on port 9197 answer without pairing.
+- Ports 8001, 8002, 9197 and 1516 are open. The TV advertises `_samsungmsf._tcp` over mDNS with a
+  TXT record whose `id` is the device's `uuid:` identifier.
+
+Everything below this line is implemented from the sources and covered by unit tests against a
+fake TV, but has not yet been exercised on the set.
+
+## REST, port 8001
+
+- `GET /api/v2/` gives `{ device: { PowerState: "on" | "standby", … } }`. No answer means the TV
+  is powered down or off the network.
+- `/api/v2/applications/<appId>`: `GET` for status (`running`, `visible`, `name`), `POST` to
+  launch, `DELETE` to close. A `POST` gets the body `{}` because some TVs answer an empty one
+  with a malformed response.
+
+## Remote channel
+
+`wss://<tv>:8002/api/v2/channels/samsung.remote.control?name=<base64 name>&token=<token>`, with a
+self-signed certificate. TVs without token authentication use `ws://<tv>:8001/…` and no token.
+
+- `ms.channel.connect` means connected; `data.token`, sometimes a number, is the token to keep.
+  A first connection without a token puts an Allow prompt on the TV.
+- `ms.channel.unauthorized`: access was denied on the TV. `ms.channel.timeOut`: nobody answered.
+- A key: `{"method":"ms.remote.control","params":{"Cmd":"Click","DataOfCmd":"KEY_HOME","Option":"false","TypeOfRemote":"SendRemoteKey"}}`.
+  `Cmd` is `Click`, `Press` or `Release`; a hold is a press, a wait and a release. Keys are paced
+  300 ms apart.
+- Text: `{"Cmd":"<base64>","DataOfCmd":"base64","TypeOfRemote":"SendInputString"}`.
+- Apps: `ms.channel.emit` with event `ed.installedApp.get` lists them, where the firmware still
+  answers; `ed.apps.launch` with `{action_type, appId, metaTag}` launches. `app_type` 2 is
+  `DEEP_LINK`, anything else `NATIVE_LAUNCH`.
+
+A short press of the power key toggles art mode on a Frame; holding it for 3.5 seconds powers the
+set down.
+
+## Art channel
+
+`…/channels/com.samsung.art-app`, with the same token. Nothing may be sent before
+`ms.channel.ready`.
+
+Request: `{"method":"ms.channel.emit","params":{"event":"art_app_request","to":"host","data":"<JSON string>"}}`
+where the inner JSON carries `request` and the same UUID as both `id` (old API) and `request_id`
+(new API). Replies arrive as `{"event":"d2d_service_message","data":"<JSON string>"}`; an inner
+`event` of `error` carries `error_code`. Nested lists are JSON strings again, and art API 6.0
+sends them empty or HTML-escaped.
+
+| Request | Fields | Notes |
+|---|---|---|
+| `get_artmode_status` | | `value`, or `status` on API 5 |
+| `set_artmode_status` | `value: "on" \| "off"` | Answers with a reply or only an `art_mode_changed` event |
+| `get_content_list` | `category` | `MY-C0002` my photos, `MY-C0004` favourites, `MY-C0008` store |
+| `get_current_artwork` | | |
+| `select_image` | `content_id`, `show` | |
+| `send_image` | `file_type`, `file_size`, `matte_id`, `portrait_matte_id`, `image_date`, `conn_info` | Upload, below |
+| `get_thumbnail_list` | `content_id_list`, `conn_info` | Download, below |
+| `delete_image_list` | `content_id_list` | |
+| `change_matte` | `content_id`, `matte_id` | `<type>_<colour>` or `none` |
+| `set_photo_filter` | `content_id`, `filter_id` | |
+| `change_favorite` | `content_id`, `status` | |
+| `get_artmode_settings` | | API 4 and later; older sets have `get_brightness` |
+| `set_brightness`, `set_color_temperature`, `set_motion_timer`, `set_motion_sensitivity`, `set_brightness_sensor_setting` | `value` | |
+| `set_slideshow_status` | `value` minutes or `off`, `category_id`, `type` | `set_auto_rotation_status` on Frames up to 2021 |
+
+File transfer runs on a side socket the TV names in the reply's `conn_info`
+(`ip`, `port`, `key`, `secured`): TLS when `secured`, opened no sooner than a second after the
+reply. A file is a 4-byte big-endian header length, a header JSON and the bytes. An upload's
+header is `{num, total, fileLength, fileName, fileType, secKey, version}`; the TV then pushes
+`image_added` with the new `content_id`, without a request id, so uploads must not overlap.
+
+Events the TV pushes on its own include `art_mode_changed`, `image_selected`, `image_added`,
+`slideshow_image_changed` and `favorite_changed`.
+
+## Power state
+
+| REST | Art status | State |
+|---|---|---|
+| no answer | | off |
+| `standby` | anything | standby; art API 6.0 still reports art mode on |
+| `on` | on | art |
+| `on` | off | tv |
+
+## UPnP RenderingControl, port 9197
+
+SOAP `POST /upnp/control/RenderingControl1` with
+`SOAPAction: "urn:schemas-upnp-org:service:RenderingControl:1#<action>"`: `GetVolume`,
+`SetVolume` (`DesiredVolume`), `GetMute`, `SetMute` (`DesiredMute`), each with `InstanceID` 0 and
+`Channel` Master.
+
+## IP Control, port 1516
+
+`POST https://<tv>:1516/` with a JSON-RPC 2.0 body and `Accept: application/json`, self-signed
+certificate, one connection at a time. It has to be switched on in the TV's settings.
+
+- `createAccessToken` with no parameters puts an Allow prompt on the TV, which must show
+  television. The TV keeps one token; pairing again invalidates the previous one.
+- Every other call carries `AccessToken`: `powerControl` (`power`: `powerOn`, `powerOff`),
+  `inputSourceControl` (`inputSource`: `HDMI1`…), `getTVStates` (`inputSource`, `volume`, `mute`,
+  `pictureMode`, …).
+- In art mode and in standby the input and volume methods answer `-32601`.
+- `artModeControl` exists and is not used here; see the open problems in prior-work.md.
+
+## Wake-on-LAN
+
+A 102-byte magic packet to UDP port 9, sent three times to the limited broadcast address, the
+subnet's broadcast address and the TV itself.
