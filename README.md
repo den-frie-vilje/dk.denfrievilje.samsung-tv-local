@@ -52,6 +52,11 @@ The code is in three layers. `lib/protocol.mts` holds the wire formats as pure f
 `lib/TvController.mts` and `lib/flows.mts` what the Homey device and its Flow cards do. The classes
 under `drivers/tv` connect those to Homey and hold no logic of their own.
 
+`tools/icons.py` draws both icons from `art/sources`: Samsung's wordmark as samsung.com serves it,
+Lucide's cloud-off icon (ISC, its notice travels inside the app icon), and the front-face perspective
+of Homey's own TV icon. The store image was generated with Figma's image model and defocused; its
+source is `art/sources/generated`.
+
 [docs/protocol.md](docs/protocol.md) is the protocol reference and says what has been verified on
 a real set. [docs/prior-work.md](docs/prior-work.md) surveys other projects that control these TVs
 locally.
