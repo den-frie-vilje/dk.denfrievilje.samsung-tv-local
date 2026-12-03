@@ -108,6 +108,17 @@ const KNOWN_APPS: Readonly<Record<string, string>> = {
   'org.tizen.browser': 'Internet',
 };
 
+/** What the REST description alone tells about a TV, which answers even in standby. */
+export function featuresFromInfo(info: DeviceInfo): Features {
+  return {
+    info,
+    tokenAuthentication: info.TokenAuthSupport === 'true',
+    artMode: info.FrameTVSupport === 'true',
+    upnpVolume: false,
+    ipControl: false,
+  };
+}
+
 function tvError(message: string, code: string | number): TvError {
   return Object.assign(new Error(message), { code });
 }
@@ -248,18 +259,13 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   /** Probes the TV, which has to be on, for what it supports. */
   async detectFeatures(): Promise<Features> {
     const info = await this.info();
-    if (!info) throw new Error('The TV does not answer. Turn it on and try again.');
+    if (!info) throw tvError('The TV does not answer. Turn it on and try again.', 'off');
+    if (info.PowerState !== undefined && info.PowerState !== 'on') throw tvError('The TV is in standby. Turn it on and try again.', 'standby');
     const [upnpVolume, ipControl] = await Promise.all([
       this.volume().then(() => true, () => false),
       this.transports.portOpen(this.address, 1516),
     ]);
-    return {
-      info,
-      tokenAuthentication: info.TokenAuthSupport === 'true',
-      artMode: info.FrameTVSupport === 'true',
-      upnpVolume,
-      ipControl,
-    };
+    return { ...featuresFromInfo(info), upnpVolume, ipControl };
   }
 
   private async appRequest(appId: string, method: string): Promise<Reply> {

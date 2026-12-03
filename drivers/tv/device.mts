@@ -5,9 +5,10 @@ import Homey from 'homey';
 import type { FlowContext } from '../../lib/flows.mts';
 import { SamsungTv } from '../../lib/SamsungTv.mts';
 import type { Artwork } from '../../lib/SamsungTv.mts';
-import { TvController } from '../../lib/TvController.mts';
+import { capabilitiesFor, TvController } from '../../lib/TvController.mts';
 
 const POLL_INTERVAL = 10_000;
+const RETIRED_CAPABILITIES = ['button.pair_tv', 'button.pair_ip_control'];
 
 /** One Samsung TV in Homey. The behaviour lives in TvController; this class connects it to Homey. */
 export default class TvDevice extends Homey.Device implements FlowContext {
@@ -32,8 +33,19 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       translate: (key) => this.homey.__(key),
     });
 
+    // the pairing buttons of the first build moved to Repair; maintenance actions carry no Flow cards
+    for (const button of RETIRED_CAPABILITIES) {
+      if (this.hasCapability(button)) await this.removeCapability(button);
+    }
+    for (const capability of this.getCapabilities()) this.listen(capability);
+
+    if (this.hasCapability('art_mode')) await this.showArtworkImage();
+    this.pollTimer = this.homey.setInterval(() => this.poll(), POLL_INTERVAL);
+    this.poll();
+  }
+
+  private listen(capability: string): void {
     const { controller, tv } = this;
-    // a device only has the capabilities its TV supports, so only those get a listener
     const listeners: Record<string, Parameters<Homey.Device['registerCapabilityListener']>[1]> = {
       onoff: (on: boolean) => controller.setOn(on),
       art_mode: (on: boolean) => controller.setArtMode(on),
@@ -45,16 +57,24 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       channel_up: () => tv.key('KEY_CHUP'),
       channel_down: () => tv.key('KEY_CHDOWN'),
       media_input: (input: string) => controller.setInput(input),
-      'button.pair_tv': () => controller.pairAgain(),
-      'button.pair_ip_control': () => controller.pairIpControl(),
     };
-    for (const [capability, listener] of Object.entries(listeners)) {
-      if (this.hasCapability(capability)) this.registerCapabilityListener(capability, listener);
-    }
+    const listener = listeners[capability];
+    if (listener) this.registerCapabilityListener(capability, listener);
+  }
 
-    if (this.hasCapability('art_mode')) await this.showArtworkImage();
-    this.pollTimer = this.homey.setInterval(() => this.poll(), POLL_INTERVAL);
-    this.poll();
+  /**
+   * Adds what the TV supports now and the device lacks, such as input selection once IP Remote is
+   * switched on; it never removes a capability, as Flows may use it. Art mode is fixed by the model,
+   * and its Flow cards follow the capabilities a device was paired with.
+   */
+  async adoptDetectedCapabilities(): Promise<void> {
+    const features = await this.controller.detectFeatures().catch(() => null);
+    if (!features) return;
+    for (const capability of capabilitiesFor(features)) {
+      if (this.hasCapability(capability)) continue;
+      await this.addCapability(capability);
+      this.listen(capability);
+    }
   }
 
   private poll(): void {

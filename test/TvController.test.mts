@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { Artwork } from '../lib/SamsungTv.mts';
-import { capabilitiesFor, TvController } from '../lib/TvController.mts';
+import { capabilitiesFor, memoryHost, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
 import { FakeTransports } from './fakes.mts';
 
@@ -105,10 +105,10 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
 describe('capabilitiesFor', () => {
   const info = {};
 
-  it('gives every Tizen TV power, relative volume, channel keys and a way to pair again', () => {
+  it('gives every Tizen TV power, relative volume and channel keys', () => {
     assert.deepEqual(
       capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: false }),
-      ['onoff', 'volume_up', 'volume_down', 'channel_up', 'channel_down', 'button.pair_tv'],
+      ['onoff', 'volume_up', 'volume_down', 'channel_up', 'channel_down'],
     );
   });
 
@@ -122,16 +122,21 @@ describe('capabilitiesFor', () => {
     assert.ok(frame.includes('art_mode') && frame.includes('art_brightness'));
   });
 
-  it('adds input selection and its pairing action when IP Control is switched on', () => {
+  it('adds input selection when IP Control is switched on', () => {
     const capabilities = capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: true });
-    assert.ok(capabilities.includes('media_input') && capabilities.includes('button.pair_ip_control'));
+    assert.ok(capabilities.includes('media_input'));
+  });
+
+  it('leaves pairing to Repair, with no buttons among the capabilities', () => {
+    const capabilities = capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true });
+    assert.deepEqual(capabilities.filter((capability) => capability.startsWith('button')), []);
   });
 
   it('gives a wired 2022 Frame with IP Control everything', () => {
     assert.deepEqual(
       capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true }),
       ['onoff', 'art_mode', 'volume_set', 'volume_mute', 'volume_up', 'volume_down', 'channel_up', 'channel_down',
-        'media_input', 'art_brightness', 'button.pair_tv', 'button.pair_ip_control'],
+        'media_input', 'art_brightness'],
     );
   });
 });
@@ -454,50 +459,73 @@ describe('volume and input', () => {
 });
 
 describe('pairing', () => {
-  it('marks the device unavailable until someone chooses Allow, then stores the token', async () => {
+  it('marks a TV without permission unavailable and points to Repair, without putting a prompt on the TV', async () => {
     const { controller, host, fake } = setup(['onoff'], {}, { token: null });
-    fake.acceptSockets = false;
-    const polled = controller.poll();
-    const socket = await fake.socket(0);
-    assert.equal(host.unavailable, 'pair.allow');
-    socket.accept({ token: 987 });
-    await polled;
-    assert.equal(host.store.get('token'), '987');
-    assert.equal(host.unavailable, null);
-    assert.equal(host.capabilities.get('onoff'), true);
-  });
-
-  it('stops asking after the TV denied access, and says how to fix it', async () => {
-    const { controller, host, fake } = setup(['onoff'], {}, { token: null });
-    fake.acceptSockets = false;
-    const polled = controller.poll();
-    (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
-    await polled;
-    assert.equal(host.unavailable, 'pair.denied');
     await controller.poll();
-    assert.equal(fake.sockets.length, 1);
+    assert.equal(host.unavailable, 'pair.repair_needed');
+    assert.equal(fake.sockets.length, 0);
   });
 
-  it('asks again, without the old token, when told to pair again', async () => {
-    const { controller, host, fake, tv } = setup(['onoff'], {}, { token: null });
+  it('points to Repair when the TV no longer accepts the permission it gave', async () => {
+    const { controller, host, fake } = setup(FRAME);
     fake.acceptSockets = false;
     const polled = controller.poll();
     (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
     await polled;
-    tv.token = 'forgotten';
+    assert.equal(host.unavailable, 'pair.repair_needed');
+  });
+
+  it('asks the TV without the old permission, then stores the new one and makes the device available', async () => {
+    const { controller, host, fake } = setup(['onoff'], {}, { token: 'forgotten' });
+    fake.acceptSockets = false;
     const paired = controller.pairAgain();
-    const socket = await fake.socket(1);
+    const socket = await fake.socket(0);
     assert.doesNotMatch(socket.url, /token=/);
     socket.accept({ token: 555 });
     await paired;
     assert.equal(host.store.get('token'), '555');
     assert.equal(host.unavailable, null);
+    assert.equal(host.capabilities.get('onoff'), true);
   });
 
-  it('does not put a prompt on a TV that is in standby', async () => {
-    const { controller, fake } = setup(['onoff'], { power: 'standby' }, { token: null });
-    await controller.poll();
+  it('says so when nobody chose Allow', async () => {
+    const { controller, fake } = setup(['onoff']);
+    fake.acceptSockets = false;
+    const paired = controller.pairAgain();
+    (await fake.socket(0)).receive({ event: 'ms.channel.timeOut' });
+    await assert.rejects(paired, /pair.not_allowed/);
+  });
+
+  it('says so when the TV denied access', async () => {
+    const { controller, fake } = setup(['onoff']);
+    fake.acceptSockets = false;
+    const paired = controller.pairAgain();
+    (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
+    await assert.rejects(paired, /pair.denied/);
+  });
+
+  it('says so when the TV is not on, and puts no prompt on it', async () => {
+    const { controller, fake } = setup(['onoff'], { power: 'standby' });
+    await assert.rejects(controller.pairAgain(), /pair.tv_not_on/);
     assert.equal(fake.sockets.length, 0);
+  });
+
+  it('needs no permission on a TV without token authentication', async () => {
+    const fake = new FakeTransports();
+    fake.httpReply = () => ({ body: '{"device":{}}' });
+    const host = new FakeHost(['onoff']);
+    const tv = new SamsungTv({ address: '10.0.0.2', token: null, secure: false }, fake);
+    const controller = new TvController(tv, host, { sleep: async () => undefined, onArtworkChanged: () => undefined, translate: (key) => key });
+    await controller.poll();
+    assert.equal(host.unavailable, null);
+    assert.deepEqual(controller.pairing, { paired: true, ipControl: 'unsupported' });
+  });
+
+  it('reports what is paired, for the permission screen', () => {
+    assert.deepEqual(setup(['onoff']).controller.pairing, { paired: true, ipControl: 'unsupported' });
+    assert.deepEqual(setup(FRAME).controller.pairing, { paired: true, ipControl: 'unpaired' });
+    assert.deepEqual(setup(FRAME, {}, { ipControlToken: 'abc' }).controller.pairing, { paired: true, ipControl: 'paired' });
+    assert.deepEqual(setup(['onoff'], {}, { token: null }).controller.pairing, { paired: false, ipControl: 'unsupported' });
   });
 
   it('pairs IP Control and stores its token', async () => {
@@ -505,10 +533,27 @@ describe('pairing', () => {
     fake.rpcReply = () => ({ result: { AccessToken: 'fresh' } });
     await controller.pairIpControl();
     assert.equal(host.store.get('ipControlToken'), 'fresh');
+    assert.equal(controller.pairing.ipControl, 'paired');
   });
 
   it('refuses to pair IP Control in art mode, where the TV shows no prompt', async () => {
     const { controller } = setup(FRAME, { artMode: true });
     await assert.rejects(controller.pairIpControl(), /pair.ip_control_needs_tv_mode/);
+  });
+
+  it('pairs a TV that is not a Homey device yet, collecting the permissions for its store', async () => {
+    const fake = new FakeTransports();
+    fake.httpReply = () => ({ body: '{"device":{"PowerState":"on"}}' });
+    fake.rpcReply = () => ({ result: { AccessToken: 'fresh' } });
+    const store: Record<string, unknown> = { address: '10.0.0.2', secure: true };
+    const host = memoryHost(['onoff', 'media_input'], store);
+    const tv = new SamsungTv({ address: '10.0.0.2', token: null }, fake);
+    const controller = new TvController(tv, host, { sleep: async () => undefined, onArtworkChanged: () => undefined, translate: (key) => key });
+    fake.acceptSockets = false;
+    const paired = controller.pairAgain();
+    (await fake.socket(0)).accept({ token: 42 });
+    await paired;
+    await controller.pairIpControl();
+    assert.deepEqual(store, { address: '10.0.0.2', secure: true, token: '42', ipControlToken: 'fresh' });
   });
 });

@@ -1,0 +1,71 @@
+<!-- The TV's permissions, shown when adding a TV and under Repair. Copied into each driver by Homey compose. -->
+<style>
+  .permission { margin-bottom: 2em; }
+  .permission p { margin: 0 0 1em; }
+  .permission [role="status"] { min-height: 1.5em; margin-top: 1em; }
+  [hidden] { display: none !important; }
+</style>
+
+<header class="homey-header">
+  <h1 class="homey-title" data-i18n="permissions.title"></h1>
+</header>
+
+<section class="permission" id="tv">
+  <p data-i18n="permissions.tv_intro"></p>
+  <button class="homey-button-primary-full" id="tv-button" type="button" data-i18n="permissions.tv_button"></button>
+  <p id="tv-status" role="status"></p>
+</section>
+
+<section class="permission" id="ip" hidden>
+  <p data-i18n="permissions.ip_intro"></p>
+  <button class="homey-button-secondary-shadow" id="ip-button" type="button" data-i18n="permissions.ip_button"></button>
+  <p id="ip-status" role="status"></p>
+</section>
+
+<button class="homey-button-primary-full" id="finish" type="button" data-i18n="permissions.finish" hidden></button>
+
+<script type="application/javascript">
+  (function () {
+    var element = function (id) { return document.getElementById(id); };
+    var state = null;
+
+    function render(next) {
+      state = next;
+      var pairing = next.pairing;
+      if (pairing.paired) element('tv-status').textContent = Homey.__('permissions.tv_done');
+      element('ip').hidden = !pairing.paired || pairing.ipControl === 'unsupported';
+      if (pairing.ipControl === 'paired') element('ip-status').textContent = Homey.__('permissions.ip_done');
+      element('finish').hidden = !pairing.paired;
+    }
+
+    function ask(button, status, waiting, request) {
+      button.classList.add('is-loading');
+      status.textContent = Homey.__(waiting);
+      request()
+        .then(render)
+        .catch(function (error) { status.textContent = (error && error.message) || String(error); })
+        .then(function () { button.classList.remove('is-loading'); });
+    }
+
+    element('tv-button').addEventListener('click', function () {
+      ask(element('tv-button'), element('tv-status'), 'permissions.tv_waiting', function () { return Homey.emit('allow_tv'); });
+    });
+    element('ip-button').addEventListener('click', function () {
+      ask(element('ip-button'), element('ip-status'), 'permissions.ip_waiting', function () { return Homey.emit('allow_ip_control'); });
+    });
+    element('finish').addEventListener('click', function () {
+      if (state.mode === 'repair') {
+        Homey.done();
+        return;
+      }
+      // the add_devices view adds what its view store holds: the TV with its permissions
+      Homey.setViewStoreValue('add_devices', 'devices', [state.device])
+        .then(function () { Homey.nextView(); })
+        .catch(function (error) { Homey.alert((error && error.message) || String(error), 'error'); });
+    });
+
+    Homey.emit('permissions_status')
+      .then(render)
+      .catch(function (error) { element('tv-status').textContent = (error && error.message) || String(error); });
+  })();
+</script>

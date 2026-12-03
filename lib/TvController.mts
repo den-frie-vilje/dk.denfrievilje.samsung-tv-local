@@ -40,8 +40,6 @@ export function capabilitiesFor(features: Features): string[] {
     'channel_down',
     ...(features.ipControl ? ['media_input'] : []),
     ...(features.artMode ? ['art_brightness'] : []),
-    'button.pair_tv',
-    ...(features.ipControl ? ['button.pair_ip_control'] : []),
   ];
 }
 
@@ -61,6 +59,29 @@ export function pairingDevice(id: string, address: string, features: Features, r
   };
 }
 
+/** A host for a TV that is not a Homey device yet: pairing collects its permissions in `store`. */
+export function memoryHost(capabilities: readonly string[], store: Record<string, unknown>): TvHost {
+  return {
+    hasCapability: (capability) => capabilities.includes(capability),
+    getCapabilityValue: () => null,
+    setCapabilityValue: async () => undefined,
+    getStoreValue: (key) => store[key] ?? null,
+    setStoreValue: async (key, value) => {
+      store[key] = value;
+    },
+    getSetting: () => null,
+    setAvailable: async () => undefined,
+    setUnavailable: async () => undefined,
+    error: () => undefined,
+  };
+}
+
+/** What the permission screen shows: whether the TV allows Homey, and where IP Control stands. */
+export interface Pairing {
+  readonly paired: boolean;
+  readonly ipControl: 'unsupported' | 'unpaired' | 'paired';
+}
+
 export class TvController {
 
   state: PowerState = 'off';
@@ -70,7 +91,6 @@ export class TvController {
   private readonly host: TvHost;
   private readonly options: TvControllerOptions;
   private polling: Promise<void> | null = null;
-  private denied = false;
 
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
     this.tv = tv;
@@ -84,6 +104,15 @@ export class TvController {
         this.noteArtwork(message.body as unknown as Artwork);
       }
     });
+  }
+
+  close(): void {
+    this.tv.close();
+  }
+
+  /** Reads what the TV supports; it has to be on. */
+  detectFeatures(): Promise<Features> {
+    return this.tv.detectFeatures();
   }
 
   translate(key: string): string {
@@ -130,7 +159,12 @@ export class TvController {
 
     let artMode: boolean | null = null;
     if (powered && this.has('art_mode')) {
-      artMode = await this.tv.artMode().catch(() => this.host.getCapabilityValue('art_mode') === true);
+      try {
+        artMode = await this.tv.artMode();
+      } catch (error) {
+        if ((error as TvError).code === 'unauthorized') return this.needsRepair();
+        artMode = this.host.getCapabilityValue('art_mode') === true;
+      }
     }
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
@@ -177,39 +211,46 @@ export class TvController {
     }
   }
 
-  // --- Pairing ---
+  // --- Permissions: asked for on the permission screen, when adding a TV and under Repair ---
 
-  /** True once the TV accepts this app. Until then the Allow prompt is on the TV and the device is unavailable. */
-  private async paired(): Promise<boolean> {
-    if (this.tv.token || !this.tv.secure) return true;
-    if (this.denied) return false;
-    await this.host.setUnavailable(this.options.translate('pair.allow'));
-    try {
-      await this.tv.pair();
-      await this.host.setAvailable();
-      return true;
-    } catch (error) {
-      if ((error as TvError).code === 'unauthorized') {
-        this.denied = true;
-        await this.host.setUnavailable(this.options.translate('pair.denied'));
-      }
-      return false;
-    }
+  get pairing(): Pairing {
+    return {
+      paired: this.tv.token !== null || !this.tv.secure,
+      ipControl: !this.has('media_input') ? 'unsupported' : this.tv.ipControlToken ? 'paired' : 'unpaired',
+    };
   }
 
-  /** Forgets the token and asks the TV again; for a TV that lost it, or that denied access before. */
+  /** Without the TV's permission the device is unavailable; it never puts a prompt on the TV by itself. */
+  private async paired(): Promise<boolean> {
+    if (this.pairing.paired) return true;
+    await this.needsRepair();
+    return false;
+  }
+
+  private async needsRepair(): Promise<void> {
+    await this.host.setUnavailable(this.options.translate('pair.repair_needed'));
+  }
+
+  /** Puts the Allow prompt on the TV and waits for the answer. Forgets any permission it had. */
   async pairAgain(): Promise<void> {
-    this.denied = false;
+    if (!(await this.powered())) throw new Error(this.options.translate('pair.tv_not_on'));
     this.tv.token = null;
     this.tv.close();
+    try {
+      await this.tv.pair();
+    } catch (error) {
+      throw new Error(this.options.translate((error as TvError).code === 'unauthorized' ? 'pair.denied' : 'pair.not_allowed'));
+    }
+    await this.host.setAvailable();
     await this.poll();
   }
 
+  /** Puts the IP Control prompt on the TV, which must show television. */
   async pairIpControl(): Promise<void> {
     const powered = await this.powered();
     const artMode = powered && this.has('art_mode') && await this.tv.artMode().catch(() => false);
     if (!powered || artMode) throw new Error(this.options.translate('pair.ip_control_needs_tv_mode'));
-    this.store('ipControlToken', await this.tv.pairIpControl());
+    await this.host.setStoreValue('ipControlToken', await this.tv.pairIpControl());
   }
 
   // --- Power ---

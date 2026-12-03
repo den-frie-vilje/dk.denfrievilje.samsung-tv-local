@@ -57,6 +57,13 @@ describe('feature detection', () => {
     );
   });
 
+  it('refuses to detect features on a TV in standby, where UPnP and IP Control stay silent', async () => {
+    const { tv, fake } = setup();
+    fake.openPorts.add(1516);
+    fake.httpReply = () => ({ body: '{"device":{"PowerState":"standby","FrameTVSupport":"true"}}' });
+    await assert.rejects(tv.detectFeatures(), { code: 'standby' });
+  });
+
   it('refuses to detect anything on a TV that does not answer', async () => {
     const { tv, fake } = setup();
     fake.httpReply = () => new Error('ECONNREFUSED');

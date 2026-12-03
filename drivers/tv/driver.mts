@@ -1,8 +1,10 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+
 import Homey from 'homey';
 
 import { actions, autocompletes, conditions } from '../../lib/flows.mts';
-import { SamsungTv } from '../../lib/SamsungTv.mts';
-import { pairingDevice } from '../../lib/TvController.mts';
+import { featuresFromInfo, SamsungTv } from '../../lib/SamsungTv.mts';
+import { capabilitiesFor, memoryHost, pairingDevice, TvController } from '../../lib/TvController.mts';
 import type TvDevice from './device.mts';
 
 interface CardArguments {
@@ -41,20 +43,95 @@ export default class TvDriver extends Homey.Driver {
     }
   }
 
-  /** Lists the TVs Homey discovered, each with the capabilities that TV supports. TVs that are off are left out. */
-  override async onPairListDevices(): Promise<object[]> {
+  /** The TVs Homey discovered over mDNS. Their capabilities are settled on the permission screen, where the TV is on. */
+  private async listTvs(): Promise<PairingCandidate[]> {
     const results = Object.values(this.getDiscoveryStrategy()?.getDiscoveryResults() ?? {}) as Homey.DiscoveryResultMDNSSD[];
     const devices = await Promise.all(results.map(async (result) => {
-      try {
-        const features = await new SamsungTv({ address: result.address, token: null }).detectFeatures();
-        const mac = await this.homey.arp.getMAC(result.address).catch(() => null);
-        return pairingDevice(result.id, result.address, features, mac);
-      } catch (error) {
-        this.log(`Skipping ${result.address}:`, error);
-        return null;
-      }
+      const info = await new SamsungTv({ address: result.address, token: null }).info();
+      if (!info) return null;
+      const mac = await this.homey.arp.getMAC(result.address).catch(() => null);
+      return pairingDevice(result.id, result.address, featuresFromInfo(info), mac);
     }));
     return devices.filter((device) => device !== null);
   }
 
+  /**
+   * Adding a TV: pick it in the list, give the permissions, add it.
+   * The TV picked arrives through list_devices_selection, as in basmilius/homey-apple src/apple-tv/pairing.ts.
+   */
+  override async onPair(session: Homey.Driver.PairSession): Promise<void> {
+    let candidate: PairingCandidate | null = null;
+    let controller: TvController | null = null;
+    const translate = (key: string) => this.homey.__(key);
+
+    session.setHandler('list_devices', async () => this.listTvs());
+    session.setHandler('list_devices_selection', async (devices: PairingCandidate[]) => {
+      controller?.close();
+      candidate = devices[0] ?? null;
+      controller = candidate ? candidateController(candidate, translate) : null;
+    });
+    session.setHandler('disconnect', async () => controller?.close());
+
+    registerPermissionHandlers(session, 'adding', async () => {
+      if (!candidate || !controller) throw new Error(translate('pair.no_tv_picked'));
+      // read on the TV itself while it is on; kept in place, as the pairing controller reads the same list
+      const features = await controller.detectFeatures().catch(() => null);
+      if (features) candidate.capabilities.splice(0, Infinity, ...capabilitiesFor(features));
+      return { controller, device: candidate };
+    });
+  }
+
+  /** Repair: the same permission screen, for a TV that is already a Homey device. */
+  override async onRepair(session: Homey.Driver.PairSession, device: Homey.Device): Promise<void> {
+    const tv = device as TvDevice;
+    registerPermissionHandlers(session, 'repair', async () => {
+      await tv.adoptDetectedCapabilities();
+      return { controller: tv.controller, device: null };
+    });
+  }
+
+}
+
+type PairingCandidate = ReturnType<typeof pairingDevice>;
+
+interface PermissionTarget {
+  readonly controller: TvController;
+  /** While adding a TV, the device Homey is about to add, with its permissions in its store. */
+  readonly device: PairingCandidate | null;
+}
+
+/** A controller for a TV that is not a Homey device yet; its permissions land in the candidate's store. */
+function candidateController(candidate: PairingCandidate, translate: (key: string) => string): TvController {
+  const store = candidate.store as Record<string, unknown>;
+  const tv = new SamsungTv({ address: candidate.store.address, token: null, secure: candidate.store.secure });
+  return new TvController(tv, memoryHost(candidate.capabilities, store), {
+    sleep: (milliseconds) => sleep(milliseconds),
+    onArtworkChanged: () => undefined,
+    translate,
+  });
+}
+
+/**
+ * The handlers behind the permission screen (.homeycompose/drivers/pair/permissions), the same code
+ * when adding a TV and under Repair. `target` gives the TV being worked on, with its features read again.
+ */
+function registerPermissionHandlers(
+  session: Homey.Driver.PairSession,
+  mode: 'adding' | 'repair',
+  target: () => Promise<PermissionTarget>,
+): void {
+  const status = async () => {
+    const { controller, device } = await target();
+    return { mode, pairing: controller.pairing, device };
+  };
+  const current = async () => (await target()).controller;
+  session.setHandler('permissions_status', status);
+  session.setHandler('allow_tv', async () => {
+    await (await current()).pairAgain();
+    return status();
+  });
+  session.setHandler('allow_ip_control', async () => {
+    await (await current()).pairIpControl();
+    return status();
+  });
 }

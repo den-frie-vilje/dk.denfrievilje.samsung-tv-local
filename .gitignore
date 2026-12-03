@@ -2,3 +2,6 @@ node_modules/
 .homeybuild/
 env.json
 .tv.json
+# written by Homey compose from .homeycompose/drivers
+drivers/*/pair/
+drivers/*/repair/

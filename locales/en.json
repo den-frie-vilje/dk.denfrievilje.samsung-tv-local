@@ -1,13 +1,28 @@
 {
+  "permissions": {
+    "title": "Let Homey control the TV",
+    "tv_intro": "The TV asks before it lets Homey control it. Turn the TV on, press the button below, then choose Allow on the TV with its remote.",
+    "tv_button": "Ask the TV",
+    "tv_waiting": "Choose Allow on the TV now.",
+    "tv_done": "The TV allows Homey.",
+    "ip_intro": "This TV can also let Homey select inputs and switch it fully off, through IP Control. The TV asks once more, and only while it shows television, not art. It keeps one such permission, so another controller using IP Control is signed out.",
+    "ip_button": "Ask the TV for IP Control",
+    "ip_waiting": "Choose Allow on the TV now.",
+    "ip_done": "The TV allows IP Control.",
+    "finish": "Done"
+  },
   "pair": {
-    "allow": "Choose Allow on the TV to let Homey control it.",
-    "denied": "The TV denied access. On the TV, open Settings, General, External Device Manager, Device Connection Manager, Device List, remove Homey there, then use Pair with the TV again under this device's maintenance actions.",
+    "repair_needed": "The TV has not given Homey permission. Open this device's settings and choose Repair.",
+    "not_allowed": "Nobody chose Allow on the TV. Press the button to ask again.",
+    "denied": "The TV denied access. On the TV, open Settings, General, External Device Manager, Device Connection Manager, Device List, remove Homey there, then ask again.",
+    "tv_not_on": "The TV is not on. Turn it on, then ask again.",
+    "no_tv_picked": "No TV was picked. Go back and pick one.",
     "ip_control_needs_tv_mode": "Turn the TV on and leave art mode first: the TV only shows the IP Control prompt while it shows television."
   },
   "error": {
     "did_not_turn_on": "The TV did not turn on.",
     "art_mode_not_reached": "The TV did not change art mode.",
-    "ip_control_not_paired": "Selecting an input needs IP Control. Use Pair IP Control under this device's maintenance actions.",
+    "ip_control_not_paired": "Selecting an input needs IP Control. Open this device's settings and choose Repair to allow it.",
     "volume_not_applied": "The TV kept its volume. When its sound goes to a soundbar or receiver, use volume up and down instead.",
     "no_artworks": "There are no artworks in that collection.",
     "no_image": "The Flow gave this card no image."
