@@ -1,0 +1,172 @@
+// Wire formats of a Samsung Tizen TV's LAN interfaces, as pure functions.
+// Sources and captured examples: docs/protocol.md.
+
+export type PowerState = 'off' | 'standby' | 'art' | 'tv';
+
+export type KeyCommand = 'Click' | 'Press' | 'Release';
+
+/** The `device` object of `GET http://<tv>:8001/api/v2/`. Every field is optional: models differ. */
+export interface DeviceInfo {
+  readonly PowerState?: string;
+  readonly FrameTVSupport?: string;
+  readonly TokenAuthSupport?: string;
+  readonly name?: string;
+  readonly modelName?: string;
+  readonly wifiMac?: string;
+  readonly id?: string;
+}
+
+export interface TransferHeader {
+  readonly fileLength: number;
+  readonly fileType?: string;
+  readonly num?: number;
+  readonly total?: number;
+  readonly [field: string]: unknown;
+}
+
+export interface TransferFile {
+  readonly header: TransferHeader;
+  readonly data: Buffer;
+}
+
+export interface ChannelMessage {
+  readonly event?: string;
+  readonly data?: unknown;
+}
+
+export interface ArtMessage {
+  readonly event: string;
+  readonly requestId: string | null;
+  readonly body: Readonly<Record<string, unknown>>;
+}
+
+export interface ChannelAddress {
+  readonly address: string;
+  readonly secure: boolean;
+  readonly channel: string;
+  readonly name: string;
+  readonly token: string | null;
+}
+
+const RENDERING_CONTROL = 'urn:schemas-upnp-org:service:RenderingControl:1';
+const LONGEST_KEY_REPEAT = 50;
+
+/** The art API nests JSON inside JSON strings; art API 6.0 also sends "" and HTML-escaped quotes. */
+export function parseNested(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  if (value === '') return [];
+  try {
+    return JSON.parse(value);
+  } catch {
+    return JSON.parse(value.replace(/&#34;|&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+  }
+}
+
+export function magicPacket(mac: string): Buffer {
+  const bytes = Buffer.from(mac.replace(/[^0-9a-f]/gi, ''), 'hex');
+  if (bytes.length !== 6) throw new Error(`Invalid MAC address: ${mac}`);
+  return Buffer.concat([Buffer.alloc(6, 0xff), ...Array<Buffer>(16).fill(bytes)]);
+}
+
+/** File transfer framing on the art side socket: 4-byte big-endian header length, header JSON, bytes. */
+export function encodeTransfer(header: TransferHeader, body: Buffer): Buffer {
+  const head = Buffer.from(JSON.stringify(header));
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(head.length);
+  return Buffer.concat([length, head, body]);
+}
+
+export function decodeTransfer(stream: Buffer): TransferFile[] {
+  const files: TransferFile[] = [];
+  let offset = 0;
+  while (offset + 4 <= stream.length) {
+    const start = offset + 4 + stream.readUInt32BE(offset);
+    if (start > stream.length) break;
+    const header = JSON.parse(stream.subarray(offset + 4, start).toString()) as TransferHeader;
+    const end = start + Number(header.fileLength);
+    if (end > stream.length) break; // the TV closed the socket early
+    files.push({ header, data: stream.subarray(start, end) });
+    offset = end;
+  }
+  return files;
+}
+
+/** "home, right*3" becomes KEY_HOME, KEY_RIGHT, KEY_RIGHT, KEY_RIGHT. */
+export function parseKeySequence(text: string): string[] {
+  return text.split(/[\s,;]+/).filter(Boolean).flatMap((part) => {
+    const [name = '', count = '1'] = part.split('*');
+    const key = name.toUpperCase().startsWith('KEY_') ? name.toUpperCase() : `KEY_${name.toUpperCase()}`;
+    return Array<string>(Math.min(Number(count) || 1, LONGEST_KEY_REPEAT)).fill(key);
+  });
+}
+
+export function channelUrl({ address, secure, channel, name, token }: ChannelAddress): string {
+  // TVs without token authentication (2016 models) only speak plain websocket on port 8001
+  const origin = secure ? `wss://${address}:8002` : `ws://${address}:8001`;
+  const query = `name=${Buffer.from(name).toString('base64')}${token ? `&token=${token}` : ''}`;
+  return `${origin}/api/v2/channels/${channel}?${query}`;
+}
+
+export function keyMessage(key: string, command: KeyCommand) {
+  return {
+    method: 'ms.remote.control',
+    params: { Cmd: command, DataOfCmd: key, Option: 'false', TypeOfRemote: 'SendRemoteKey' },
+  } as const;
+}
+
+/** The old art API reads `id`, the new one `request_id`; both carry the same value. */
+export function artRequestMessage(request: string, id: string, extra: Readonly<Record<string, unknown>>) {
+  return {
+    method: 'ms.channel.emit',
+    params: {
+      event: 'art_app_request',
+      to: 'host',
+      data: JSON.stringify({ request, id, request_id: id, ...extra }),
+    },
+  } as const;
+}
+
+export function parseArtMessage(message: ChannelMessage): ArtMessage | null {
+  if (message.event !== 'd2d_service_message' || typeof message.data !== 'string') return null;
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(message.data) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  const requestId = body['request_id'] ?? body['id'];
+  return {
+    event: String(body['event']),
+    requestId: typeof requestId === 'string' ? requestId : null,
+    body,
+  };
+}
+
+export function soapRequest(action: string, argumentsXml = '') {
+  return {
+    headers: { 'Content-Type': 'text/xml; charset="utf-8"', SOAPAction: `"${RENDERING_CONTROL}#${action}"` },
+    body: '<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+      + 's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
+      + `<u:${action} xmlns:u="${RENDERING_CONTROL}"><InstanceID>0</InstanceID><Channel>Master</Channel>`
+      + `${argumentsXml}</u:${action}></s:Body></s:Envelope>`,
+  };
+}
+
+export function soapValue(xml: string, tag: string): string {
+  const value = new RegExp(`<${tag}>([^<]*)<`).exec(xml)?.[1];
+  if (value === undefined) throw new Error(`The TV's reply has no ${tag}.`);
+  return value;
+}
+
+export function derivePowerState(info: DeviceInfo | null, artMode: boolean | null): PowerState {
+  if (!info) return 'off';
+  // art API 6.0 keeps reporting art mode on in standby, so the REST power state decides first
+  if (info.PowerState !== undefined && info.PowerState !== 'on') return 'standby';
+  return artMode ? 'art' : 'tv';
+}
+
+export function imageDate(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}:${pad(date.getMonth() + 1)}:${pad(date.getDate())} `
+    + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
