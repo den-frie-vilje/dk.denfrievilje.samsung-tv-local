@@ -25,7 +25,7 @@ export type ScreenMode = 'tv' | 'art';
 const HOLD_TO_POWER_OFF = 3500;
 const SECONDS_TO_TURN_ON = 30;
 const ART_MODE_ATTEMPTS = 5;
-const SETTLE_AFTER_ART_MODE = 3000;
+const SECONDS_TO_SETTLE = 4;
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
 /** The capabilities a TV's Homey device gets, in the order Homey shows them. */
@@ -206,13 +206,17 @@ export class TvController {
   }
 
   async pairIpControl(): Promise<void> {
-    const powered = derivePowerState(await this.tv.info(), null) === 'tv';
+    const powered = await this.powered();
     const artMode = powered && this.has('art_mode') && await this.tv.artMode().catch(() => false);
     if (!powered || artMode) throw new Error(this.options.translate('pair.ip_control_needs_tv_mode'));
     this.store('ipControlToken', await this.tv.pairIpControl());
   }
 
   // --- Power ---
+
+  private async powered(): Promise<boolean> {
+    return derivePowerState(await this.tv.info(), null) === 'tv';
+  }
 
   async setOn(on: boolean): Promise<void> {
     if (this.offMeansArtMode) return on ? this.turnOn('tv') : this.setArtMode(true);
@@ -221,12 +225,16 @@ export class TvController {
 
   /** Turns the TV on from standby or from powered down, then into the screen mode asked for. */
   async turnOn(mode: ScreenMode | null): Promise<void> {
+    await this.powerOn();
+    if (mode && this.has('art_mode')) await this.reachArtMode(mode === 'art');
+    await this.poll();
+  }
+
+  private async powerOn(): Promise<void> {
     let nudged = false;
-    let on = false;
-    for (let second = 0; second < SECONDS_TO_TURN_ON && !on; second++) {
+    for (let second = 0; second < SECONDS_TO_TURN_ON; second++) {
       const info = await this.tv.info();
-      on = derivePowerState(info, null) === 'tv';
-      if (on) break;
+      if (derivePowerState(info, null) === 'tv') return;
       if (info && !nudged) {
         // in standby the TV still listens on the network
         nudged = true;
@@ -237,9 +245,7 @@ export class TvController {
       }
       await this.options.sleep(1000);
     }
-    if (!on) throw new Error(this.options.translate('error.did_not_turn_on'));
-    if (mode && this.has('art_mode')) await this.reachArtMode(mode === 'art');
-    await this.poll();
+    throw new Error(this.options.translate('error.did_not_turn_on'));
   }
 
   async turnOff(): Promise<void> {
@@ -264,34 +270,46 @@ export class TvController {
   // --- Art mode ---
 
   async setArtMode(on: boolean): Promise<void> {
-    const powered = derivePowerState(await this.tv.info(), null) === 'tv';
-    if (on && !powered) return this.turnOn('art');
-    if (!powered) return this.poll();
-    // the TV does not answer a request for the mode it is already in
-    if (await this.tv.artMode().catch(() => !on) !== on) {
-      await this.tv.setArtMode(on);
-      if (!on) {
-        // leaving art mode can end in standby instead of television; give the TV a moment, then check
-        await this.options.sleep(SETTLE_AFTER_ART_MODE);
-        if (derivePowerState(await this.tv.info(), null) !== 'tv') return this.turnOn('tv');
-      }
+    if (await this.powered()) {
+      await this.reachArtMode(on);
+    } else if (on) {
+      return this.turnOn('art');
+    } else {
+      // a TV that reports standby may still show art, as 2025 Frames do: pass the request on
+      await this.tv.setArtMode(false).catch(() => undefined);
     }
     await this.poll();
   }
 
-  /** A Frame that is still starting ignores the request, so ask until it reports the mode. */
+  /**
+   * Brings a TV that is on into art mode or out of it, and checks that it got there.
+   * A Frame that is still starting ignores the request, and one that leaves art mode can
+   * drop to standby instead of showing television; both are retried.
+   */
   private async reachArtMode(on: boolean): Promise<void> {
     for (let attempt = 0; attempt < ART_MODE_ATTEMPTS; attempt++) {
       try {
-        if (await this.tv.artMode() === on) return;
-        await this.tv.setArtMode(on);
-        if (await this.tv.artMode() === on) return;
+        const changed = await this.tv.setArtMode(on);
+        if (changed && !on && !(await this.staysOn())) {
+          await this.powerOn();
+        } else if (await this.tv.artMode() === on) {
+          return;
+        }
       } catch {
         // not ready yet
       }
       await this.options.sleep(2000);
     }
     throw new Error(this.options.translate('error.art_mode_not_reached'));
+  }
+
+  /** Watches the power state for a few seconds after leaving art mode. */
+  private async staysOn(): Promise<boolean> {
+    for (let second = 0; second < SECONDS_TO_SETTLE; second++) {
+      await this.options.sleep(1000);
+      if (!(await this.powered())) return false;
+    }
+    return true;
   }
 
   async setArtBrightness(brightness: number): Promise<void> {

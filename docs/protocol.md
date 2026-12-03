@@ -69,7 +69,7 @@ sends them empty or HTML-escaped.
 | Request | Fields | Notes |
 |---|---|---|
 | `get_artmode_status` | | `value`, or `status` on API 5 |
-| `set_artmode_status` | `value: "on" \| "off"` | Answers with a reply or only an `art_mode_changed` event |
+| `set_artmode_status` | `value: "on" \| "off"` | A change answers with a reply or only an `art_mode_changed` event; a request for the current mode answers with nothing |
 | `get_content_list` | `category` | `MY-C0002` my photos, `MY-C0004` favourites, `MY-C0008` store |
 | `get_current_artwork` | | |
 | `select_image` | `content_id`, `show` | |

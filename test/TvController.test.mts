@@ -47,13 +47,15 @@ interface Scene {
   input?: string;
   /** Sound goes to a soundbar or receiver: the TV accepts volume requests and ignores them. */
   externalSpeaker?: boolean;
-  /** Seen on a 2022 Frame: leaving art mode can end in standby instead of television. */
-  leavingArtModeSleeps?: boolean;
+  /** Seen on a 2022 Frame: leaving art mode can end in standby instead of television. How many times it does. */
+  sleepsOnLeavingArtMode?: number;
+  /** A Frame comes back from standby showing art. */
+  wakesInArtMode?: boolean;
 }
 
 function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { token?: string | null; ipControlToken?: string | null } = {}) {
   const fake = new FakeTransports();
-  const world = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false, leavingArtModeSleeps: false, ...scene };
+  const world = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false, sleepsOnLeavingArtMode: 0, wakesInArtMode: false, ...scene };
   fake.httpReply = (url, request) => {
     if (url.includes(':9197')) {
       const set = /<Desired(Volume|Mute)>(\d+)</.exec(request.body ?? '');
@@ -70,7 +72,10 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
         // a real TV stays silent when asked for the mode it is already in
         if (world.artMode === (request['value'] === 'on')) return undefined;
         world.artMode = request['value'] === 'on';
-        if (!world.artMode && world.leavingArtModeSleeps) world.power = 'standby';
+        if (!world.artMode && world.sleepsOnLeavingArtMode > 0) {
+          world.sleepsOnLeavingArtMode -= 1;
+          world.power = 'standby';
+        }
         return { status: request['value'] };
       case 'get_current_artwork': return { content_id: 'MY-F0001', category_id: 'MY-C0002' };
       case 'get_artmode_settings': return { data: '[{"item":"brightness","value":"4"}]' };
@@ -79,7 +84,10 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
   };
   fake.rpcReply = (request) => {
     const params = request['params'] as Json;
-    if (request['method'] === 'powerControl') world.power = params['power'] === 'powerOn' ? 'on' : 'standby';
+    if (request['method'] === 'powerControl') {
+      if (params['power'] === 'powerOn' && world.power !== 'on' && world.wakesInArtMode) world.artMode = true;
+      world.power = params['power'] === 'powerOn' ? 'on' : 'standby';
+    }
     if (request['method'] === 'inputSourceControl') world.input = String(params['inputSource']);
     return { result: { inputSource: world.input } };
   };
@@ -335,11 +343,38 @@ describe('art mode', () => {
   });
 
   it('turns the TV back on when leaving art mode sent it to standby', async () => {
-    const { controller, world, host } = setup(FRAME, { artMode: true, leavingArtModeSleeps: true }, { ipControlToken: 'abc' });
+    const { controller, world, host } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 1 }, { ipControlToken: 'abc' });
     await controller.setArtMode(false);
     assert.equal(world.power, 'on');
     assert.equal(world.artMode, false);
     assert.equal(host.capabilities.get('onoff'), true);
+  });
+
+  it('leaves art mode again when the Frame it had to wake came back showing art', async () => {
+    const { controller, world } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 1, wakesInArtMode: true }, { ipControlToken: 'abc' });
+    await controller.setArtMode(false);
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, false);
+  });
+
+  it('reaches television from the on switch too, when leaving art mode drops the Frame to standby', async () => {
+    const { controller, world, host } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 1, wakesInArtMode: true }, { ipControlToken: 'abc' });
+    host.settings.set('off_behaviour', 'art');
+    await controller.setOn(true);
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, false);
+    assert.equal(host.capabilities.get('onoff'), true);
+  });
+
+  it('fails, and does not report success, when the Frame keeps dropping to standby', async () => {
+    const { controller } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 99, wakesInArtMode: true }, { ipControlToken: 'abc' });
+    await assert.rejects(controller.setArtMode(false), /error.art_mode_not_reached/);
+  });
+
+  it('still asks a TV that reports standby to leave art mode, as 2025 Frames report standby while showing art', async () => {
+    const { controller, fake } = setup(FRAME, { power: 'standby', artMode: true });
+    await controller.setArtMode(false);
+    assert.ok(fake.artRequests.some((request) => request['request'] === 'set_artmode_status' && request['value'] === 'off'));
   });
 
   it('turns the TV on first when art mode is asked for from standby', async () => {

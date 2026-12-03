@@ -88,6 +88,18 @@ describe('the Flow manifest and its handlers', () => {
     assert.deepEqual(filter?.values?.map((value) => value.id), ['None', 'Aqua', 'ArtDeco', 'Ink', 'Wash', 'Pastel', 'Feuve']);
   });
 
+  it('matches the generated app.json, which Homey reads, card for card', async () => {
+    const generated = JSON.parse(await readFile(new URL('../app.json', import.meta.url), 'utf8')) as { flow: typeof manifest };
+    for (const type of ['triggers', 'conditions', 'actions'] as const) {
+      const composed = manifest[type].map((card) => ({ id: card.id, args: card.args ?? [] }));
+      const built = generated.flow[type].map((card) => ({
+        id: card.id,
+        args: (card.args ?? []).filter((argument) => argument.type !== 'device'),
+      }));
+      assert.deepEqual(built, composed, `app.json is out of date for ${type}: run npx homey app validate`);
+    }
+  });
+
   it('shows the cards that every Tizen TV supports on every TV', () => {
     for (const id of ['send_key', 'send_keys', 'send_text', 'launch_app', 'close_app', 'open_url', 'app_is_running', 'power_state_is']) {
       const card = [...manifest.actions, ...manifest.conditions].find((candidate) => candidate.id === id);

@@ -279,21 +279,57 @@ describe('art requests', () => {
     assert.deepEqual(events, ['art_mode_changed']);
   });
 
+  const sets = (fake: FakeTransports) => fake.artRequests.filter((request) => request['request'] === 'set_artmode_status');
+
   it('turns art mode on with the words on and off, never booleans', async () => {
     const { tv, fake } = setup();
-    fake.artReply = () => ({ event: 'artmode_status', value: 'on' });
+    fake.artReply = (request) => (request['request'] === 'get_artmode_status' ? { value: 'off' } : { status: 'on' });
     await tv.setArtMode(true);
-    assert.equal(fake.artRequests[0]?.['value'], 'on');
+    assert.deepEqual(sets(fake).map((request) => request['value']), ['on']);
   });
 
   it('accepts an art_mode_changed event in place of a reply', async () => {
     const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'get_artmode_status' ? { value: 'on' } : undefined);
     const changed = tv.setArtMode(false);
     const socket = await fake.socket(0);
-    while (socket.sent.length === 0) await new Promise(setImmediate);
+    while (sets(fake).length === 0) await new Promise(setImmediate);
     socket.receiveArt({ event: 'art_mode_changed', status: 'off' });
     await changed;
-    assert.equal(fake.artRequests[0]?.['value'], 'off');
+    assert.deepEqual(sets(fake).map((request) => request['value']), ['off']);
+  });
+
+  it('sends nothing when the TV is already in that mode, since the TV would stay silent', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ value: 'on' });
+    await tv.setArtMode(true);
+    assert.equal(sets(fake).length, 0);
+  });
+
+  it('counts silence as success when the mode could not be read first and the TV turns out to be in it', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    let reads = 0;
+    fake.artReply = (request) => {
+      if (request['request'] !== 'get_artmode_status') return undefined;
+      reads += 1;
+      return reads === 1 ? { event: 'error', error_code: '-1' } : { value: 'on' };
+    };
+    const changed = tv.setArtMode(true);
+    while (sets(fake).length === 0) await new Promise(setImmediate);
+    test.mock.timers.tick(5000);
+    await changed;
+    assert.equal(reads, 2);
+  });
+
+  it('fails when the TV stays silent and is not in the mode asked for', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'get_artmode_status' ? { value: 'off' } : undefined);
+    const changed = tv.setArtMode(true);
+    while (sets(fake).length === 0) await new Promise(setImmediate);
+    test.mock.timers.tick(5000);
+    await assert.rejects(changed, /did not change art mode/);
   });
 
   it('lists artworks from the nested content list', async () => {

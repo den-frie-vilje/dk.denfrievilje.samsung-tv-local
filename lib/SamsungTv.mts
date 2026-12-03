@@ -410,12 +410,23 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return (reply['value'] ?? reply['status']) === 'on';
   }
 
-  /** The TV answers either with a reply or only with an art_mode_changed event. */
-  async setArtMode(on: boolean): Promise<void> {
-    await Promise.any([
-      this.art('set_artmode_status', { value: on ? 'on' : 'off' }),
-      this.artEvent('art_mode_changed', ART_TIMEOUT),
-    ]);
+  /**
+   * Switches art mode and resolves with whether a request was needed.
+   * The TV answers a change with a reply or only with an art_mode_changed event,
+   * and a request for the mode it is already in with nothing at all.
+   */
+  async setArtMode(on: boolean): Promise<boolean> {
+    if (await this.artMode().catch(() => null) === on) return false;
+    try {
+      await Promise.any([
+        this.art('set_artmode_status', { value: on ? 'on' : 'off' }),
+        this.artEvent('art_mode_changed', ART_TIMEOUT),
+      ]);
+    } catch {
+      // silence is fine when the mode could not be read first and the TV was in it all along
+      if (await this.artMode().catch(() => null) !== on) throw new Error('The TV did not change art mode.');
+    }
+    return true;
   }
 
   async artworks(category: string | null = null): Promise<Artwork[]> {
