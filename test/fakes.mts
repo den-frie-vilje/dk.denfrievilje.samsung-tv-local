@@ -4,6 +4,15 @@ import type { HttpRequest, HttpResponse, TransferConnection, Transports, TvSocke
 
 type Json = Record<string, unknown>;
 
+/** Waits for a condition, a bounded number of event loop turns, and fails instead of spinning forever. */
+export async function until(condition: () => boolean, what = 'the condition'): Promise<void> {
+  for (let turn = 0; turn < 1000; turn++) {
+    if (condition()) return;
+    await nextTurn();
+  }
+  throw new Error(`Gave up waiting for ${what}.`);
+}
+
 /** A websocket that plays the TV's side of a channel. */
 export class FakeSocket implements TvSocket {
 
@@ -101,12 +110,23 @@ export class FakeTransports implements Transports {
     return { ok: status < 400, status, text: async () => reply.body ?? '' };
   }
 
+  /** The most IP Control calls that were in flight at once; the TV takes one at a time. */
+  mostRpcsAtOnce = 0;
+  private rpcsInFlight = 0;
+
   async rpc(_address: string, body: string): Promise<string> {
     const request = JSON.parse(body) as Json;
     this.rpcRequests.push(request);
-    const reply = this.rpcReply(request);
-    if (reply instanceof Error) throw reply;
-    return JSON.stringify(reply);
+    this.rpcsInFlight += 1;
+    this.mostRpcsAtOnce = Math.max(this.mostRpcsAtOnce, this.rpcsInFlight);
+    try {
+      await nextTurn();
+      const reply = this.rpcReply(request);
+      if (reply instanceof Error) throw reply;
+      return JSON.stringify(reply);
+    } finally {
+      this.rpcsInFlight -= 1;
+    }
   }
 
   async sendFile(connection: TransferConnection, frame: Buffer): Promise<void> {
@@ -123,6 +143,11 @@ export class FakeTransports implements Transports {
 
   async portOpen(_address: string, port: number): Promise<boolean> {
     return this.openPorts.has(port);
+  }
+
+  /** The time that has passed: the sum of the waits. */
+  now(): number {
+    return this.sleeps.reduce((total, milliseconds) => total + milliseconds, 0);
   }
 
   /** Records the wait and yields one turn of the event loop, so a test can change the TV meanwhile. */

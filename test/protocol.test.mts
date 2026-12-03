@@ -102,6 +102,12 @@ describe('parseKeySequence', () => {
     assert.equal(parseKeySequence('up*9999').length, 50);
   });
 
+  it('reads a repeat that is negative, fractional or not a number as something sensible, never a crash', () => {
+    assert.deepEqual(parseKeySequence('up*-1'), ['KEY_UP']);
+    assert.deepEqual(parseKeySequence('right*2.5'), ['KEY_RIGHT', 'KEY_RIGHT']);
+    assert.deepEqual(parseKeySequence('left*many'), ['KEY_LEFT']);
+  });
+
   it('is empty for blank text', () => {
     assert.deepEqual(parseKeySequence('  '), []);
   });

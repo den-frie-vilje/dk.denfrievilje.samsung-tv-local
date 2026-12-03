@@ -29,7 +29,8 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     });
     this.controller = new TvController(this.tv, this, {
       sleep: (milliseconds) => sleep(milliseconds),
-      onArtworkChanged: (artwork) => this.onArtworkChanged(artwork),
+      now: () => Date.now(),
+      onArtworkChanged: (artwork, changed) => this.onArtworkChanged(artwork, changed),
       translate: (key) => this.homey.__(key),
     });
 
@@ -92,8 +93,9 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     this.artworkImage = image;
   }
 
-  private onArtworkChanged(artwork: Artwork): void {
+  private onArtworkChanged(artwork: Artwork, changed: boolean): void {
     this.artworkImage?.update().catch(this.error);
+    if (!changed) return;
     this.homey.flow.getDeviceTriggerCard('artwork_changed')
       .trigger(this, { content_id: artwork.content_id, ...(this.artworkImage ? { artwork: this.artworkImage } : {}) })
       .catch(this.error);

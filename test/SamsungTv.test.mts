@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { decodeTransfer, encodeTransfer } from '../lib/protocol.mts';
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { SamsungTvOptions } from '../lib/SamsungTv.mts';
-import { FakeTransports } from './fakes.mts';
+import { FakeTransports, until } from './fakes.mts';
 
 type Json = Record<string, unknown>;
 
@@ -113,6 +113,19 @@ describe('pairing on the remote channel', () => {
     assert.equal(fake.sockets[0]?.closed, true);
   });
 
+  it('abandons a connection that is still opening when closed', async () => {
+    const { tv, fake } = setup({ token: null });
+    fake.acceptSockets = false;
+    const paired = tv.pair();
+    const socket = await fake.socket(0);
+    tv.close();
+    assert.equal(socket.closed, true);
+    await assert.rejects(paired);
+    fake.acceptSockets = true;
+    await tv.key('KEY_HOME');
+    assert.equal(fake.sockets.length, 2);
+  });
+
   it('uses a plain websocket for a TV without token authentication', async () => {
     const { tv, fake } = setup({ token: null, secure: false });
     await tv.pair();
@@ -204,6 +217,31 @@ describe('apps', () => {
     assert.deepEqual(await listed, [{ id: '3201907018807', name: 'Netflix', type: 2 }]);
   });
 
+  it('leaves no listener behind when the TV does not answer the list request', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ status: 404 });
+    for (let round = 0; round < 2; round++) {
+      const listed = tv.apps();
+      await fake.socket(0);
+      for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
+      test.mock.timers.tick(3000);
+      await listed;
+    }
+    assert.equal(tv.listenerCount('remote'), 0);
+  });
+
+  it('launches the browser found by the REST probe natively, as it is not a web app', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    fake.httpReply = (url) => (url.endsWith('/org.tizen.browser') ? { body: '{"name":"Internet"}' } : { status: 404 });
+    const listed = tv.apps();
+    await fake.socket(0);
+    for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
+    test.mock.timers.tick(3000);
+    assert.deepEqual(await listed, [{ id: 'org.tizen.browser', name: 'Internet', type: 4 }]);
+  });
+
   it('launches a deep-link app and a native app with the right action type', async () => {
     const { tv, fake } = setup();
     await tv.launch({ id: '111299001912', type: 2 });
@@ -271,7 +309,7 @@ describe('art requests', () => {
     const { tv, fake } = setup();
     const reply = tv.art('get_artmode_status');
     const socket = await fake.socket(0);
-    while (socket.sent.length === 0) await new Promise(setImmediate);
+    await until(() => socket.sent.length !== 0);
     test.mock.timers.tick(5000);
     await assert.rejects(reply, /did not answer get_artmode_status/);
   });
@@ -300,7 +338,7 @@ describe('art requests', () => {
     fake.artReply = (request) => (request['request'] === 'get_artmode_status' ? { value: 'on' } : undefined);
     const changed = tv.setArtMode(false);
     const socket = await fake.socket(0);
-    while (sets(fake).length === 0) await new Promise(setImmediate);
+    await until(() => sets(fake).length !== 0);
     socket.receiveArt({ event: 'art_mode_changed', status: 'off' });
     await changed;
     assert.deepEqual(sets(fake).map((request) => request['value']), ['off']);
@@ -323,7 +361,7 @@ describe('art requests', () => {
       return reads === 1 ? { event: 'error', error_code: '-1' } : { value: 'on' };
     };
     const changed = tv.setArtMode(true);
-    while (sets(fake).length === 0) await new Promise(setImmediate);
+    await until(() => sets(fake).length !== 0);
     test.mock.timers.tick(5000);
     await changed;
     assert.equal(reads, 2);
@@ -334,7 +372,7 @@ describe('art requests', () => {
     const { tv, fake } = setup();
     fake.artReply = (request) => (request['request'] === 'get_artmode_status' ? { value: 'off' } : undefined);
     const changed = tv.setArtMode(true);
-    while (sets(fake).length === 0) await new Promise(setImmediate);
+    await until(() => sets(fake).length !== 0);
     test.mock.timers.tick(5000);
     await assert.rejects(changed, /did not change art mode/);
   });
@@ -412,7 +450,7 @@ describe('art file transfer', () => {
     fake.artReply = (request) => (request['request'] === 'send_image' ? { conn_info: connection } : {});
     const image = Buffer.from('jpeg bytes');
     const uploaded = tv.upload(image, { fileType: 'jpeg', matte: 'shadowbox_polar' });
-    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    await until(() => fake.sentFiles.length !== 0);
     fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
     assert.equal(await uploaded, 'MY-F0042');
 
@@ -434,7 +472,7 @@ describe('art file transfer', () => {
     const { tv, fake } = setup();
     fake.artReply = (request) => (request['request'] === 'send_image' ? { conn_info: connection } : {});
     const uploaded = tv.upload(Buffer.from('x'));
-    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    await until(() => fake.sentFiles.length !== 0);
     assert.deepEqual(fake.sleeps, [1000]);
     fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
     await uploaded;
@@ -494,6 +532,20 @@ describe('IP Control', () => {
     const { tv, fake } = setup({ ipControlToken: 'abc' });
     fake.rpcReply = () => ({ error: { code: -32601, message: 'Method not found' } });
     await assert.rejects(tv.ipControl('inputSourceControl', { inputSource: 'HDMI1' }), { code: -32601 });
+  });
+
+  it('makes one IP Control call at a time, as the TV takes one connection only', async () => {
+    const { tv, fake } = setup({ ipControlToken: 'abc' });
+    await Promise.all([tv.ipControl('getTVStates'), tv.ipControl('powerControl'), tv.ipControl('getTVStates')]);
+    assert.equal(fake.rpcRequests.length, 3);
+    assert.equal(fake.mostRpcsAtOnce, 1);
+  });
+
+  it('keeps calling IP Control after one call failed', async () => {
+    const { tv, fake } = setup({ ipControlToken: 'abc' });
+    fake.rpcReply = (request) => (request['method'] === 'bad' ? { error: { code: -32601 } } : { result: { ok: true } });
+    await assert.rejects(tv.ipControl('bad'));
+    assert.deepEqual(await tv.ipControl('getTVStates'), { ok: true });
   });
 
   it('refuses to call without a token, so the TV never shows a surprise prompt', async () => {

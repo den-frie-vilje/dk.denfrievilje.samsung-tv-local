@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.test.json",
-    "test": "node --test",
+    "test": "node --test --test-timeout=20000",
     "validate": "homey app validate --level debug"
   },
   "devDependencies": {

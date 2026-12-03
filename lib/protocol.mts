@@ -96,7 +96,9 @@ export function parseKeySequence(text: string): string[] {
   return text.split(/[\s,;]+/).filter(Boolean).flatMap((part) => {
     const [name = '', count = '1'] = part.split('*');
     const key = name.toUpperCase().startsWith('KEY_') ? name.toUpperCase() : `KEY_${name.toUpperCase()}`;
-    return Array<string>(Math.min(Number(count) || 1, LONGEST_KEY_REPEAT)).fill(key);
+    // the text comes from a Flow card: a repeat that is not a whole number above zero counts as one
+    const repeat = Math.min(Math.max(Math.floor(Number(count)) || 1, 1), LONGEST_KEY_REPEAT);
+    return Array<string>(repeat).fill(key);
   });
 }
 

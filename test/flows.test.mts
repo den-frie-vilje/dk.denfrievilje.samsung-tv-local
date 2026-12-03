@@ -9,7 +9,7 @@ import { decodeTransfer } from '../lib/protocol.mts';
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import { pairingDevice, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
-import { FakeTransports } from './fakes.mts';
+import { FakeTransports, until } from './fakes.mts';
 
 type Json = Record<string, unknown>;
 
@@ -43,6 +43,7 @@ function setup() {
   const tv = new SamsungTv({ address: '10.0.0.2', token: '111' }, fake);
   const controller = new TvController(tv, host, {
     sleep: (milliseconds) => fake.sleep(milliseconds),
+    now: () => fake.now(),
     onArtworkChanged: () => undefined,
     translate: (key) => key,
   });
@@ -142,12 +143,26 @@ describe('remote and app cards', () => {
     const offered = autocompletes['app']?.(context, 'you');
     const socket = await fake.socket(0);
     socket.accept();
-    while (socket.sent.length === 0) await new Promise(setImmediate);
+    await until(() => socket.sent.length !== 0);
     socket.receive({
       event: 'ed.installedApp.get',
       data: { data: [{ appId: '1', app_type: 2, name: 'YouTube' }, { appId: '2', app_type: 2, name: 'Netflix' }] },
     });
     assert.deepEqual(await offered, [{ name: 'YouTube', id: '1', type: 2 }]);
+  });
+
+  it('asks the TV again after it listed no apps, instead of keeping the empty list', async () => {
+    const { context, fake } = setup();
+    const offer = async (apps: Json[]) => {
+      const sent = fake.sockets[0]?.sent.length ?? 0;
+      const offered = autocompletes['app']?.(context, '');
+      const socket = await fake.socket(0);
+      await until(() => socket.sent.length !== sent);
+      socket.receive({ event: 'ed.installedApp.get', data: { data: apps } });
+      return offered;
+    };
+    assert.deepEqual(await offer([]), []);
+    assert.deepEqual(await offer([{ appId: '1', app_type: 2, name: 'YouTube' }]), [{ name: 'YouTube', id: '1', type: 2 }]);
   });
 
   it('tells whether an app is running', async () => {
@@ -227,7 +242,7 @@ describe('art cards', () => {
       getStream: async () => Object.assign(Readable.from([Buffer.from('png '), Buffer.from('bytes')]), { contentType: 'image/png' }),
     };
     const uploaded = run('upload_artwork', context, { droptoken: image, matte_type: 'shadowbox', matte_colour: 'polar', show: true });
-    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    await until(() => fake.sentFiles.length !== 0);
     fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
     await uploaded;
     assert.equal(request('send_image')['file_type'], 'png');
@@ -243,7 +258,7 @@ describe('art cards', () => {
       : {});
     const image = { getStream: async () => Object.assign(Readable.from([Buffer.from('x')]), { contentType: 'image/jpeg' }) };
     const uploaded = run('upload_artwork', context, { droptoken: image, matte_type: 'none', matte_colour: 'polar', show: false });
-    while (fake.sentFiles.length === 0) await new Promise(setImmediate);
+    await until(() => fake.sentFiles.length !== 0);
     fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
     await uploaded;
     assert.equal(request('send_image')['matte_id'], 'none');
@@ -254,6 +269,22 @@ describe('art cards', () => {
   it('refuses to upload when the Flow has no image in the tag', async () => {
     const { context } = setup();
     await assert.rejects(run('upload_artwork', context, { droptoken: null }), /error.no_image/);
+  });
+
+  it('changes the artwork the TV shows now, not the one Homey last saw', async () => {
+    const { context, controller, fake, request } = setup();
+    controller.artwork = { content_id: 'OLD' };
+    fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'NEW' } : {});
+    await run('set_matte', context, { matte_type: 'modern', matte_colour: 'navy' });
+    assert.equal(request('change_matte')['content_id'], 'NEW');
+  });
+
+  it('asks for the artwork lists side by side, and only once while someone types', async () => {
+    const { context, fake } = setup();
+    fake.artReply = () => ({ content_list: '[{"content_id":"MY-F0001"}]' });
+    await autocompletes['artwork']?.(context, '');
+    await autocompletes['artwork']?.(context, 'MY');
+    assert.equal(fake.artRequests.filter((sent) => sent['request'] === 'get_content_list').length, 2);
   });
 
   it('changes the matte of the artwork on show', async () => {

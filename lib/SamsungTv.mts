@@ -97,16 +97,17 @@ const ART_TIMEOUT = 5000;
 const WAKE_ROUNDS = 3;
 
 // Fallback when the TV no longer lists its apps; ids from the homebridge-samsung-tizen application list.
-const KNOWN_APPS: Readonly<Record<string, string>> = {
-  3201907018807: 'Netflix',
-  111299001912: 'YouTube',
-  3201901017640: 'Disney+',
-  3201910019365: 'Prime Video',
-  3201807016597: 'Apple TV',
-  3201606009684: 'Spotify',
-  3201512006963: 'Plex',
-  'org.tizen.browser': 'Internet',
-};
+const KNOWN_APPS: readonly TvApp[] = [
+  { id: '3201907018807', name: 'Netflix', type: 2 },
+  { id: '111299001912', name: 'YouTube', type: 2 },
+  { id: '3201901017640', name: 'Disney+', type: 2 },
+  { id: '3201910019365', name: 'Prime Video', type: 2 },
+  { id: '3201807016597', name: 'Apple TV', type: 2 },
+  { id: '3201606009684', name: 'Spotify', type: 2 },
+  { id: '3201512006963', name: 'Plex', type: 2 },
+  // the browser is a native app, not a web app
+  { id: 'org.tizen.browser', name: 'Internet', type: 4 },
+];
 
 /** What the REST description alone tells about a TV, which answers even in standby. */
 export function featuresFromInfo(info: DeviceInfo): Features {
@@ -135,6 +136,8 @@ class Channel {
 
   private socket: TvSocket | null = null;
   private opening: Promise<TvSocket> | null = null;
+  /** The socket being opened; closing the channel abandons it. */
+  private connecting: TvSocket | null = null;
   private readonly tv: SamsungTv;
   private readonly transports: Transports;
   private readonly id: string;
@@ -162,6 +165,7 @@ class Channel {
     const socket = this.transports.openSocket(channelUrl({
       address: tv.address, secure: tv.secure, channel: this.id, name: tv.name, token: tv.token,
     }));
+    this.connecting = socket;
     const ready = new Promise<TvSocket>((resolve, reject) => {
       socket.on('error', reject);
       socket.on('close', () => {
@@ -177,6 +181,11 @@ class Channel {
         }
         if (message.event === 'ms.channel.connect') tv.adoptToken(message.data);
         if (message.event === this.readyEvent) {
+          if (this.connecting !== socket) {
+            reject(new Error('The connection was closed while it opened.'));
+            return;
+          }
+          this.connecting = null;
           this.socket = socket;
           resolve(socket);
         } else if (message.event === 'ms.channel.unauthorized') {
@@ -189,6 +198,7 @@ class Channel {
       });
     });
     return timeout(ready, patience, 'The TV did not accept the connection in time.').catch((error: unknown) => {
+      if (this.connecting === socket) this.connecting = null;
       socket.close();
       throw error;
     });
@@ -199,8 +209,11 @@ class Channel {
   }
 
   close(): void {
-    this.socket?.close();
+    const { socket, connecting } = this;
     this.socket = null;
+    this.connecting = null;
+    socket?.close();
+    connecting?.close();
   }
 
 }
@@ -218,6 +231,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private readonly artChannel: Channel;
   private readonly pending = new Map<string, PendingRequest>();
   private keyQueue: Promise<void> = Promise.resolve();
+  private rpcQueue: Promise<unknown> = Promise.resolve();
 
   constructor(options: SamsungTvOptions, transports: Transports = networkTransports) {
     super();
@@ -335,12 +349,11 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
 
   /** Installed apps. Newer firmware no longer answers the list request, so known ids are then probed over REST. */
   async apps(): Promise<TvApp[]> {
+    let listener: (message: ChannelMessage) => void = () => undefined;
     try {
       const listed = new Promise<ChannelMessage>((resolve) => {
-        const listener = (message: ChannelMessage) => {
-          if (message.event !== 'ed.installedApp.get') return;
-          this.off('remote', listener);
-          resolve(message);
+        listener = (message) => {
+          if (message.event === 'ed.installedApp.get') resolve(message);
         };
         this.on('remote', listener);
       });
@@ -349,15 +362,17 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       const apps = (reply.data as { data: { appId: string; name: string; app_type: number }[] }).data;
       return apps.map((app) => ({ id: app.appId, name: app.name, type: app.app_type }));
     } catch {
-      const probes = await Promise.all(Object.entries(KNOWN_APPS).map(async ([id, name]): Promise<TvApp | null> => {
+      const probes = await Promise.all(KNOWN_APPS.map(async (app): Promise<TvApp | null> => {
         try {
-          const status = await this.appRequest(id, 'GET');
-          return { id, name: typeof status['name'] === 'string' ? status['name'] : name, type: 2 };
+          const status = await this.appRequest(app.id, 'GET');
+          return { ...app, name: typeof status['name'] === 'string' ? status['name'] : app.name };
         } catch {
           return null;
         }
       }));
       return probes.filter((app) => app !== null);
+    } finally {
+      this.off('remote', listener);
     }
   }
 
@@ -570,7 +585,14 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
 
   // --- Samsung IP Control, JSON-RPC over HTTPS on port 1516 ---
 
-  private async rpc(method: string, params: Reply, patience: number): Promise<Reply> {
+  /** IP Control takes one connection at a time, so calls queue behind each other. */
+  private rpc(method: string, params: Reply, patience: number): Promise<Reply> {
+    const call = this.rpcQueue.then(() => this.rpcNow(method, params, patience));
+    this.rpcQueue = call.catch(() => undefined);
+    return call;
+  }
+
+  private async rpcNow(method: string, params: Reply, patience: number): Promise<Reply> {
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params });
     const reply = JSON.parse(await this.transports.rpc(this.address, body, patience)) as {
       result?: Reply;

@@ -3,7 +3,7 @@
 
 import type Homey from 'homey';
 
-import type { ArtSetting, SamsungTv, TvApp } from './SamsungTv.mts';
+import type { ArtSetting, Artwork, SamsungTv, TvApp } from './SamsungTv.mts';
 import type { ScreenMode, TvController } from './TvController.mts';
 
 /** What a card's handler works on; the Homey device provides it. */
@@ -32,14 +32,23 @@ const MY_PHOTOS = 'MY-C0002';
 const FAVOURITES = 'MY-C0004';
 const APP_LIST_LIFETIME = 5 * 60_000;
 
+const ARTWORK_LIST_LIFETIME = 30_000;
+
 const appLists = new WeakMap<SamsungTv, { readonly at: number; readonly apps: Promise<TvApp[]> }>();
+const artworkListCache = new WeakMap<SamsungTv, { readonly at: number; readonly artworks: Promise<Artwork[]> }>();
 
 const text = (args: Arguments, name: string) => String(args[name] ?? '');
 const chosen = (args: Arguments, name: string) => args[name] as AutocompleteItem;
 const matte = (args: Arguments) => (args['matte_type'] === 'none' ? 'none' : `${text(args, 'matte_type')}_${text(args, 'matte_colour')}`);
 
+/** Asks the TV, as its slideshow or remote may have changed the artwork since Homey last heard. */
 async function artworkOnShow({ tv, controller }: FlowContext): Promise<string> {
-  return controller.artwork?.content_id ?? (await tv.currentArtwork()).content_id;
+  try {
+    return (await tv.currentArtwork()).content_id;
+  } catch (error) {
+    if (controller.artwork) return controller.artwork.content_id;
+    throw error;
+  }
 }
 
 function artSetting(setting: ArtSetting, argument: string): FlowAction {
@@ -53,12 +62,23 @@ async function imageBytes(image: Homey.Image): Promise<{ bytes: Buffer; fileType
   return { bytes: Buffer.concat(chunks), fileType: stream.contentType === 'image/png' ? 'png' : 'jpg' };
 }
 
+/** My photos and favourites, read side by side and kept briefly, as autocomplete asks on every keystroke. */
+function artworkLists(tv: SamsungTv): Promise<Artwork[]> {
+  const listed = artworkListCache.get(tv);
+  if (listed && Date.now() - listed.at < ARTWORK_LIST_LIFETIME) return listed.artworks;
+  const artworks = Promise.all([tv.artworks(MY_PHOTOS), tv.artworks(FAVOURITES)]).then((lists) => lists.flat());
+  artworkListCache.set(tv, { at: Date.now(), artworks });
+  artworks.catch(() => artworkListCache.delete(tv));
+  return artworks;
+}
+
 function installedApps(tv: SamsungTv): Promise<TvApp[]> {
   const listed = appLists.get(tv);
   if (listed && Date.now() - listed.at < APP_LIST_LIFETIME) return listed.apps;
   const apps = tv.apps();
   appLists.set(tv, { at: Date.now(), apps });
-  apps.catch(() => appLists.delete(tv));
+  // an empty list means the TV did not answer; ask again next time
+  apps.then((list) => list.length === 0 && appLists.delete(tv), () => appLists.delete(tv));
   return apps;
 }
 
@@ -128,7 +148,7 @@ export const autocompletes: Readonly<Record<string, Autocomplete>> = {
   },
 
   async artwork({ tv }, query) {
-    const artworks = [...await tv.artworks(MY_PHOTOS), ...await tv.artworks(FAVOURITES)];
+    const artworks = await artworkLists(tv);
     return artworks
       .filter((artwork, index) => artworks.findIndex((other) => other.content_id === artwork.content_id) === index)
       .filter((artwork) => artwork.content_id.toLowerCase().includes(query.toLowerCase()))

@@ -5,7 +5,7 @@ import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { Artwork } from '../lib/SamsungTv.mts';
 import { capabilitiesFor, memoryHost, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
-import { FakeTransports } from './fakes.mts';
+import { FakeTransports, until } from './fakes.mts';
 
 type Json = Record<string, unknown>;
 
@@ -94,12 +94,17 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
   const host = new FakeHost(capabilities);
   const tv = new SamsungTv({ address: '10.0.0.2', token: '111', ipControlToken: null, ...tokens }, fake);
   const artworks: Artwork[] = [];
+  const changes: boolean[] = [];
   const controller = new TvController(tv, host, {
     sleep: (milliseconds) => fake.sleep(milliseconds),
-    onArtworkChanged: (artwork) => artworks.push(artwork),
+    now: () => fake.now(),
+    onArtworkChanged: (artwork, changed) => {
+      artworks.push(artwork);
+      changes.push(changed);
+    },
     translate: (key) => key,
   });
-  return { fake, world, host, tv, controller, artworks };
+  return { fake, world, host, tv, controller, artworks, changes };
 }
 
 describe('capabilitiesFor', () => {
@@ -247,6 +252,29 @@ describe('what on and off mean', () => {
   });
 });
 
+describe('turning off a TV that is already off', () => {
+  it('leaves a TV in standby alone, as the power key would turn it on', async () => {
+    const { controller, fake, world } = setup(['onoff'], { power: 'standby' });
+    await controller.setOn(false);
+    assert.deepEqual(fake.keys, []);
+    assert.equal(world.power, 'standby');
+  });
+
+  it('leaves a powered-down TV alone, without an error', async () => {
+    const { controller, fake } = setup(['onoff'], { power: null });
+    await controller.setOn(false);
+    assert.equal(fake.sockets.length, 0);
+  });
+
+  it('leaves a Frame in standby dark when off means art mode', async () => {
+    const { controller, fake, world, host } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    host.settings.set('off_behaviour', 'art');
+    await controller.setOn(false);
+    assert.equal(world.power, 'standby');
+    assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'powerOn'));
+  });
+});
+
 describe('turning off', () => {
   it('uses IP Control when it is paired', async () => {
     const { controller, world, fake, host } = setup(FRAME, {}, { ipControlToken: 'abc' });
@@ -296,7 +324,7 @@ describe('turning on', () => {
     const { controller, world, fake } = setup(['onoff'], { power: 'standby' });
     const keysBefore = fake.keys.length;
     const turnedOn = controller.setOn(true);
-    while (fake.keys.length === keysBefore) await new Promise(setImmediate);
+    await until(() => fake.keys.length !== keysBefore);
     world.power = 'on';
     await turnedOn;
     assert.deepEqual(fake.keys, ['Click KEY_POWER']);
@@ -306,15 +334,48 @@ describe('turning on', () => {
     const { controller, world, fake, host } = setup(['onoff'], { power: null });
     host.store.set('mac', '80:8a:bd:c8:83:3d');
     const turnedOn = controller.setOn(true);
-    while (fake.datagrams.length === 0) await new Promise(setImmediate);
+    await until(() => fake.datagrams.length !== 0);
     world.power = 'on';
     await turnedOn;
     assert.equal(fake.datagrams[0]?.packet.subarray(6, 12).toString('hex'), '808abdc8833d');
   });
 
-  it('fails when the TV stays off', async () => {
-    const { controller } = setup(['onoff'], { power: 'standby' });
+  it('fails when the TV stays off, having sent the power key once only, as it toggles', async () => {
+    const { controller, fake } = setup(['onoff'], { power: 'standby' });
     await assert.rejects(controller.setOn(true), /error.did_not_turn_on/);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+
+  it('gives up within about half a minute of waiting', async () => {
+    const { controller, fake } = setup(['onoff'], { power: null });
+    await assert.rejects(controller.setOn(true), /error.did_not_turn_on/);
+    assert.ok(fake.now() <= 31_000, `waited ${fake.now()} ms`);
+  });
+
+  it('keeps going when the power key cannot be sent, and wakes the TV over the network', async () => {
+    const { controller, fake, world, host } = setup(['onoff'], { power: 'standby' });
+    host.store.set('mac', '80:8a:bd:c8:83:3d');
+    fake.acceptSockets = false;
+    const turnedOn = controller.setOn(true);
+    (await fake.socket(0)).fail(new Error('ECONNREFUSED'));
+    await until(() => fake.datagrams.length !== 0);
+    world.power = 'on';
+    await turnedOn;
+  });
+
+  it('repeats IP Control power on, which is safe to repeat, when the TV ignored the first', async () => {
+    const { controller, fake, world } = setup(['onoff'], { power: 'standby' }, { ipControlToken: 'abc' });
+    let asked = 0;
+    fake.rpcReply = (request) => {
+      if ((request['params'] as Json)['power'] === 'powerOn') {
+        asked += 1;
+        if (asked > 1) world.power = 'on';
+      }
+      return { result: {} };
+    };
+    await controller.setOn(true);
+    assert.ok(asked >= 2);
+    assert.deepEqual(fake.keys, []);
   });
 
   it('can turn on straight into art mode', async () => {
@@ -371,6 +432,12 @@ describe('art mode', () => {
     assert.equal(host.capabilities.get('onoff'), true);
   });
 
+  it('reports a Frame that will not come back from standby as not turning on, after asking it to leave art mode once', async () => {
+    const { controller, fake } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 1 });
+    await assert.rejects(controller.setArtMode(false), /error.did_not_turn_on/);
+    assert.equal(fake.artRequests.filter((request) => request['request'] === 'set_artmode_status').length, 1);
+  });
+
   it('fails, and does not report success, when the Frame keeps dropping to standby', async () => {
     const { controller } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 99, wakesInArtMode: true }, { ipControlToken: 'abc' });
     await assert.rejects(controller.setArtMode(false), /error.art_mode_not_reached/);
@@ -401,13 +468,15 @@ describe('art mode', () => {
   });
 
   it('reports the artwork on show once, and again when the TV changes it', async () => {
-    const { controller, fake, artworks } = setup(FRAME, { artMode: true });
+    const { controller, fake, artworks, changes } = setup(FRAME, { artMode: true });
     await controller.poll();
     await controller.poll();
     assert.deepEqual(artworks.map((artwork) => artwork.content_id), ['MY-F0001']);
     fake.sockets[0]?.receiveArt({ event: 'image_selected', content_id: 'MY-F0002' });
     assert.deepEqual(artworks.map((artwork) => artwork.content_id), ['MY-F0001', 'MY-F0002']);
     assert.equal(controller.artwork?.content_id, 'MY-F0002');
+    // the first read after a start is not a change, so it must not start Flows
+    assert.deepEqual(changes, [false, true]);
   });
 
   it('polls again when the TV reports that art mode changed', async () => {
@@ -415,7 +484,7 @@ describe('art mode', () => {
     await controller.poll();
     world.artMode = true;
     fake.sockets[0]?.receiveArt({ event: 'art_mode_changed', status: 'on' });
-    while (host.capabilities.get('art_mode') !== true) await new Promise(setImmediate);
+    await until(() => host.capabilities.get('art_mode') === true);
     assert.equal(controller.state, 'art');
   });
 });
@@ -515,7 +584,7 @@ describe('pairing', () => {
     fake.httpReply = () => ({ body: '{"device":{}}' });
     const host = new FakeHost(['onoff']);
     const tv = new SamsungTv({ address: '10.0.0.2', token: null, secure: false }, fake);
-    const controller = new TvController(tv, host, { sleep: async () => undefined, onArtworkChanged: () => undefined, translate: (key) => key });
+    const controller = new TvController(tv, host, { sleep: async () => undefined, now: () => 0, onArtworkChanged: () => undefined, translate: (key) => key });
     await controller.poll();
     assert.equal(host.unavailable, null);
     assert.deepEqual(controller.pairing, { paired: true, ipControl: 'unsupported' });
@@ -548,7 +617,7 @@ describe('pairing', () => {
     const store: Record<string, unknown> = { address: '10.0.0.2', secure: true };
     const host = memoryHost(['onoff', 'media_input'], store);
     const tv = new SamsungTv({ address: '10.0.0.2', token: null }, fake);
-    const controller = new TvController(tv, host, { sleep: async () => undefined, onArtworkChanged: () => undefined, translate: (key) => key });
+    const controller = new TvController(tv, host, { sleep: async () => undefined, now: () => 0, onArtworkChanged: () => undefined, translate: (key) => key });
     fake.acceptSockets = false;
     const paired = controller.pairAgain();
     (await fake.socket(0)).accept({ token: 42 });

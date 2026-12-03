@@ -106,6 +106,7 @@ function candidateController(candidate: PairingCandidate, translate: (key: strin
   const tv = new SamsungTv({ address: candidate.store.address, token: null, secure: candidate.store.secure });
   return new TvController(tv, memoryHost(candidate.capabilities, store), {
     sleep: (milliseconds) => sleep(milliseconds),
+    now: () => Date.now(),
     onArtworkChanged: () => undefined,
     translate,
   });

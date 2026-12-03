@@ -14,7 +14,10 @@ export type TvHost = Pick<Homey.Device,
 
 export interface TvControllerOptions {
   sleep(milliseconds: number): Promise<void>;
-  onArtworkChanged(artwork: Artwork): void;
+  /** Milliseconds on a clock that `sleep` advances. */
+  now(): number;
+  /** `changed` is false for the first artwork seen after a start, which is no change. */
+  onArtworkChanged(artwork: Artwork, changed: boolean): void;
   /** Homey's translation of a key in locales/<language>.json. */
   translate(key: string): string;
 }
@@ -23,7 +26,9 @@ export interface TvControllerOptions {
 export type ScreenMode = 'tv' | 'art';
 
 const HOLD_TO_POWER_OFF = 3500;
-const SECONDS_TO_TURN_ON = 30;
+const TURN_ON_WITHIN = 30_000;
+/** Rounds of a second between the wake-ups that are safe to repeat: IP Control power on and Wake-on-LAN. */
+const WAKE_EVERY = 5;
 const ART_MODE_ATTEMPTS = 5;
 const SECONDS_TO_SETTLE = 4;
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
@@ -138,8 +143,9 @@ export class TvController {
 
   private noteArtwork(artwork: Artwork): void {
     if (artwork.content_id === this.artwork?.content_id) return;
+    const changed = this.artwork !== null;
     this.artwork = artwork;
-    this.options.onArtworkChanged(artwork);
+    this.options.onArtworkChanged(artwork, changed);
   }
 
   // --- Mirroring the TV into Homey ---
@@ -260,6 +266,8 @@ export class TvController {
   }
 
   async setOn(on: boolean): Promise<void> {
+    // a TV that is off already stays off: the power key toggles, and art mode would light the screen
+    if (!on && !(await this.powered())) return this.poll();
     if (this.offMeansArtMode) return on ? this.turnOn('tv') : this.setArtMode(true);
     return on ? this.turnOn(null) : this.turnOff();
   }
@@ -271,18 +279,24 @@ export class TvController {
     await this.poll();
   }
 
+  /**
+   * IP Control power on and Wake-on-LAN are safe to repeat and are, every few seconds.
+   * The power key toggles, so it goes once only, and only to a TV in standby.
+   */
   private async powerOn(): Promise<void> {
-    let nudged = false;
-    for (let second = 0; second < SECONDS_TO_TURN_ON; second++) {
+    const deadline = this.options.now() + TURN_ON_WITHIN;
+    let pressed = false;
+    for (let round = 0; this.options.now() < deadline; round++) {
       const info = await this.tv.info();
       if (derivePowerState(info, null) === 'tv') return;
-      if (info && !nudged) {
-        // in standby the TV still listens on the network
-        nudged = true;
-        await this.ipControlOr('powerOn', () => this.tv.key('KEY_POWER'));
-      } else if (!info && second % 10 === 0) {
+      if (round % WAKE_EVERY === 0) {
+        const viaIpControl = await this.ipControlPower('powerOn');
+        if (!viaIpControl && info && !pressed) {
+          pressed = true;
+          await this.tv.key('KEY_POWER').catch(() => undefined);
+        }
         const mac = this.host.getStoreValue('mac') as unknown;
-        if (typeof mac === 'string') await this.tv.wake(mac);
+        if (typeof mac === 'string') await this.tv.wake(mac).catch(() => undefined);
       }
       await this.options.sleep(1000);
     }
@@ -290,22 +304,22 @@ export class TvController {
   }
 
   async turnOff(): Promise<void> {
-    // a short press only toggles art mode on a Frame
-    const powerKey = this.has('art_mode') ? () => this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF) : () => this.tv.key('KEY_POWER');
-    await this.ipControlOr('powerOff', powerKey);
+    if (!(await this.ipControlPower('powerOff'))) {
+      // a short press only toggles art mode on a Frame
+      await (this.has('art_mode') ? this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF) : this.tv.key('KEY_POWER'));
+    }
     await this.poll();
   }
 
-  private async ipControlOr(power: 'powerOn' | 'powerOff', fallback: () => Promise<void>): Promise<void> {
-    if (this.tv.ipControlToken) {
-      try {
-        await this.tv.ipControl('powerControl', { power });
-        return;
-      } catch {
-        // IP Control switched off on the TV, or a token it no longer knows
-      }
+  /** False when IP Control is not paired, switched off on the TV, or holds a token the TV no longer knows. */
+  private async ipControlPower(power: 'powerOn' | 'powerOff'): Promise<boolean> {
+    if (!this.tv.ipControlToken) return false;
+    try {
+      await this.tv.ipControl('powerControl', { power });
+      return true;
+    } catch {
+      return false;
     }
-    await fallback();
   }
 
   // --- Art mode ---
@@ -329,16 +343,18 @@ export class TvController {
    */
   private async reachArtMode(on: boolean): Promise<void> {
     for (let attempt = 0; attempt < ART_MODE_ATTEMPTS; attempt++) {
+      let asked = true;
       try {
-        const changed = await this.tv.setArtMode(on);
-        if (changed && !on && !(await this.staysOn())) {
-          await this.powerOn();
-        } else if (await this.tv.artMode() === on) {
-          return;
-        }
+        asked = await this.tv.setArtMode(on);
       } catch {
-        // not ready yet
+        // still starting, or the request went unanswered: the checks below tell
       }
+      if (!on && asked && !(await this.staysOn())) {
+        // a TV that will not wake is the answer, so its error is not retried
+        await this.powerOn();
+        continue;
+      }
+      if (await this.tv.artMode().catch(() => null) === on) return;
       await this.options.sleep(2000);
     }
     throw new Error(this.options.translate('error.art_mode_not_reached'));
