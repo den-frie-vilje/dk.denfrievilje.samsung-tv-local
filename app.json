@@ -659,6 +659,58 @@
         ]
       },
       {
+        "id": "play_url",
+        "title": {
+          "en": "Play a media address...",
+          "da": "Afspil en medieadresse..."
+        },
+        "titleFormatted": {
+          "en": "Play [[url]] on the TV",
+          "da": "Afspil [[url]] på TV'et"
+        },
+        "hint": {
+          "en": "An http or https address of a video, a live stream (HLS) or a picture. The TV plays it in its own media player. A camera's RTSP stream needs a relay such as go2rtc that serves it over http.",
+          "da": "En http- eller https-adresse på en video, en direkte stream (HLS) eller et billede. TV'et afspiller den i sin egen medieafspiller. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          },
+          {
+            "name": "url",
+            "type": "text",
+            "title": {
+              "en": "Address",
+              "da": "Adresse"
+            },
+            "placeholder": {
+              "en": "http://192.168.1.10:1984/api/stream.m3u8?src=printer",
+              "da": "http://192.168.1.10:1984/api/stream.m3u8?src=printer"
+            }
+          }
+        ]
+      },
+      {
+        "id": "stop_playback",
+        "title": {
+          "en": "Stop playback",
+          "da": "Stop afspilningen"
+        },
+        "hint": {
+          "en": "Stops what the TV's media player plays.",
+          "da": "Stopper det, TV'ets medieafspiller afspiller."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv"
+          }
+        ]
+      },
+      {
         "id": "turn_on_in_mode",
         "title": {
           "en": "Turn on showing...",

@@ -93,7 +93,7 @@ export class FakeTransports implements Transports {
   acceptSockets = true;
   receivedFile: Buffer = Buffer.alloc(0);
   artReply: (request: Json) => Json | undefined = () => undefined;
-  httpReply: (url: string, request: HttpRequest) => { status?: number; body?: string } | Error = () => ({});
+  httpReply: (url: string, request: HttpRequest) => { status?: number; body?: string; headers?: Record<string, string> } | Error = () => ({});
   rpcReply: (request: Json) => Json | Error = () => ({ result: {} });
 
   openSocket(url: string): TvSocket {
@@ -107,7 +107,8 @@ export class FakeTransports implements Transports {
     const reply = this.httpReply(url, request);
     if (reply instanceof Error) throw reply;
     const status = reply.status ?? 200;
-    return { ok: status < 400, status, text: async () => reply.body ?? '' };
+    const headers = new Headers(reply.headers ?? {});
+    return { ok: status < 400, status, headers, text: async () => reply.body ?? '' };
   }
 
   /** The most IP Control calls that were in flight at once; the TV takes one at a time. */

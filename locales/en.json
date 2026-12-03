@@ -25,7 +25,8 @@
     "ip_control_not_paired": "Selecting an input needs IP Control. Open this device in Homey and choose Repair to allow it.",
     "volume_not_applied": "The TV kept its volume. When its sound goes to a soundbar or receiver, turn the volume up and down with the keys instead.",
     "no_artworks": "There are no artworks in that collection.",
-    "no_image": "The Flow gave this card no image."
+    "no_image": "The Flow gave this card no image.",
+    "url_not_playable": "The TV's media player fetches http and https addresses only. A camera's RTSP stream needs a relay such as go2rtc that serves it over http."
   },
   "artwork": "Artwork"
 }

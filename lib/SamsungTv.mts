@@ -98,6 +98,24 @@ const ART_CHANNEL = 'com.samsung.art-app';
 const KEY_PACE = 300;
 const ART_TIMEOUT = 5000;
 const WAKE_ROUNDS = 3;
+const MEDIA_SETTLE = 5000;
+const MEDIA_POLL = 500;
+const GENERIC_TYPES = new Set(['application/octet-stream', 'binary/octet-stream']);
+const MEDIA_TYPES: Readonly<Record<string, string>> = {
+  m3u8: 'application/x-mpegurl',
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  ts: 'video/mp2t',
+  mkv: 'video/x-mkv',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/mp4',
+};
 
 // Fallback when the TV no longer lists its apps; ids from the homebridge-samsung-tizen application list.
 const KNOWN_APPS: readonly TvApp[] = [
@@ -586,10 +604,42 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return body;
   }
 
-  /** Plays a URL on the TV's own media renderer: the TV fetches it over HTTP. */
+  /**
+   * Plays a URL on the TV's own media renderer, which fetches it over HTTP. The sequence is Home
+   * Assistant's (async_upnp_client profiles/dlna.py): stop, hand over the URL, wait while the TV
+   * takes it in, then play.
+   */
   async playUrl(url: string, media: Omit<Media, 'url'>): Promise<void> {
+    await this.transport('Stop').catch(() => undefined);   // nothing was playing
     await this.transport('SetAVTransportURI', { CurrentURI: url, CurrentURIMetaData: mediaMetadata({ url, ...media }) });
+    for (let waited = 0; waited < MEDIA_SETTLE; waited += MEDIA_POLL) {
+      if (await this.transportState().catch(() => null) !== 'TRANSITIONING') break;
+      await this.transports.sleep(MEDIA_POLL);
+    }
     await this.transport('Play', { Speed: '1' });
+  }
+
+  /**
+   * The media type of a URL, found as Home Assistant does: the server's answer to HEAD, then to a
+   * request for its first byte, then the file extension. Endless streams answer headers only.
+   */
+  async mediaType(url: string): Promise<string> {
+    for (const request of [{ method: 'HEAD' }, { method: 'GET', headers: { Range: 'bytes=0-0' } }]) {
+      try {
+        const response = await this.transports.http(url, { ...request, timeout: 3000 });
+        const type = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+        if (response.ok && type && !GENERIC_TYPES.has(type)) return type;
+      } catch {
+        // unreachable or slow; the extension decides
+      }
+    }
+    const extension = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(new URL(url).pathname + '?')?.[1]?.toLowerCase() ?? '';
+    return MEDIA_TYPES[extension] ?? 'video/mp4';
+  }
+
+  /** The renderer's transport state: STOPPED, PLAYING, TRANSITIONING, PAUSED_PLAYBACK or NO_MEDIA_PRESENT. */
+  async transportState(): Promise<string> {
+    return soapValue(await this.transport('GetTransportInfo'), 'CurrentTransportState');
   }
 
   async stopPlayback(): Promise<void> {

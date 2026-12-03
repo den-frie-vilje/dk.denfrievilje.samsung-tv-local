@@ -90,6 +90,14 @@ export const actions: Readonly<Record<string, FlowAction>> = {
   close_app: ({ tv }, args) => tv.closeApp(chosen(args, 'app').id),
   open_url: ({ tv }, args) => tv.openUrl(text(args, 'url')),
 
+  async play_url({ tv, controller }, args) {
+    const url = text(args, 'url').trim();
+    // the TV's media player fetches http and https only; an RTSP camera needs a relay such as go2rtc
+    if (!/^https?:\/\//i.test(url)) throw new Error(controller.translate('error.url_not_playable'));
+    await tv.playUrl(url, { mimeType: await tv.mediaType(url), title: 'Homey' });
+  },
+  stop_playback: ({ tv }) => tv.stopPlayback(),
+
   turn_on_in_mode: ({ controller }, args) => controller.turnOn(text(args, 'mode') as ScreenMode),
   set_art_mode: ({ controller }, args) => controller.setArtMode(args['mode'] === 'on'),
   select_artwork: ({ tv }, args) => tv.selectArtwork(chosen(args, 'artwork').id),

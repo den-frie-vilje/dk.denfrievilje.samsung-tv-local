@@ -179,6 +179,31 @@ describe('remote and app cards', () => {
   });
 });
 
+describe('media cards', () => {
+  it('plays a media address on the TV, with the type its server reports', async () => {
+    const { context, fake } = setup();
+    fake.httpReply = (_url, request) => (request.method === 'HEAD'
+      ? { body: '', headers: { 'content-type': 'application/vnd.apple.mpegurl' } }
+      : { body: '<CurrentTransportState>STOPPED</CurrentTransportState>' });
+    await run('play_url', context, { url: 'http://10.0.0.5:1984/api/stream.m3u8?src=printer' });
+    const set = fake.httpRequests.find((call) => call.request.headers?.['SOAPAction']?.includes('SetAVTransportURI'));
+    assert.match(set?.request.body ?? '', /http-get:\*:application\/vnd\.apple\.mpegurl:\*/);
+    assert.match(set?.request.body ?? '', /<CurrentURI>http:\/\/10\.0\.0\.5:1984\/api\/stream\.m3u8\?src=printer<\/CurrentURI>/);
+  });
+
+  it('refuses an address the TV cannot fetch, before bothering the TV', async () => {
+    const { context, fake } = setup();
+    await assert.rejects(run('play_url', context, { url: 'rtsps://bblp:code@10.0.0.9:322/streaming/live/1' }), /error.url_not_playable/);
+    assert.equal(fake.httpRequests.length, 0);
+  });
+
+  it('stops playback', async () => {
+    const { context, fake } = setup();
+    await run('stop_playback', context, {});
+    assert.match(fake.httpRequests[0]?.request.headers?.['SOAPAction'] ?? '', /#Stop/);
+  });
+});
+
 describe('art cards', () => {
   it('selects the artwork chosen from autocomplete', async () => {
     const { context, request } = setup();

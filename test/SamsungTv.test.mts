@@ -521,26 +521,81 @@ describe('UPnP volume', () => {
 });
 
 describe('playing a URL on the TV renderer', () => {
-  it('hands the URL and its description to AVTransport, then plays it', async () => {
+  const action = (call: { request: { headers?: Readonly<Record<string, string>> } }) =>
+    call.request.headers?.['SOAPAction']?.replace(/^"[^#]*#|"$/g, '');
+
+  it('stops, hands over the URL, waits until the TV has it, then plays, as Home Assistant does', async () => {
     const { tv, fake } = setup();
+    let states = ['TRANSITIONING', 'TRANSITIONING', 'STOPPED'];
+    fake.httpReply = (_url, request) => (request.headers?.['SOAPAction']?.includes('GetTransportInfo')
+      ? { body: `<CurrentTransportState>${states.shift() ?? 'STOPPED'}</CurrentTransportState>` }
+      : { body: '' });
     await tv.playUrl('http://10.0.0.5/v.mp4', { mimeType: 'video/mp4', title: 'Printer' });
-    const calls = fake.httpRequests.map((call) => [call.url, call.request.headers?.['SOAPAction']]);
-    assert.deepEqual(calls, [
-      ['http://10.0.0.2:9197/upnp/control/AVTransport1', '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"'],
-      ['http://10.0.0.2:9197/upnp/control/AVTransport1', '"urn:schemas-upnp-org:service:AVTransport:1#Play"'],
-    ]);
+    assert.deepEqual(fake.httpRequests.map(action),
+      ['Stop', 'SetAVTransportURI', 'GetTransportInfo', 'GetTransportInfo', 'GetTransportInfo', 'Play']);
+    assert.equal(fake.httpRequests[1]?.url, 'http://10.0.0.2:9197/upnp/control/AVTransport1');
+  });
+
+  it('plays even when nothing was playing to stop', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = (_url, request) => (request.headers?.['SOAPAction']?.includes('#Stop')
+      ? { status: 500, body: '<errorCode>701</errorCode><errorDescription>Transition not available</errorDescription>' }
+      : { body: '<CurrentTransportState>STOPPED</CurrentTransportState>' });
+    await tv.playUrl('http://10.0.0.5/v.mp4', { mimeType: 'video/mp4', title: 'X' });
+    assert.equal(action(fake.httpRequests.at(-1) ?? { request: {} }), 'Play');
+  });
+
+  it('plays after five seconds of waiting at most', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '<CurrentTransportState>TRANSITIONING</CurrentTransportState>' });
+    await tv.playUrl('http://10.0.0.5/v.mp4', { mimeType: 'video/mp4', title: 'X' });
+    assert.ok(fake.sleeps.reduce((total, wait) => total + wait, 0) <= 5000);
+    assert.equal(action(fake.httpRequests.at(-1) ?? { request: {} }), 'Play');
   });
 
   it('stops what the renderer plays', async () => {
     const { tv, fake } = setup();
     await tv.stopPlayback();
-    assert.equal(fake.httpRequests[0]?.request.headers?.['SOAPAction'], '"urn:schemas-upnp-org:service:AVTransport:1#Stop"');
+    assert.equal(action(fake.httpRequests[0] ?? { request: {} }), 'Stop');
   });
 
   it('reports the UPnP error the TV sends when it refuses a URL', async () => {
     const { tv, fake } = setup();
-    fake.httpReply = () => ({ status: 500, body: '<s:Fault><detail><UPnPError><errorCode>714</errorCode><errorDescription>Illegal MIME-type</errorDescription></UPnPError></detail></s:Fault>' });
-    await assert.rejects(tv.playUrl('rtsp://x/', { mimeType: 'video/mp4', title: 'X' }), /714.*Illegal MIME-type/);
+    fake.httpReply = (_url, request) => (request.headers?.['SOAPAction']?.includes('SetAVTransportURI')
+      ? { status: 500, body: '<s:Fault><detail><UPnPError><errorCode>716</errorCode><errorDescription>Resource not found</errorDescription></UPnPError></detail></s:Fault>' }
+      : { body: '<CurrentTransportState>STOPPED</CurrentTransportState>' });
+    await assert.rejects(tv.playUrl('http://x/', { mimeType: 'video/mp4', title: 'X' }), /716 Resource not found/);
+  });
+});
+
+describe('the media type of a URL', () => {
+  it('is what the server says to a HEAD request', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '', headers: { 'content-type': 'video/mp4; charset=binary' } });
+    assert.equal(await tv.mediaType('http://10.0.0.5:1984/api/stream.mp4?src=printer'), 'video/mp4');
+    assert.equal(fake.httpRequests[0]?.request.method, 'HEAD');
+  });
+
+  it('asks for the first byte when the server refuses HEAD', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = (_url, request) => (request.method === 'HEAD' ? { status: 405 } : { body: '', headers: { 'content-type': 'image/jpeg' } });
+    assert.equal(await tv.mediaType('http://10.0.0.5/snapshot'), 'image/jpeg');
+    assert.equal(fake.httpRequests[1]?.request.headers?.['Range'], 'bytes=0-0');
+  });
+
+  it('falls back on the file extension, and on MP4 when there is none', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => new Error('ECONNREFUSED');
+    assert.equal(await tv.mediaType('http://10.0.0.5/live/stream.m3u8?token=1'), 'application/x-mpegurl');
+    assert.equal(await tv.mediaType('http://10.0.0.5/frame.png'), 'image/png');
+    assert.equal(await tv.mediaType('http://10.0.0.5/stream.ts'), 'video/mp2t');
+    assert.equal(await tv.mediaType('http://10.0.0.5/api/stream'), 'video/mp4');
+  });
+
+  it('ignores a server that answers with a generic type, and uses the extension', async () => {
+    const { tv, fake } = setup();
+    fake.httpReply = () => ({ body: '', headers: { 'content-type': 'application/octet-stream' } });
+    assert.equal(await tv.mediaType('http://10.0.0.5/clip.mp4'), 'video/mp4');
   });
 });
 

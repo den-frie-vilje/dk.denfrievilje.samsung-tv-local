@@ -47,6 +47,9 @@ const commands: Record<string, () => Promise<unknown>> = {
     return 'paired';
   },
   ip: () => tv.ipControl(rest[0] ?? 'getTVStates', json(rest[1])),
+  play: () => tv.playUrl(rest[0] ?? '', { mimeType: rest[1] ?? 'video/mp4', title: 'Test' }),
+  stop: () => tv.stopPlayback(),
+  transport: () => tv.transportState(),
   listen: () => new Promise(() => {
     tv.on('art', (message) => console.log(JSON.stringify(message.body)));
     void tv.artMode().then((on) => console.log('art mode', on));

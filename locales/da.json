@@ -25,7 +25,8 @@
     "ip_control_not_paired": "Valg af medieindgang kræver IP Control. Åbn enheden i Homey, og vælg Reparer for at tillade det.",
     "volume_not_applied": "TV'et beholdt sin lydstyrke. Når lyden går til en soundbar eller receiver, så skru op og ned for lyden med tasterne i stedet.",
     "no_artworks": "Der er ingen kunstværker i den samling.",
-    "no_image": "Flowet gav ikke dette kort noget billede."
+    "no_image": "Flowet gav ikke dette kort noget billede.",
+    "url_not_playable": "TV'ets medieafspiller henter kun http- og https-adresser. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http."
   },
   "artwork": "Kunstværk"
 }

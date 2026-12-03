@@ -22,6 +22,7 @@ On a QE43LS03BAUXXC (2022 Frame, wired, art API 6.0.0.0), 2026-12-03, with `tool
 | Upload | `send_image` over the TLS side socket; `image_added` returns the id, in the form `MY_F0028`. |
 | Thumbnail | `get_thumbnail_list` over the TLS side socket; the header's numbers arrive as strings and `fileType` is `jpeg`. |
 | UPnP volume | With the TV's own speaker: `SetVolume` and `SetMute` take effect and read back at once. With an external speaker selected the TV answers success and changes nothing. |
+| Media renderer | `GetProtocolInfo` lists about 30 types, among them `video/mp4`, MPEG-TS (`video/vnd.dlna.mpeg-tts`, `video/mpeg`), `image/jpeg` and `image/png`; no HLS type. Pushed with `SetAVTransportURI` and `Play`, an MP4, a JPEG and a live HLS playlist all played; the TV sends HEAD before each GET, and plays HLS whether it is announced as `application/x-mpegurl` or as MPEG-TS. `Stop` returns the transport to `STOPPED`. |
 | IP Control | `createAccessToken`, `getTVStates`, `inputSourceControl` (read, and set to a connected input), `powerControl` off and on. Selecting an input with nothing connected answers "Server error". After `powerOn` the Frame comes up in art mode. In art mode on this firmware `getTVStates` still answers. |
 
 Not exercised on the set: text entry, app launch and close, the slideshow, motion and sensor

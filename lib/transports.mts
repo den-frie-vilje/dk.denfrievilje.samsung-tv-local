@@ -27,6 +27,7 @@ export interface HttpRequest {
 export interface HttpResponse {
   readonly ok: boolean;
   readonly status: number;
+  readonly headers: Headers;
   text(): Promise<string>;
 }
 
