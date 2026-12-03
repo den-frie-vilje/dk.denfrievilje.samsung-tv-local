@@ -291,14 +291,21 @@ export class TvController {
 
   // --- Volume and input ---
 
+  // With sound on a soundbar or receiver the TV accepts volume requests and ignores them,
+  // so both setters read back what the TV kept and show that.
+
   async setVolume(fraction: number): Promise<void> {
     await this.tv.setVolume(fraction * 100);
-    this.set('volume_set', fraction);
+    const volume = await this.tv.volume();
+    this.set('volume_set', volume / 100);
+    if (volume !== Math.round(fraction * 100)) throw new Error(this.options.translate('error.volume_not_applied'));
   }
 
   async setMuted(muted: boolean): Promise<void> {
     await this.tv.setMuted(muted);
-    this.set('volume_mute', muted);
+    const kept = await this.tv.muted();
+    this.set('volume_mute', kept);
+    if (kept !== muted) throw new Error(this.options.translate('error.volume_not_applied'));
   }
 
   async setInput(input: string): Promise<void> {

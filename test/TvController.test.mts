@@ -45,16 +45,18 @@ interface Scene {
   volume?: number;
   muted?: boolean;
   input?: string;
+  /** Sound goes to a soundbar or receiver: the TV accepts volume requests and ignores them. */
+  externalSpeaker?: boolean;
 }
 
 function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { token?: string | null; ipControlToken?: string | null } = {}) {
   const fake = new FakeTransports();
-  const world = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', ...scene };
+  const world = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false, ...scene };
   fake.httpReply = (url, request) => {
     if (url.includes(':9197')) {
       const set = /<Desired(Volume|Mute)>(\d+)</.exec(request.body ?? '');
-      if (set?.[1] === 'Volume') world.volume = Number(set[2]);
-      if (set?.[1] === 'Mute') world.muted = set[2] === '1';
+      if (set?.[1] === 'Volume' && !world.externalSpeaker) world.volume = Number(set[2]);
+      if (set?.[1] === 'Mute' && !world.externalSpeaker) world.muted = set[2] === '1';
       return { body: `<CurrentVolume>${world.volume}</CurrentVolume><CurrentMute>${world.muted ? 1 : 0}</CurrentMute>` };
     }
     return world.power === null ? new Error('EHOSTUNREACH') : { body: JSON.stringify({ device: { PowerState: world.power } }) };
@@ -363,6 +365,18 @@ describe('volume and input', () => {
     await controller.setVolume(0.3);
     assert.equal(world.volume, 30);
     assert.equal(host.capabilities.get('volume_set'), 0.3);
+  });
+
+  it('shows the volume the TV kept, and says why, when an external speaker makes the TV ignore the request', async () => {
+    const { controller, host } = setup(FRAME, { volume: 16, externalSpeaker: true });
+    await assert.rejects(controller.setVolume(0.3), /error.volume_not_applied/);
+    assert.equal(host.capabilities.get('volume_set'), 0.16);
+  });
+
+  it('shows the mute state the TV kept when it ignores the request', async () => {
+    const { controller, host } = setup(FRAME, { externalSpeaker: true });
+    await assert.rejects(controller.setMuted(true), /error.volume_not_applied/);
+    assert.equal(host.capabilities.get('volume_mute'), false);
   });
 
   it('mutes', async () => {

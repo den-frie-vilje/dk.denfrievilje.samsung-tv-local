@@ -7,16 +7,25 @@ of a wired 2022 Frame.
 
 ## Verified on a real set
 
-On a QE43LS03BAUXXC (2022 Frame, wired), 2026-12-03:
+On a QE43LS03BAUXXC (2022 Frame, wired, art API 6.0.0.0), 2026-12-03, with `tools/tv.mts`:
 
-- `GET http://<tv>:8001/api/v2/` answers with `PowerState`, `FrameTVSupport`, `TokenAuthSupport`
-  and `wifiMac`. The reported `wifiMac` equals the MAC address the wired set answers ARP with.
-- UPnP `GetVolume` and `GetMute` on port 9197 answer without pairing.
-- Ports 8001, 8002, 9197 and 1516 are open. The TV advertises `_samsungmsf._tcp` over mDNS with a
-  TXT record whose `id` is the device's `uuid:` identifier.
+| Area | Result |
+|---|---|
+| Discovery | Advertises `_samsungmsf._tcp` with a TXT `id` holding the device's `uuid:` identifier. The REST `wifiMac` equals the MAC address the wired set answers ARP with. |
+| Pairing | The remote channel hands out its token after Allow. The art channel then connects with that token and shows no prompt of its own. |
+| Keys | `KEY_HOME` and `KEY_RETURN` are accepted. |
+| App list | `ed.installedApp.get` is not answered; the REST probe of known app ids finds the installed ones. |
+| Art reads | `api_version`, `get_artmode_status`, `get_current_artwork`, `get_artmode_settings`, `get_content_list`, `get_matte_list`, `get_photo_filter_list`, `get_slideshow_status`, `get_device_info`. |
+| Art mode | `set_artmode_status` on and off; the reply carries `status`, not `value`. |
+| Art writes | `set_brightness`, `select_image`, `change_matte`, `set_photo_filter`, `delete_image_list`. Photo filter ids are capitalised: `None`, `Aqua`, `ArtDeco`, `Ink`, `Wash`, `Pastel`, `Feuve`. |
+| Upload | `send_image` over the TLS side socket; `image_added` returns the id, in the form `MY_F0028`. |
+| Thumbnail | `get_thumbnail_list` over the TLS side socket; the header's numbers arrive as strings and `fileType` is `jpeg`. |
+| UPnP volume | With the TV's own speaker: `SetVolume` and `SetMute` take effect and read back at once. With an external speaker selected the TV answers success and changes nothing. |
+| IP Control | `createAccessToken`, `getTVStates`, `inputSourceControl` (read, and set to a connected input), `powerControl` off and on. Selecting an input with nothing connected answers "Server error". After `powerOn` the Frame comes up in art mode. In art mode on this firmware `getTVStates` still answers. |
 
-Everything below this line is implemented from the sources and covered by unit tests against a
-fake TV, but has not yet been exercised on the set.
+Not exercised on the set: text entry, app launch and close, the slideshow, motion and sensor
+settings, the favourite mark, Wake-on-LAN from powered down, the held power key, and a TV
+without token authentication.
 
 ## REST, port 8001
 

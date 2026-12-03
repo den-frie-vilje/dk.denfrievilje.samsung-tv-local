@@ -319,13 +319,13 @@
           "type": "dropdown",
           "title": { "en": "Filter" },
           "values": [
-            { "id": "none", "title": { "en": "None" } },
-            { "id": "aqua", "title": { "en": "Aqua" } },
-            { "id": "artdeco", "title": { "en": "Art Deco" } },
-            { "id": "ink", "title": { "en": "Ink" } },
-            { "id": "wash", "title": { "en": "Wash" } },
-            { "id": "pastel", "title": { "en": "Pastel" } },
-            { "id": "feuve", "title": { "en": "Feuve" } }
+            { "id": "None", "title": { "en": "None" } },
+            { "id": "Aqua", "title": { "en": "Aqua" } },
+            { "id": "ArtDeco", "title": { "en": "Art Deco" } },
+            { "id": "Ink", "title": { "en": "Ink" } },
+            { "id": "Wash", "title": { "en": "Wash" } },
+            { "id": "Pastel", "title": { "en": "Pastel" } },
+            { "id": "Feuve", "title": { "en": "Feuve" } }
           ]
         }
       ]

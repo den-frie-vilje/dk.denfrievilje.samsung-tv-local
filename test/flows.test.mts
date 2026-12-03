@@ -83,6 +83,11 @@ describe('the Flow manifest and its handlers', () => {
     for (const card of art) assert.equal(card.$filter, 'capabilities=art_mode', card.id);
   });
 
+  it('offers the photo filters under the ids a 2022 Frame reports', () => {
+    const filter = manifest.actions.find((card) => card.id === 'set_photo_filter')?.args?.[0] as { values?: { id: string }[] } | undefined;
+    assert.deepEqual(filter?.values?.map((value) => value.id), ['None', 'Aqua', 'ArtDeco', 'Ink', 'Wash', 'Pastel', 'Feuve']);
+  });
+
   it('shows the cards that every Tizen TV supports on every TV', () => {
     for (const id of ['send_key', 'send_keys', 'send_text', 'launch_app', 'close_app', 'open_url', 'app_is_running', 'power_state_is']) {
       const card = [...manifest.actions, ...manifest.conditions].find((candidate) => candidate.id === id);
@@ -252,9 +257,9 @@ describe('art cards', () => {
   it('sets a photo filter and the favourite mark on the artwork on show', async () => {
     const { context, fake, request } = setup();
     fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {});
-    await run('set_photo_filter', context, { filter: 'ink' });
+    await run('set_photo_filter', context, { filter: 'Ink' });
     await run('set_favourite', context, { favourite: 'on' });
-    assert.equal(request('set_photo_filter')['filter_id'], 'ink');
+    assert.equal(request('set_photo_filter')['filter_id'], 'Ink');
     assert.equal(request('change_favorite')['status'], 'on');
   });
 
