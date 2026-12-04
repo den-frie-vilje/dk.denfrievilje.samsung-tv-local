@@ -120,6 +120,7 @@ on its Art tab: Samsung's art menus and store.
 | Art | `KEY_POWER` held 3.5 s | Dark: standby, not fully off | REST `standby`; IP Control answers |
 | Standby | IP Control `powerOn` | Art if it showed art before standby; otherwise the input it last showed, as home and apps do not survive standby | REST `on` |
 | Standby | `set_artmode_status` on | Dark; the TV refuses, yet the next wake into art leaves the screen dark | REST `standby` |
+| Standby | `set_artmode_status` off | Dark; the next wake lands in the Art Store instead of art | REST `standby` |
 | Dark art | `select_image` with `show: true` | The artwork | Unchanged: dark art and lit art read the same |
 | Standby | Wake-on-LAN | Dark; it does not wake | REST `standby` |
 | Home | `ed.apps.launch` (deep link) of the Browser | No change | The Browser `running`, not `visible` |

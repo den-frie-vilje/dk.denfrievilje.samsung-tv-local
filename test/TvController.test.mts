@@ -889,10 +889,11 @@ describe('art mode', () => {
     await assert.rejects(controller.setArtMode(false), /error.art_mode_not_reached/);
   });
 
-  it('still asks a TV that reports standby to leave art mode, as 2025 Frames report standby while showing art', async () => {
-    const { controller, fake } = setup(FRAME, { power: 'standby', artMode: true });
+  it('sends no art request to a TV in standby when art is switched off, as it made a 2022 Frame wake into the Art Store', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby', artMode: true });
     await controller.setArtMode(false);
-    assert.ok(fake.artRequests.some((request) => request['request'] === 'set_artmode_status' && request['value'] === 'off'));
+    assert.equal(world.artRequestsInStandby, 0);
+    assert.equal(world.power, 'standby');
   });
 
   it('turns the TV on first when art mode is asked for from standby', async () => {

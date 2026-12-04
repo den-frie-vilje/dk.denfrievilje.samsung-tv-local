@@ -554,11 +554,9 @@ export class TvController {
   }
 
   async setArtMode(on: boolean): Promise<void> {
-    if (!on && !(await this.powered())) {
-      // the one art request sent to a TV in standby: 2025 Frames report standby while showing art
-      await this.tv.setArtMode(false).catch(() => undefined);
-      return this.poll();
-    }
+    // a dark TV has no art to leave, and an art request sent in standby changes what a 2022 Frame wakes into (the Art
+    // Store after "off", a dark screen after "on"; docs/protocol.md), so none is sent
+    if (!on && !(await this.powered())) return this.poll();
     return this.reach(on ? { to: 'art' } : { to: 'tv' });
   }
 
