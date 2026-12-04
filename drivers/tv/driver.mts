@@ -88,6 +88,10 @@ export default class TvDriver extends Homey.Driver {
       if (!controller) throw new Error(translate('pair.no_tv_picked'));
       return controller.remoteAppChoice();
     });
+    session.setHandler('add_remote_app', async (address: string) => {
+      if (!controller) throw new Error(translate('pair.no_tv_picked'));
+      return controller.addApp(String(address));
+    });
     session.setHandler('set_remote_apps', async (ids: string[]) => {
       if (candidate && controller) (candidate.store as { remoteApps?: TvApp[] }).remoteApps = controller.remoteAppsFor(ids);
     });

@@ -16,7 +16,13 @@
     "loading": "Wyszukiwanie aplikacji telewizora…",
     "none": "Telewizor nie pokazał żadnych aplikacji znanych tej aplikacji.",
     "tv_off": "Telewizor jest wyłączony, więc widać tylko wcześniej wybrane aplikacje. Włącz go, aby zobaczyć wszystkie jego aplikacje.",
-    "no_tvs": "Najpierw dodaj telewizor; potem wybierzesz tutaj jego aplikacje."
+    "no_tvs": "Najpierw dodaj telewizor; potem wybierzesz tutaj jego aplikacje.",
+    "add_label": "Inna aplikacja",
+    "add_hint": "Wklej adres strony aplikacji w Samsung TV Apps na samsung.com albo jej identyfikator. Homey zapyta o nią telewizor.",
+    "add_button": "Dodaj",
+    "not_an_app": "To nie jest adres aplikacji ani jej identyfikator.",
+    "not_installed": "Ta aplikacja nie jest zainstalowana na telewizorze.",
+    "add_needs_tv": "Włącz telewizor, aby dodać aplikację."
   },
   "buttons": {
     "next": "Dalej",

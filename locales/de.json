@@ -16,7 +16,13 @@
     "loading": "Die Apps des TV werden gesucht…",
     "none": "Der TV zeigte keine Apps, die diese App kennt.",
     "tv_off": "Der TV ist aus, daher werden nur die zuvor gewählten Apps angezeigt. Schalten Sie ihn ein, um alle seine Apps zu sehen.",
-    "no_tvs": "Fügen Sie zuerst einen TV hinzu; danach können Sie hier seine Apps wählen."
+    "no_tvs": "Fügen Sie zuerst einen TV hinzu; danach können Sie hier seine Apps wählen.",
+    "add_label": "Eine andere App",
+    "add_hint": "Füge die Adresse der App-Seite unter Samsung TV-Apps auf samsung.com ein oder ihre ID. Homey fragt dann den TV danach.",
+    "add_button": "Hinzufügen",
+    "not_an_app": "Das ist weder die Adresse einer App noch ihre ID.",
+    "not_installed": "Diese App ist auf dem TV nicht installiert.",
+    "add_needs_tv": "Schalte den TV ein, um eine App hinzuzufügen."
   },
   "buttons": {
     "next": "Weiter",

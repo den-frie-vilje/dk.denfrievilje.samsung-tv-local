@@ -59,6 +59,22 @@ export function remoteAppButtons(apps: readonly TvApp[]) {
   };
 }
 
+/**
+ * The app id in the address of an app's page in Samsung's TV app catalogue
+ * (samsung.com/<country>/tvs/smart-tv/samsung-tv-apps-detail/?appId=111399002178), or an id given on its own.
+ * Only letters, digits and dots pass, as the id goes into the address of a request to the TV.
+ */
+export function appIdFrom(address: string): string | null {
+  const text = address.trim();
+  let id = text;
+  try {
+    id = new URL(text).searchParams.get('appId') ?? '';
+  } catch {
+    // not an address: an id on its own
+  }
+  return /^[A-Za-z0-9.]{5,40}$/.test(id) && !id.includes('..') ? id : null;
+}
+
 /** A button for an app: one of its own (tools/app_icons.py), or the shared one titled with its name. */
 export function isAppButton(capability: string): boolean {
   return capability.startsWith('remote_app_') || capability.startsWith('remote_app.');
@@ -179,12 +195,15 @@ export function isOwnUpload(contentId: string): boolean {
   return /^MY[_-]F/.test(contentId);
 }
 
-/** How long a look at the TV's apps is shared. */
+/** How long a look at the TV's apps is shared with the Configure page, and with the poll that names the app on screen. */
 const APP_LISTING_LIFETIME = 60_000;
+const INSTALLED_APPS_LIFETIME = 60 * 60_000;
 
 export class TvController {
 
   state: PowerState = 'off';
+  /** The known app on screen while the TV shows television; null when it is not a known app or unknown. */
+  app: TvApp | null = null;
   artwork: Artwork | null = null;
 
   private readonly tv: SamsungTv;
@@ -275,22 +294,43 @@ export class TvController {
   async remoteAppChoice(): Promise<{ apps: TvApp[]; chosen: string[]; listed: boolean }> {
     const chosen = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
     const on = await this.tv.info().then((info) => derivePowerState(info, null) === 'tv', () => false);
-    if (on) {
-      if (!this.appListing || this.options.now() - this.appListing.at > APP_LISTING_LIFETIME) {
-        this.appListing = { at: this.options.now(), apps: this.tv.apps().catch(() => []) };
-      }
-      this.listedApps = await this.appListing.apps;
-      // an empty look is no answer to keep
-      if (this.listedApps.length === 0) this.appListing = null;
-    }
+    if (on) this.listedApps = await this.installedApps(APP_LISTING_LIFETIME);
     const listed = on ? this.listedApps : [];
-    const apps = [...listed, ...chosen.filter((app) => !listed.some((one) => one.id === app.id))];
+    const added = (this.host.getStoreValue('addedApps') ?? []) as TvApp[];
+    const apps = [...listed, ...added, ...chosen].filter((app, index, all) => all.findIndex((one) => one.id === app.id) === index);
     return { apps, chosen: chosen.map((app) => app.id), listed: on };
+  }
+
+  /**
+   * Adds an app the TV's list does not show, from the address of its page in Samsung's TV app catalogue or its id.
+   * The TV says whether it has the app and what it is called; Homey itself never asks Samsung.
+   */
+  async addApp(address: string): Promise<TvApp> {
+    const id = appIdFrom(address);
+    if (!id) throw new Error(this.options.translate('apps.not_an_app'));
+    if (!(await this.powered())) throw new Error(this.options.translate('apps.add_needs_tv'));
+    const app = await this.tv.installedApp(id);
+    if (!app) throw new Error(this.options.translate('apps.not_installed'));
+    const added = (this.host.getStoreValue('addedApps') ?? []) as TvApp[];
+    await this.host.setStoreValue('addedApps', [...added.filter((one) => one.id !== app.id), app]);
+    return app;
+  }
+
+  /** The TV's installed apps, looked at again once the last look is older than `lifetime`; an empty look is not kept. */
+  private async installedApps(lifetime: number): Promise<TvApp[]> {
+    if (!this.appListing || this.options.now() - this.appListing.at > lifetime) {
+      this.appListing = { at: this.options.now(), apps: this.tv.apps().catch(() => []) };
+    }
+    const listing = this.appListing;
+    const apps = await listing.apps;
+    if (apps.length === 0 && this.appListing === listing) this.appListing = null;
+    return apps;
   }
 
   /** The apps behind the ids chosen; a name comes from the TV, an earlier choice or the known apps, never from the request. */
   remoteAppsFor(ids: readonly string[]): TvApp[] {
-    const named = [...this.listedApps, ...(this.host.getStoreValue('remoteApps') ?? []) as TvApp[], ...KNOWN_APPS];
+    const named = [...this.listedApps, ...(this.host.getStoreValue('addedApps') ?? []) as TvApp[],
+      ...(this.host.getStoreValue('remoteApps') ?? []) as TvApp[], ...KNOWN_APPS];
     return ids.flatMap((id) => named.find((app) => app.id === id) ?? []);
   }
 
@@ -364,17 +404,31 @@ export class TvController {
     }
   }
 
-  /** Lights the button of the chosen app on screen, and only that one. */
+  /**
+   * Names the known app on screen, and lights the button of a chosen one. The TV does not say which app is in front;
+   * it answers for one app at a time, so the chosen, added and installed known apps are each asked in turn.
+   */
   private async refreshApps(): Promise<void> {
-    const apps = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
-    const shown = this.state === 'tv';
-    await Promise.all(apps.map(async (app) => {
-      const button = remoteAppButtons([app]).capabilities[0];
-      if (!button || !this.has(button)) return;
-      // the TV drops a connection now and then (docs/protocol.md, App probe): a light stays until it answers
-      const visible = shown ? await this.tv.appVisible(app.id) : false;
-      if (visible !== undefined) this.set(button, visible);
-    }));
+    const chosen = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
+    const buttons = chosen.map((app) => ({ app, button: remoteAppButtons([app]).capabilities[0] ?? '' })).filter(({ button }) => this.has(button));
+    if (this.state !== 'tv') {
+      this.app = null;
+      for (const { button } of buttons) this.set(button, false);
+      return;
+    }
+    const added = (this.host.getStoreValue('addedApps') ?? []) as TvApp[];
+    const candidates = [...chosen, ...added, ...await this.installedApps(INSTALLED_APPS_LIFETIME)]
+      .filter((app, index, all) => all.findIndex((one) => one.id === app.id) === index);
+    const visible = new Map<string, boolean | undefined>();
+    // one at a time, as the TV drops connections when asked many things at once (docs/protocol.md, App probe)
+    for (const app of candidates) visible.set(app.id, await this.tv.appVisible(app.id));
+    // a dropped answer keeps a light, and the app named, until the TV answers again
+    for (const { app, button } of buttons) {
+      const lit = visible.get(app.id);
+      if (lit !== undefined) this.set(button, lit);
+    }
+    const onScreen = candidates.find((app) => visible.get(app.id) === true) ?? null;
+    if (onScreen || !this.app || visible.get(this.app.id) !== undefined) this.app = onScreen;
   }
 
   private async refreshInput(): Promise<void> {

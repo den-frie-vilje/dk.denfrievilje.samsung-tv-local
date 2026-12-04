@@ -61,6 +61,10 @@
     "setRemoteApps": {
       "method": "PUT",
       "path": "/tvs/:id/apps"
+    },
+    "addRemoteApp": {
+      "method": "POST",
+      "path": "/tvs/:id/apps"
     }
   }
 }

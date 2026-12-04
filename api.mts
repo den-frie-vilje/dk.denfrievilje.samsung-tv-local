@@ -10,7 +10,7 @@ import type { TvController } from './lib/TvController.mts';
 interface Tv {
   getData(): { id: string };
   getName(): string;
-  readonly controller: Pick<TvController, 'remoteAppChoice' | 'remoteAppsFor'>;
+  readonly controller: Pick<TvController, 'remoteAppChoice' | 'remoteAppsFor' | 'addApp'>;
   setRemoteApps(apps: TvApp[]): Promise<void>;
 }
 
@@ -35,6 +35,13 @@ export default {
 
   async getRemoteApps({ homey, params }: Request) {
     return tv(homey, params?.['id']).controller.remoteAppChoice();
+  },
+
+  /** An app the TV does not list, from the address of its page in Samsung's TV app catalogue; the TV is asked for it. */
+  async addRemoteApp({ homey, params, body }: Request) {
+    const address = (body as { address?: unknown } | undefined)?.address;
+    if (typeof address !== 'string') throw new Error('Expected an address.');
+    return tv(homey, params?.['id']).controller.addApp(address);
   },
 
   async setRemoteApps({ homey, params, body }: Request) {

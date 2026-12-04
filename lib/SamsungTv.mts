@@ -320,6 +320,17 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
+  /** The app as the TV names it, when it has the app installed; null when it does not. */
+  async installedApp(appId: string): Promise<TvApp | null> {
+    try {
+      const reply = await this.appRequest(appId, 'GET', PROBE_TIMEOUT);
+      return { id: appId, name: typeof reply['name'] === 'string' && reply['name'] ? reply['name'] : appId, type: 2 };
+    } catch (error) {
+      if ((error as TvError).code === 404) return null;
+      throw error;
+    }
+  }
+
   /** Whether the app is on screen (it can run unseen in the background); undefined when the TV did not answer. */
   async appVisible(appId: string): Promise<boolean | undefined> {
     try {

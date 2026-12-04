@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { Artwork } from '../lib/SamsungTv.mts';
-import { capabilitiesFor, memoryHost, MESSAGE_IMAGE_DATE, remoteAppButtons, TvController } from '../lib/TvController.mts';
+import { appIdFrom, capabilitiesFor, memoryHost, MESSAGE_IMAGE_DATE, remoteAppButtons, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
 import { FakeTransports, until } from './fakes.mts';
 
@@ -66,6 +66,8 @@ interface Scene {
   screen?: string;
   /** Art requests sent while the TV was in standby, which leave its next wake into art dark. */
   artRequestsInStandby?: number;
+  /** The apps the TV lists as installed. */
+  installed?: { appId: string; name: string; app_type: number }[];
   /** The artwork on show, and the photos in My Photos. */
   current?: string;
   photos?: { content_id: string; image_date: string }[];
@@ -74,7 +76,8 @@ interface Scene {
 function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { token?: string | null; ipControlToken?: string | null } = {}) {
   const fake = new FakeTransports();
   const world: Required<Scene> = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false,
-    sleepsOnLeavingArtMode: 0, wakesInArtMode: false, current: 'MY-F0001', photos: [], screen: 'input', artRequestsInStandby: 0, ...scene };
+    sleepsOnLeavingArtMode: 0, wakesInArtMode: false, current: 'MY-F0001', photos: [], screen: 'input', artRequestsInStandby: 0, installed: [], ...scene };
+  fake.onEmit = (event) => (event === 'ed.installedApp.get' ? { event, data: { data: world.installed } } : undefined);
   // as the 2022 Frame behaved with its owner watching (docs/protocol.md, States as seen on screen)
   const leaveArt = (screen: string) => {
     world.artMode = false;
@@ -285,7 +288,7 @@ describe('polling', () => {
   it('does not start a second poll while one is running', async () => {
     const { controller, fake } = setup(['onoff']);
     await Promise.all([controller.poll(), controller.poll()]);
-    assert.equal(fake.httpRequests.length, 1);
+    assert.equal(fake.httpRequests.filter(({ url }) => url.endsWith(':8001/api/v2/')).length, 1);
   });
 });
 
@@ -436,6 +439,62 @@ describe('app buttons', () => {
     await controller.press('remote_app_internet', true);
     const params = fake.sockets[0]?.sent[0]?.['params'] as Json;
     assert.deepEqual(params['data'], { action_type: 'NATIVE_LAUNCH', appId: 'org.tizen.browser', metaTag: '' });
+  });
+});
+
+describe('the app on screen', () => {
+  it('is named when it is an app the TV has installed, also one without a button of its own', async () => {
+    const { controller, world } = setup(['onoff'], { screen: '111399002178', installed: [{ appId: '111399002178', name: 'MUBI', app_type: 2 }] });
+    await controller.poll();
+    assert.deepEqual(controller.app, { id: '111399002178', name: 'MUBI', type: 2 });
+    world.screen = 'input';
+    await controller.poll();
+    assert.equal(controller.app, null);
+  });
+
+  it('is not named in art or in standby', async () => {
+    const { controller } = setup(['onoff', 'art_mode'], { artMode: true, screen: '111399002178', installed: [{ appId: '111399002178', name: 'MUBI', app_type: 2 }] });
+    await controller.poll();
+    assert.equal(controller.app, null);
+  });
+});
+
+describe('adding an app the TV does not list', () => {
+  const MUBI_PAGE = 'https://www.samsung.com/dk/tvs/smart-tv/samsung-tv-apps-detail/?appId=111399002178';
+  const installed = (fake: FakeTransports) => {
+    const httpReply = fake.httpReply;
+    fake.httpReply = (url, request) => {
+      if (url.endsWith('/applications/111399002178')) return { body: '{"id":"111399002178","name":"MUBI","running":false,"visible":false}' };
+      if (url.includes('/applications/')) return { status: 404 };
+      return httpReply(url, request);
+    };
+  };
+
+  it('reads the id from the address of its page in Samsung\u2019s TV app catalogue, or takes an id on its own', () => {
+    assert.equal(appIdFrom(MUBI_PAGE), '111399002178');
+    assert.equal(appIdFrom(' 111399002178 '), '111399002178');
+    assert.equal(appIdFrom('org.tizen.browser'), 'org.tizen.browser');
+    for (const address of ['https://example.com/', 'MUBI', '../../api', '111399002178/../x', '']) assert.equal(appIdFrom(address), null, address);
+  });
+
+  it('adds the app as the TV names it, once the TV says it has it, and offers it from then on', async () => {
+    const { controller, fake } = setup(['onoff']);
+    installed(fake);
+    assert.deepEqual(await controller.addApp(MUBI_PAGE), { id: '111399002178', name: 'MUBI', type: 2 });
+    const choice = await controller.remoteAppChoice();
+    assert.ok(choice.apps.some((app) => app.id === '111399002178' && app.name === 'MUBI'));
+    assert.deepEqual(controller.remoteAppsFor(['111399002178']), [{ id: '111399002178', name: 'MUBI', type: 2 }]);
+  });
+
+  it('refuses an app the TV does not have, an address that names no app, and a TV that is off', async () => {
+    const { controller, fake } = setup(['onoff']);
+    installed(fake);
+    await assert.rejects(controller.addApp('https://www.samsung.com/dk/tvs/smart-tv/samsung-tv-apps-detail/?appId=3202301029838'), /apps.not_installed/);
+    const before = fake.httpRequests.length;
+    await assert.rejects(controller.addApp('https://example.com/'), /apps.not_an_app/);
+    assert.equal(fake.httpRequests.length, before);
+    const off = setup(['onoff'], { power: 'standby' });
+    await assert.rejects(off.controller.addApp(MUBI_PAGE), /apps.add_needs_tv/);
   });
 });
 

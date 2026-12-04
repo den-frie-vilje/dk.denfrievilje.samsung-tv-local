@@ -25,7 +25,8 @@
         document.getElementById('apps'),
         function () { return Homey.emit('remote_apps'); },
         function (ids) { return Homey.emit('set_remote_apps', ids); },
-        function (key) { return Homey.__(key); }
+        function (key) { return Homey.__(key); },
+        function (address) { return Homey.emit('add_remote_app', address); }
       );
     };
     document.head.appendChild(script);

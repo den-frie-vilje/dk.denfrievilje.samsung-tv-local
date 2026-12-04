@@ -47,7 +47,8 @@
               fieldset,
               function () { return api('GET', '/tvs/' + id + '/apps', null); },
               function (ids) { return api('PUT', '/tvs/' + id + '/apps', { ids: ids }); },
-              translate
+              translate,
+              function (address) { return api('POST', '/tvs/' + id + '/apps', { address: address }); }
             );
           });
         })

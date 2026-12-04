@@ -16,7 +16,13 @@
     "loading": "Leder efter TV'ets apps…",
     "none": "TV'et viste ingen apps, som denne app kender.",
     "tv_off": "TV'et er slukket, så kun de apps, der er valgt før, vises. Tænd det for at se alle dets apps.",
-    "no_tvs": "Tilføj først et TV; så kan dets apps vælges her."
+    "no_tvs": "Tilføj først et TV; så kan dets apps vælges her.",
+    "add_label": "En anden app",
+    "add_hint": "Indsæt adressen på appens side under Samsung TV-Apps på samsung.com, eller dens id. Homey spørger så TV'et efter den.",
+    "add_button": "Tilføj",
+    "not_an_app": "Det er hverken adressen på en app eller dens id.",
+    "not_installed": "TV'et har ikke denne app installeret.",
+    "add_needs_tv": "Tænd TV'et for at tilføje en app."
   },
   "buttons": {
     "next": "Næste",

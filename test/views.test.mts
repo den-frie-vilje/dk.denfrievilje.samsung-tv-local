@@ -52,15 +52,15 @@ describe('the views', () => {
 
   it('only call routes the app declares, each implemented in api.mts', () => {
     const routes = Object.entries(app.api ?? {});
-    assert.deepEqual(routes.map(([, route]) => `${route.method} ${route.path}`), ['GET /tvs', 'GET /tvs/:id/apps', 'PUT /tvs/:id/apps']);
+    assert.deepEqual(routes.map(([, route]) => `${route.method} ${route.path}`), ['GET /tvs', 'GET /tvs/:id/apps', 'PUT /tvs/:id/apps', 'POST /tvs/:id/apps']);
     for (const [name] of routes) assert.match(api, new RegExp(`async ${name}\\(`), `api.mts has no ${name}`);
-    const calls = [...configure.matchAll(/api\('(GET|PUT)', '(\/tvs[^']*)'/g)].map((match) => `${match[1]} ${match[2]}`);
-    assert.deepEqual(calls.sort(), ['GET /tvs', 'GET /tvs/', 'PUT /tvs/']);
+    const calls = [...configure.matchAll(/api\('(GET|PUT|POST)', '(\/tvs[^']*)'/g)].map((match) => `${match[1]} ${match[2]}`);
+    assert.deepEqual(calls.sort(), ['GET /tvs', 'GET /tvs/', 'POST /tvs/', 'PUT /tvs/']);
   });
 
   // the classes of Homey's style library (apps.developer.homey.app/advanced/custom-views/html-and-css-styling)
   it("use only classes from Homey's style library", () => {
-    const library = /^homey-(header|title|subtitle|form|form-(fieldset|legend|group|label|checkbox-set|checkbox-set-title|checkbox|checkbox-input|checkbox-checkmark|checkbox-text)|button-(primary|secondary|danger|transparent)(-(full|shadow|small))*)$/;
+    const library = /^homey-(header|title|subtitle|form|form-(fieldset|legend|group|label|input|checkbox-set|checkbox-set-title|checkbox|checkbox-input|checkbox-checkmark|checkbox-text)|button-(primary|secondary|danger|transparent)(-(full|shadow|small))*)$/;
     for (const [name, view] of Object.entries(views)) {
       const classes = [...view.matchAll(/class(?:Name)?\s*=\s*['"]([^'"]+)['"]/g)].flatMap((match) => (match[1] ?? '').split(/\s+/));
       const homey = classes.filter((used) => used.startsWith('homey-'));

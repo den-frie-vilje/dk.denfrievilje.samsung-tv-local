@@ -16,7 +16,13 @@
     "loading": "TV의 앱을 찾는 중…",
     "none": "TV에서 이 앱이 아는 앱을 찾지 못했습니다.",
     "tv_off": "TV가 꺼져 있어 이전에 선택한 앱만 표시됩니다. 모든 앱을 보려면 TV를 켜세요.",
-    "no_tvs": "먼저 TV를 추가하세요. 그러면 여기에서 앱을 선택할 수 있습니다."
+    "no_tvs": "먼저 TV를 추가하세요. 그러면 여기에서 앱을 선택할 수 있습니다.",
+    "add_label": "다른 앱",
+    "add_hint": "samsung.com의 Samsung TV 앱에서 앱 페이지 주소나 앱 ID를 붙여 넣으세요. 그러면 Homey가 TV에 확인해요.",
+    "add_button": "추가",
+    "not_an_app": "앱 주소나 ID가 아니에요.",
+    "not_installed": "TV에 이 앱이 설치되어 있지 않아요.",
+    "add_needs_tv": "앱을 추가하려면 TV를 켜세요."
   },
   "buttons": {
     "next": "다음",
