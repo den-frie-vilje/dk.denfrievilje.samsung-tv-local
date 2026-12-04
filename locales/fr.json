@@ -38,5 +38,83 @@
     "no_artworks": "Il n'y a aucune œuvre dans cette collection.",
     "no_image": "Le Flow n'a fourni aucune image à cette carte.",
     "url_not_playable": "Le lecteur multimédia de la TV ne récupère que les adresses http et https. Le flux RTSP d'une caméra nécessite un relais comme go2rtc, qui le diffuse en http."
+  },
+  "art": {
+    "add_photo": "Ajouter une photo",
+    "adding": "Ajout de la photo…",
+    "slideshow": "Changer d'œuvre",
+    "motion_timer": "Minuterie de mouvement",
+    "tv_off": "Allumez la TV pour voir ses œuvres.",
+    "no_tv": "Choisissez une TV dans les réglages du widget.",
+    "out_of_date": "L'art sur la TV a changé ; voici ce qu'il est maintenant.",
+    "settings": "Mode Art",
+    "matte": "Passe-partout",
+    "matte_colour": "Couleur du passe-partout",
+    "filter": "Filtre",
+    "colour_temperature": "Température de couleur",
+    "collection": "Collection",
+    "shuffle": "Aléatoire",
+    "sensitivity": "Sensibilité",
+    "brightness_sensor": "Capteur de luminosité",
+    "matte_types": {
+      "none": "Aucun",
+      "modernthin": "Moderne, fin",
+      "modern": "Moderne",
+      "modernwide": "Moderne, large",
+      "flexible": "Flexible",
+      "shadowbox": "Caisson",
+      "panoramic": "Panoramique",
+      "triptych": "Triptyque",
+      "mix": "Mixte",
+      "squares": "Carrés"
+    },
+    "matte_colours": {
+      "polar": "Blanc polaire",
+      "black": "Noir",
+      "neutral": "Neutre",
+      "antique": "Antique",
+      "warm": "Chaud",
+      "sand": "Sable",
+      "seafoam": "Écume de mer",
+      "sage": "Sauge",
+      "burgandy": "Bordeaux",
+      "navy": "Bleu marine",
+      "apricot": "Abricot",
+      "byzantine": "Byzantin",
+      "lavender": "Lavande",
+      "redorange": "Rouge orangé",
+      "skyblue": "Bleu ciel",
+      "turquoise": "Turquoise"
+    },
+    "filters": {
+      "None": "Aucun",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Encre",
+      "Wash": "Lavis",
+      "Pastel": "Pastel",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Faible",
+      "2": "Moyenne",
+      "3": "Élevée"
+    },
+    "collections": {
+      "MY-C0002": "Mes photos",
+      "MY-C0004": "Favoris"
+    },
+    "durations": {
+      "0": "Jamais",
+      "5": "5 minutes",
+      "15": "15 minutes",
+      "30": "30 minutes",
+      "60": "1 heure",
+      "120": "2 heures",
+      "240": "4 heures",
+      "720": "12 heures",
+      "1440": "1 jour",
+      "10080": "7 jours"
+    }
   }
 }

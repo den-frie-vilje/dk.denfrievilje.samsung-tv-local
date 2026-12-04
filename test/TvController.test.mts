@@ -92,7 +92,10 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
           world.power = 'standby';
         }
         return { status: request['value'] };
-      case 'get_current_artwork': return { content_id: world.current, category_id: 'MY-C0002' };
+      case 'get_current_artwork': return { content_id: world.current, category_id: 'MY-C0002', matte_id: 'flexible_polar' };
+      case 'get_matte_list': return { matte_type_list: '[{"matte_type":"none"},{"matte_type":"flexible"}]', matte_color_list: '[{"color":"polar"},{"color":"black"}]' };
+      case 'get_photo_filter_list': return { filter_list: '[{"filter_id":"None"},{"filter_id":"Ink"}]' };
+      case 'get_slideshow_status': return { value: 'off', category_id: '', type: '' };
       case 'select_image':
         world.current = String(request['content_id']);
         return {};
@@ -905,5 +908,82 @@ describe('pairing', () => {
     await paired;
     await controller.pairIpControl();
     assert.deepEqual(store, { address: '10.0.0.2', secure: true, token: '42', ipControlToken: 'fresh' });
+  });
+});
+
+describe('the art widget', () => {
+  const photos = [
+    { content_id: 'MY_F0026', image_date: '2024:07:04 10:18:24' },
+    { content_id: 'MY_F0026', image_date: '2024:07:04 10:18:24' },
+    { content_id: 'MY_F0099', image_date: MESSAGE_IMAGE_DATE },
+  ];
+
+  it("shows the TV's own photos, without message pictures, the artwork on show and the TV's lists and options", async () => {
+    const { controller } = setup(FRAME, { artMode: true, current: 'MY_F0026', photos });
+    await controller.poll();
+    const gallery = await controller.artGallery();
+    assert.deepEqual(gallery.photos, ['MY_F0026']);
+    assert.deepEqual(gallery.current, { id: 'MY_F0026', matte: 'flexible_polar' });
+    assert.deepEqual(gallery.mattes, { types: ['none', 'flexible'], colours: ['polar', 'black'] });
+    assert.deepEqual(gallery.filters, ['None', 'Ink']);
+    assert.deepEqual(gallery.options, { colourTemperature: 0, motionTimer: 'off', motionSensitivity: '2', brightnessSensor: false,
+      slideshow: { minutes: 0, category: 'MY-C0002', shuffle: false } });
+    assert.equal(gallery.artMode, true);
+  });
+
+  it("shows only artworks from the TV's own lists, without bringing up art while the TV shows television", async () => {
+    const { controller, fake } = setup(FRAME, { photos: [{ content_id: 'MY_F0026', image_date: '' }] });
+    await controller.poll();
+    await controller.showArtwork('MY_F0026');
+    const selected = fake.artRequests.find((request) => request['request'] === 'select_image');
+    assert.deepEqual([selected?.['content_id'], selected?.['show']], ['MY_F0026', false]);
+    await assert.rejects(controller.showArtwork('SAM-S0001'), /art.out_of_date/);
+    await assert.rejects(controller.showArtwork({ id: 1 }), /art.out_of_date/);
+  });
+
+  it("sets a matte and a filter only from the TV's own lists", async () => {
+    const { controller, fake } = setup(FRAME, { current: 'MY_F0026' });
+    await controller.setArtworkLook('MY_F0026', { matte: 'flexible_black', filter: 'Ink' });
+    assert.ok(fake.artRequests.some((request) => request['request'] === 'change_matte' && request['matte_id'] === 'flexible_black'));
+    assert.ok(fake.artRequests.some((request) => request['request'] === 'set_photo_filter' && request['filter_id'] === 'Ink'));
+    await controller.setArtworkLook('MY_F0026', { matte: 'none' });
+    for (const look of [{ matte: 'flexible_gold' }, { matte: 'frame_polar' }, { filter: 'Sepia' }, { matte: 42 }]) {
+      await assert.rejects(controller.setArtworkLook('MY_F0026', look), /art.out_of_date/, JSON.stringify(look));
+    }
+  });
+
+  it('sets each option only within what the TV takes', async () => {
+    const { controller, fake } = setup(FRAME);
+    await controller.setArtOption('colour_temperature', -3);
+    await controller.setArtOption('motion_timer', '15');
+    await controller.setArtOption('motion_sensitivity', '3');
+    await controller.setArtOption('brightness_sensor', true);
+    await controller.setArtOption('slideshow', { minutes: 60, category: 'MY-C0004', shuffle: true });
+    const sent = fake.artRequests.map((request) => `${String(request['request'])} ${String(request['value'] ?? '')} ${String(request['type'] ?? '')}`.trim());
+    assert.deepEqual(sent.filter((line) => line.startsWith('set_')), [
+      'set_color_temperature -3', 'set_motion_timer 15', 'set_motion_sensitivity 3', 'set_brightness_sensor_setting on',
+      'set_slideshow_status 60 shuffleslideshow',
+    ]);
+    for (const [key, value] of [['colour_temperature', 6], ['colour_temperature', 1.5], ['motion_timer', '7'], ['motion_sensitivity', '4'],
+      ['brightness_sensor', 'yes'], ['slideshow', { minutes: 7, category: 'MY-C0002', shuffle: false }], ['slideshow', { minutes: 60, category: 'SAM-C1', shuffle: false }],
+      ['volume', 3]] as const) {
+      await assert.rejects(controller.setArtOption(key, value), /art.out_of_date/, `${key} ${JSON.stringify(value)}`);
+    }
+  });
+
+  it('adds a photo to My Photos and shows it while the TV shows art', async () => {
+    const { controller, fake } = setup(FRAME, { artMode: true });
+    const artReply = fake.artReply;
+    fake.artReply = (request) => (request['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : artReply(request));
+    await controller.poll();
+    const added = controller.addPhoto(Buffer.from([0xff, 0xd8, 0xff, 0xe0]));
+    await until(() => fake.sentFiles.length > 0);
+    fake.sockets.find((socket) => socket.url.includes('art-app'))?.receiveArt({ event: 'image_added', content_id: 'MY_F0100' });
+    assert.equal(await added, 'MY_F0100');
+    const selected = fake.artRequests.find((request) => request['request'] === 'select_image');
+    assert.deepEqual([selected?.['content_id'], selected?.['show']], ['MY_F0100', true]);
+    assert.notEqual(fake.artRequests.find((request) => request['request'] === 'send_image')?.['image_date'], MESSAGE_IMAGE_DATE);
   });
 });

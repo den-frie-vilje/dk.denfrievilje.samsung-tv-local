@@ -38,5 +38,83 @@
     "no_artworks": "Er staan geen kunstwerken in die collectie.",
     "no_image": "De Flow heeft deze kaart geen afbeelding gegeven.",
     "url_not_playable": "De mediaspeler van de tv haalt alleen http- en https-adressen op. De RTSP-stream van een camera heeft een tussenschakel zoals go2rtc nodig, die hem via http aanbiedt."
+  },
+  "art": {
+    "add_photo": "Foto toevoegen",
+    "adding": "Foto wordt toegevoegd…",
+    "slideshow": "Kunstwerk wisselen",
+    "motion_timer": "Bewegingstimer",
+    "tv_off": "Zet de tv aan om de kunst te zien.",
+    "no_tv": "Kies een tv in de instellingen van de widget.",
+    "out_of_date": "De kunst op de tv is gewijzigd; zo is het nu.",
+    "settings": "Kunstmodus",
+    "matte": "Passe-partout",
+    "matte_colour": "Kleur passe-partout",
+    "filter": "Filter",
+    "colour_temperature": "Kleurtemperatuur",
+    "collection": "Collectie",
+    "shuffle": "Shuffle",
+    "sensitivity": "Gevoeligheid",
+    "brightness_sensor": "Helderheidssensor",
+    "matte_types": {
+      "none": "Geen",
+      "modernthin": "Modern, smal",
+      "modern": "Modern",
+      "modernwide": "Modern, breed",
+      "flexible": "Flexibel",
+      "shadowbox": "Schaduwbox",
+      "panoramic": "Panorama",
+      "triptych": "Triptiek",
+      "mix": "Gemengd",
+      "squares": "Vierkanten"
+    },
+    "matte_colours": {
+      "polar": "Poolwit",
+      "black": "Zwart",
+      "neutral": "Neutraal",
+      "antique": "Antiek",
+      "warm": "Warm",
+      "sand": "Zand",
+      "seafoam": "Zeeschuim",
+      "sage": "Salie",
+      "burgandy": "Bordeaux",
+      "navy": "Marineblauw",
+      "apricot": "Abrikoos",
+      "byzantine": "Byzantijns",
+      "lavender": "Lavendel",
+      "redorange": "Roodoranje",
+      "skyblue": "Hemelsblauw",
+      "turquoise": "Turquoise"
+    },
+    "filters": {
+      "None": "Geen",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Inkt",
+      "Wash": "Lavis",
+      "Pastel": "Pastel",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Laag",
+      "2": "Gemiddeld",
+      "3": "Hoog"
+    },
+    "collections": {
+      "MY-C0002": "Mijn foto's",
+      "MY-C0004": "Favorieten"
+    },
+    "durations": {
+      "0": "Nooit",
+      "5": "5 minuten",
+      "15": "15 minuten",
+      "30": "30 minuten",
+      "60": "1 uur",
+      "120": "2 uur",
+      "240": "4 uur",
+      "720": "12 uur",
+      "1440": "1 dag",
+      "10080": "7 dagen"
+    }
   }
 }

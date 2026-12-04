@@ -38,5 +38,83 @@
     "no_artworks": "Der er ingen kunstværker i den samling.",
     "no_image": "Flowet gav ikke dette kort noget billede.",
     "url_not_playable": "TV'ets medieafspiller henter kun http- og https-adresser. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http."
+  },
+  "art": {
+    "add_photo": "Tilføj foto",
+    "adding": "Tilføjer fotoet…",
+    "slideshow": "Skift kunstværk",
+    "motion_timer": "Bevægelsestimer",
+    "tv_off": "Tænd TV'et for at se dets kunst.",
+    "no_tv": "Vælg et TV i widgetens indstillinger.",
+    "out_of_date": "Kunsten på TV'et er ændret; sådan ser den ud nu.",
+    "settings": "Kunsttilstand",
+    "matte": "Passepartout",
+    "matte_colour": "Passepartoutfarve",
+    "filter": "Filter",
+    "colour_temperature": "Farvetemperatur",
+    "collection": "Samling",
+    "shuffle": "Bland",
+    "sensitivity": "Følsomhed",
+    "brightness_sensor": "Lysstyrkesensor",
+    "matte_types": {
+      "none": "Ingen",
+      "modernthin": "Moderne, smal",
+      "modern": "Moderne",
+      "modernwide": "Moderne, bred",
+      "flexible": "Fleksibel",
+      "shadowbox": "Skyggeboks",
+      "panoramic": "Panorama",
+      "triptych": "Triptykon",
+      "mix": "Blandet",
+      "squares": "Kvadrater"
+    },
+    "matte_colours": {
+      "polar": "Polar",
+      "black": "Sort",
+      "neutral": "Neutral",
+      "antique": "Antik",
+      "warm": "Varm",
+      "sand": "Sand",
+      "seafoam": "Havskum",
+      "sage": "Salvie",
+      "burgandy": "Bordeaux",
+      "navy": "Marineblå",
+      "apricot": "Abrikos",
+      "byzantine": "Byzantinsk",
+      "lavender": "Lavendel",
+      "redorange": "Rødorange",
+      "skyblue": "Himmelblå",
+      "turquoise": "Turkis"
+    },
+    "filters": {
+      "None": "Ingen",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Blæk",
+      "Wash": "Lavering",
+      "Pastel": "Pastel",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Lav",
+      "2": "Middel",
+      "3": "Høj"
+    },
+    "collections": {
+      "MY-C0002": "Mine fotos",
+      "MY-C0004": "Favoritter"
+    },
+    "durations": {
+      "0": "Aldrig",
+      "5": "5 minutter",
+      "15": "15 minutter",
+      "30": "30 minutter",
+      "60": "1 time",
+      "120": "2 timer",
+      "240": "4 timer",
+      "720": "12 timer",
+      "1440": "1 dag",
+      "10080": "7 dage"
+    }
   }
 }

@@ -7,7 +7,7 @@ import { derivePowerState } from './protocol.mts';
 import type { PowerState } from './protocol.mts';
 import { APP_BUTTONS } from './appButtons.mts';
 import { KNOWN_APPS } from './knownApps.mts';
-import type { Artwork, Features, SamsungTv, TvApp, TvError } from './SamsungTv.mts';
+import type { Artwork, Features, SamsungTv, Slideshow, TvApp, TvError } from './SamsungTv.mts';
 
 /** The part of a Homey device the controller uses; a `Homey.Device` satisfies it as it is. */
 export type TvHost = Pick<Homey.Device,
@@ -137,6 +137,28 @@ export interface Pairing {
 export const MESSAGE_IMAGE_DATE = '2099:01:01 00:00:00';
 const MY_PHOTOS = 'MY-C0002';
 
+/** What a Frame takes, as read and written on a 2022 Frame (docs/protocol.md). */
+export const SLIDESHOW_MINUTES: readonly number[] = [0, 15, 60, 720, 1440, 10080];
+export const SLIDESHOW_CATEGORIES: readonly string[] = ['MY-C0002', 'MY-C0004'];
+export const MOTION_TIMERS: readonly string[] = ['off', '5', '15', '30', '60', '120', '240'];
+export const MOTION_SENSITIVITIES: readonly string[] = ['1', '2', '3'];
+
+/** The art widget's view of a Frame: its own photos, the artwork on show, and what can be set. */
+export interface ArtGallery {
+  readonly artMode: boolean;
+  readonly current: { readonly id: string; readonly matte: string };
+  readonly photos: readonly string[];
+  readonly mattes: { readonly types: readonly string[]; readonly colours: readonly string[] };
+  readonly filters: readonly string[];
+  readonly options: {
+    readonly colourTemperature: number;
+    readonly motionTimer: string;
+    readonly motionSensitivity: string;
+    readonly brightnessSensor: boolean;
+    readonly slideshow: Slideshow;
+  };
+}
+
 /** How long a look at the TV's apps is shared. */
 const APP_LISTING_LIFETIME = 60_000;
 
@@ -155,6 +177,9 @@ export class TvController {
   private appListing: { at: number; apps: Promise<TvApp[]> } | null = null;
   /** Whether message leftovers were cleared since the TV last came on, and the message on show now. */
   private swept = false;
+  /** The artworks, mattes and filters the TV last listed for the art widget; requests are checked against them. */
+  private gallery: { artworks: Set<string>; mattes: ArtGallery['mattes']; filters: readonly string[] } | null = null;
+  private readonly thumbnails = new Map<string, string>();
   /** The TV refused the permission Homey holds; the device stays unavailable until Repair asks again. */
   private refused = false;
   private messageOnShow: string | null = null;
@@ -530,6 +555,96 @@ export class TvController {
     }
     for (const leftover of leftovers) await this.tv.deleteArtwork(leftover.content_id);
     this.swept = true;
+  }
+
+  // --- The art widget: a Frame's own photos, the artwork on show and what can be set ---
+
+  async artGallery(): Promise<ArtGallery> {
+    const [current, photos, mattes, filters, settings, slideshow] = await Promise.all([
+      this.tv.currentArtwork(), this.tv.artworks(MY_PHOTOS), this.tv.mattes(), this.tv.photoFilters(), this.tv.artSettings(), this.tv.slideshow(),
+    ]);
+    const own = [...new Set(photos.filter((photo) => photo.image_date !== MESSAGE_IMAGE_DATE).map((photo) => photo.content_id))];
+    this.gallery = { artworks: new Set([...own, current.content_id]), mattes, filters };
+    return {
+      artMode: this.state === 'art',
+      current: { id: current.content_id, matte: current.matte_id ?? 'none' },
+      photos: own,
+      mattes,
+      filters,
+      options: {
+        colourTemperature: Number(settings.color_temperature ?? 0),
+        motionTimer: settings.motion_timer ?? 'off',
+        motionSensitivity: settings.motion_sensitivity ?? '2',
+        brightnessSensor: settings.brightness_sensor_setting === 'on',
+        slideshow,
+      },
+    };
+  }
+
+  /** A JPEG data URL of an artwork the TV listed; each is fetched once, as the side socket takes a second. */
+  async artThumbnail(id: unknown): Promise<string> {
+    const artwork = await this.listedArtwork(id);
+    const known = this.thumbnails.get(artwork);
+    if (known) return known;
+    const image = `data:image/jpeg;base64,${(await this.tv.thumbnail(artwork)).data.toString('base64')}`;
+    if (this.thumbnails.size >= 100) this.thumbnails.delete(this.thumbnails.keys().next().value as string);
+    this.thumbnails.set(artwork, image);
+    return image;
+  }
+
+  /** Makes an artwork the one on show; while the TV shows television, without bringing up art. */
+  async showArtwork(id: unknown): Promise<void> {
+    await this.tv.selectArtwork(await this.listedArtwork(id), this.state === 'art');
+  }
+
+  async setArtworkLook(id: unknown, look: { matte?: unknown; filter?: unknown }): Promise<void> {
+    const artwork = await this.listedArtwork(id);
+    const gallery = this.gallery as NonNullable<typeof this.gallery>;
+    if (look.matte !== undefined) {
+      const [type, colour] = typeof look.matte === 'string' ? look.matte.split('_') : [];
+      const fits = look.matte === 'none' || (gallery.mattes.types.includes(type ?? '') && type !== 'none' && gallery.mattes.colours.includes(colour ?? ''));
+      if (!fits) throw this.outOfDate();
+      await this.tv.setMatte(artwork, look.matte as string);
+    }
+    if (look.filter !== undefined) {
+      if (typeof look.filter !== 'string' || !gallery.filters.includes(look.filter)) throw this.outOfDate();
+      await this.tv.setPhotoFilter(artwork, look.filter);
+    }
+  }
+
+  async setArtOption(key: unknown, value: unknown): Promise<void> {
+    if (key === 'colour_temperature' && Number.isInteger(value) && Math.abs(value as number) <= 5) {
+      return this.tv.setArtSetting('color_temperature', value as number);
+    }
+    if (key === 'motion_timer' && MOTION_TIMERS.includes(value as string)) return this.tv.setArtSetting('motion_timer', value as string);
+    if (key === 'motion_sensitivity' && MOTION_SENSITIVITIES.includes(value as string)) return this.tv.setArtSetting('motion_sensitivity', value as string);
+    if (key === 'brightness_sensor' && typeof value === 'boolean') return this.tv.setArtSetting('brightness_sensor_setting', value ? 'on' : 'off');
+    if (key === 'slideshow' && typeof value === 'object' && value !== null) {
+      const { minutes, category, shuffle } = value as Record<string, unknown>;
+      if (SLIDESHOW_MINUTES.includes(minutes as number) && SLIDESHOW_CATEGORIES.includes(category as string) && typeof shuffle === 'boolean') {
+        return this.tv.setSlideshow({ minutes: minutes as number, category: category as string, shuffle });
+      }
+    }
+    throw this.outOfDate();
+  }
+
+  /** Adds a JPEG to My Photos and makes it the artwork, shown at once while the TV shows art. */
+  async addPhoto(jpeg: Buffer): Promise<string> {
+    const id = await this.tv.upload(jpeg, { fileType: 'jpg' });
+    this.gallery?.artworks.add(id);
+    await this.tv.selectArtwork(id, this.state === 'art');
+    return id;
+  }
+
+  private async listedArtwork(id: unknown): Promise<string> {
+    if (!this.gallery) await this.artGallery();
+    if (typeof id !== 'string' || !this.gallery?.artworks.has(id)) throw this.outOfDate();
+    return id;
+  }
+
+  /** A request the TV's lists do not allow: the widget shows what the TV holds now. */
+  private outOfDate(): Error {
+    return new Error(this.options.translate('art.out_of_date'));
   }
 
   async setArtBrightness(brightness: number): Promise<void> {

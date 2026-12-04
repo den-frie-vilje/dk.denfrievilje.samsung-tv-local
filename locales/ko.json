@@ -38,5 +38,83 @@
     "no_artworks": "해당 컬렉션에 작품이 없어요.",
     "no_image": "Flow에서 이 카드에 이미지를 전달하지 않았어요.",
     "url_not_playable": "TV의 미디어 플레이어는 http 및 https 주소만 가져와요. 카메라의 RTSP 스트림은 go2rtc처럼 http로 전달해 주는 중계 서버가 필요해요."
+  },
+  "art": {
+    "add_photo": "사진 추가",
+    "adding": "사진을 추가하는 중…",
+    "slideshow": "작품 변경",
+    "motion_timer": "움직임 감지 타이머",
+    "tv_off": "아트를 보려면 TV를 켜세요.",
+    "no_tv": "위젯 설정에서 TV를 선택하세요.",
+    "out_of_date": "TV의 아트가 바뀌었습니다. 지금 상태입니다.",
+    "settings": "아트 모드",
+    "matte": "매트",
+    "matte_colour": "매트 색상",
+    "filter": "필터",
+    "colour_temperature": "색온도",
+    "collection": "컬렉션",
+    "shuffle": "셔플",
+    "sensitivity": "감도",
+    "brightness_sensor": "밝기 센서",
+    "matte_types": {
+      "none": "없음",
+      "modernthin": "모던 슬림",
+      "modern": "모던",
+      "modernwide": "모던 와이드",
+      "flexible": "플렉시블",
+      "shadowbox": "섀도 박스",
+      "panoramic": "파노라마",
+      "triptych": "삼면화",
+      "mix": "믹스",
+      "squares": "정사각형"
+    },
+    "matte_colours": {
+      "polar": "폴라",
+      "black": "검은색",
+      "neutral": "뉴트럴",
+      "antique": "앤티크",
+      "warm": "웜",
+      "sand": "샌드",
+      "seafoam": "시폼",
+      "sage": "세이지",
+      "burgandy": "버건디",
+      "navy": "네이비",
+      "apricot": "살구색",
+      "byzantine": "비잔틴",
+      "lavender": "라벤더",
+      "redorange": "레드 오렌지",
+      "skyblue": "하늘색",
+      "turquoise": "터쿼이즈"
+    },
+    "filters": {
+      "None": "없음",
+      "Aqua": "아쿠아",
+      "ArtDeco": "Art Deco",
+      "Ink": "잉크",
+      "Wash": "담채",
+      "Pastel": "파스텔",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "낮음",
+      "2": "보통",
+      "3": "높음"
+    },
+    "collections": {
+      "MY-C0002": "내 사진",
+      "MY-C0004": "즐겨찾기"
+    },
+    "durations": {
+      "0": "안 함",
+      "5": "5분",
+      "15": "15분",
+      "30": "30분",
+      "60": "1시간",
+      "120": "2시간",
+      "240": "4시간",
+      "720": "12시간",
+      "1440": "1일",
+      "10080": "7일"
+    }
   }
 }

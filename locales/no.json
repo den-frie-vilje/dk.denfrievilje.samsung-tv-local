@@ -38,5 +38,83 @@
     "no_artworks": "Det finnes ingen kunstverk i den samlingen.",
     "no_image": "Dette kortet fikk ikke noe bilde fra Flow.",
     "url_not_playable": "TV-ens mediespiller henter bare http- og https-adresser. En kameras RTSP-strøm krever et mellomledd, for eksempel go2rtc, som leverer den over http."
+  },
+  "art": {
+    "add_photo": "Legg til bilde",
+    "adding": "Legger til bildet…",
+    "slideshow": "Bytt kunstverk",
+    "motion_timer": "Bevegelsestimer",
+    "tv_off": "Slå på TV-en for å se kunsten.",
+    "no_tv": "Velg en TV i innstillingene for widgeten.",
+    "out_of_date": "Kunsten på TV-en er endret; slik er den nå.",
+    "settings": "Kunstmodus",
+    "matte": "Passepartout",
+    "matte_colour": "Passepartoutfarge",
+    "filter": "Filter",
+    "colour_temperature": "Fargetemperatur",
+    "collection": "Samling",
+    "shuffle": "Tilfeldig rekkefølge",
+    "sensitivity": "Følsomhet",
+    "brightness_sensor": "Lysstyrkesensor",
+    "matte_types": {
+      "none": "Ingen",
+      "modernthin": "Moderne, smal",
+      "modern": "Moderne",
+      "modernwide": "Moderne, bred",
+      "flexible": "Fleksibel",
+      "shadowbox": "Skyggeboks",
+      "panoramic": "Panorama",
+      "triptych": "Triptyk",
+      "mix": "Blandet",
+      "squares": "Kvadrater"
+    },
+    "matte_colours": {
+      "polar": "Polar",
+      "black": "Svart",
+      "neutral": "Nøytral",
+      "antique": "Antikk",
+      "warm": "Varm",
+      "sand": "Sand",
+      "seafoam": "Havskum",
+      "sage": "Salvie",
+      "burgandy": "Burgunder",
+      "navy": "Marineblå",
+      "apricot": "Aprikos",
+      "byzantine": "Bysantinsk",
+      "lavender": "Lavendel",
+      "redorange": "Rødoransje",
+      "skyblue": "Himmelblå",
+      "turquoise": "Turkis"
+    },
+    "filters": {
+      "None": "Ingen",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Blekk",
+      "Wash": "Lavering",
+      "Pastel": "Pastell",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Lav",
+      "2": "Middels",
+      "3": "Høy"
+    },
+    "collections": {
+      "MY-C0002": "Mine bilder",
+      "MY-C0004": "Favoritter"
+    },
+    "durations": {
+      "0": "Aldri",
+      "5": "5 minutter",
+      "15": "15 minutter",
+      "30": "30 minutter",
+      "60": "1 time",
+      "120": "2 timer",
+      "240": "4 timer",
+      "720": "12 timer",
+      "1440": "1 dag",
+      "10080": "7 dager"
+    }
   }
 }

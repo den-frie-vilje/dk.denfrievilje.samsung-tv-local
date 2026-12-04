@@ -38,5 +38,83 @@
     "no_artworks": "There are no artworks in that collection.",
     "no_image": "The Flow gave this card no image.",
     "url_not_playable": "The TV's media player fetches http and https addresses only. A camera's RTSP stream needs a relay such as go2rtc that serves it over http."
+  },
+  "art": {
+    "add_photo": "Add photo",
+    "adding": "Adding the photo…",
+    "slideshow": "Change artwork",
+    "motion_timer": "Motion timer",
+    "tv_off": "Turn the TV on to see its art.",
+    "no_tv": "Choose a TV in the widget's settings.",
+    "out_of_date": "The art on the TV has changed; this is how it is now.",
+    "settings": "Art mode",
+    "matte": "Matte",
+    "matte_colour": "Matte colour",
+    "filter": "Filter",
+    "colour_temperature": "Colour temperature",
+    "collection": "Collection",
+    "shuffle": "Shuffle",
+    "sensitivity": "Sensitivity",
+    "brightness_sensor": "Brightness sensor",
+    "matte_types": {
+      "none": "None",
+      "modernthin": "Modern thin",
+      "modern": "Modern",
+      "modernwide": "Modern wide",
+      "flexible": "Flexible",
+      "shadowbox": "Shadow box",
+      "panoramic": "Panoramic",
+      "triptych": "Triptych",
+      "mix": "Mix",
+      "squares": "Squares"
+    },
+    "matte_colours": {
+      "polar": "Polar",
+      "black": "Black",
+      "neutral": "Neutral",
+      "antique": "Antique",
+      "warm": "Warm",
+      "sand": "Sand",
+      "seafoam": "Seafoam",
+      "sage": "Sage",
+      "burgandy": "Burgundy",
+      "navy": "Navy",
+      "apricot": "Apricot",
+      "byzantine": "Byzantine",
+      "lavender": "Lavender",
+      "redorange": "Red orange",
+      "skyblue": "Sky blue",
+      "turquoise": "Turquoise"
+    },
+    "filters": {
+      "None": "None",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Ink",
+      "Wash": "Wash",
+      "Pastel": "Pastel",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Low",
+      "2": "Medium",
+      "3": "High"
+    },
+    "collections": {
+      "MY-C0002": "My photos",
+      "MY-C0004": "Favourites"
+    },
+    "durations": {
+      "0": "Never",
+      "5": "5 minutes",
+      "15": "15 minutes",
+      "30": "30 minutes",
+      "60": "1 hour",
+      "120": "2 hours",
+      "240": "4 hours",
+      "720": "12 hours",
+      "1440": "1 day",
+      "10080": "7 days"
+    }
   }
 }

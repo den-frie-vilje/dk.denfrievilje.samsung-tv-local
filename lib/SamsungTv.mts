@@ -244,6 +244,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private readonly remoteChannel: Channel;
   private readonly artChannel: Channel;
   private readonly pending = new Map<string, PendingRequest>();
+  private transfers: Promise<unknown> = Promise.resolve();
   /** Whether the TV answers the app list request; null until it has been asked. */
   private answersAppList: boolean | null = null;
   private keyQueue: Promise<void> = Promise.resolve();
@@ -524,6 +525,30 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     await this.art('set_photo_filter', { content_id: contentId, filter_id: filter });
   }
 
+  /** The matte types and colours the TV offers; a matte id is `<type>_<colour>`, or `none`. */
+  async mattes(): Promise<{ types: string[]; colours: string[] }> {
+    const reply = await this.art('get_matte_list');
+    return {
+      types: (parseNested(reply['matte_type_list']) as { matte_type: string }[]).map((matte) => matte.matte_type),
+      colours: (parseNested(reply['matte_color_list']) as { color: string }[]).map((colour) => colour.color),
+    };
+  }
+
+  async photoFilters(): Promise<string[]> {
+    return (parseNested((await this.art('get_photo_filter_list'))['filter_list']) as { filter_id: string }[]).map((filter) => filter.filter_id);
+  }
+
+  /** The slideshow as set; a TV that has never had one reports no category, which is then My Photos. */
+  async slideshow(): Promise<Slideshow> {
+    const reply = await this.art('get_slideshow_status');
+    const minutes = Number(reply['value']);
+    return {
+      minutes: Number.isFinite(minutes) ? minutes : 0,
+      category: typeof reply['category_id'] === 'string' && reply['category_id'] ? reply['category_id'] : 'MY-C0002',
+      shuffle: reply['type'] === 'shuffleslideshow',
+    };
+  }
+
   async setFavourite(contentId: string, favourite: boolean): Promise<void> {
     await this.art('change_favorite', { content_id: contentId, status: favourite ? 'on' : 'off' });
   }
@@ -575,7 +600,11 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
    * Uploads a JPEG or PNG to My Photos and resolves with its content id.
    * The TV reports the new image without a request id, so uploads must not overlap.
    */
-  async upload(image: Buffer, { fileType = 'jpg', matte = 'none', portraitMatte = matte, date }: UploadOptions = {}): Promise<string> {
+  upload(image: Buffer, options: UploadOptions = {}): Promise<string> {
+    return this.oneFileAtATime(() => this.sendImage(image, options));
+  }
+
+  private async sendImage(image: Buffer, { fileType = 'jpg', matte = 'none', portraitMatte = matte, date }: UploadOptions): Promise<string> {
     const type = fileType === 'jpeg' ? 'jpg' : fileType;
     const added = this.artEvent('image_added', 30_000);
     added.catch(() => undefined);
@@ -595,7 +624,18 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   }
 
   /** The thumbnail of one artwork; its header's fileType names the image format. */
-  async thumbnail(contentId: string): Promise<TransferFile> {
+  thumbnail(contentId: string): Promise<TransferFile> {
+    return this.oneFileAtATime(() => this.receiveThumbnail(contentId));
+  }
+
+  /** Uploads and thumbnails take turns: the TV names a new image without saying which upload it was. */
+  private oneFileAtATime<Value>(transfer: () => Promise<Value>): Promise<Value> {
+    const turn = this.transfers.then(transfer);
+    this.transfers = turn.catch(() => undefined);
+    return turn;
+  }
+
+  private async receiveThumbnail(contentId: string): Promise<TransferFile> {
     const reply = await this.art('get_thumbnail_list', {
       ...this.transferRequest(),
       content_id_list: [{ content_id: contentId }],

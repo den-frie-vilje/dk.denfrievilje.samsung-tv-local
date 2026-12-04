@@ -38,5 +38,83 @@
     "no_artworks": "In quella raccolta non ci sono opere d'arte.",
     "no_image": "Il Flow non ha fornito un'immagine a questa scheda.",
     "url_not_playable": "Il lettore multimediale della TV apre solo indirizzi http e https. Lo stream RTSP di una telecamera richiede un intermediario come go2rtc che lo renda disponibile via http."
+  },
+  "art": {
+    "add_photo": "Aggiungi foto",
+    "adding": "Aggiunta della foto…",
+    "slideshow": "Cambia opera",
+    "motion_timer": "Timer di movimento",
+    "tv_off": "Accendi la TV per vedere le sue opere.",
+    "no_tv": "Scegli una TV nelle impostazioni del widget.",
+    "out_of_date": "L'arte sulla TV è cambiata; ecco com'è ora.",
+    "settings": "Modalità arte",
+    "matte": "Passe-partout",
+    "matte_colour": "Colore del passe-partout",
+    "filter": "Filtro",
+    "colour_temperature": "Temperatura colore",
+    "collection": "Raccolta",
+    "shuffle": "Ordine casuale",
+    "sensitivity": "Sensibilità",
+    "brightness_sensor": "Sensore di luminosità",
+    "matte_types": {
+      "none": "Nessuno",
+      "modernthin": "Moderno sottile",
+      "modern": "Moderno",
+      "modernwide": "Moderno largo",
+      "flexible": "Flessibile",
+      "shadowbox": "Cornice a cassetta",
+      "panoramic": "Panoramico",
+      "triptych": "Trittico",
+      "mix": "Misto",
+      "squares": "Quadrati"
+    },
+    "matte_colours": {
+      "polar": "Polare",
+      "black": "Nero",
+      "neutral": "Neutro",
+      "antique": "Antico",
+      "warm": "Caldo",
+      "sand": "Sabbia",
+      "seafoam": "Spuma di mare",
+      "sage": "Salvia",
+      "burgandy": "Bordeaux",
+      "navy": "Blu navy",
+      "apricot": "Albicocca",
+      "byzantine": "Bizantino",
+      "lavender": "Lavanda",
+      "redorange": "Rosso arancio",
+      "skyblue": "Azzurro cielo",
+      "turquoise": "Turchese"
+    },
+    "filters": {
+      "None": "Nessuno",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Inchiostro",
+      "Wash": "Acquerello",
+      "Pastel": "Pastello",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Bassa",
+      "2": "Media",
+      "3": "Alta"
+    },
+    "collections": {
+      "MY-C0002": "Le mie foto",
+      "MY-C0004": "Preferiti"
+    },
+    "durations": {
+      "0": "Mai",
+      "5": "5 minuti",
+      "15": "15 minuti",
+      "30": "30 minuti",
+      "60": "1 ora",
+      "120": "2 ore",
+      "240": "4 ore",
+      "720": "12 ore",
+      "1440": "1 giorno",
+      "10080": "7 giorni"
+    }
   }
 }

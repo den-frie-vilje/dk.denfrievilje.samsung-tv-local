@@ -38,5 +38,83 @@
     "no_artworks": "Det finns inga konstverk i den samlingen.",
     "no_image": "Det här kortet fick ingen bild från Flow.",
     "url_not_playable": "TV:ns mediaspelare hämtar bara http- och https-adresser. En kameras RTSP-ström kräver ett mellanled, till exempel go2rtc, som levererar den via http."
+  },
+  "art": {
+    "add_photo": "Lägg till foto",
+    "adding": "Lägger till fotot…",
+    "slideshow": "Byt konstverk",
+    "motion_timer": "Rörelsetimer",
+    "tv_off": "Slå på TV:n för att se dess konst.",
+    "no_tv": "Välj en TV i widgetens inställningar.",
+    "out_of_date": "Konsten på TV:n har ändrats; så här ser den ut nu.",
+    "settings": "Konstläge",
+    "matte": "Passepartout",
+    "matte_colour": "Passepartoutfärg",
+    "filter": "Filter",
+    "colour_temperature": "Färgtemperatur",
+    "collection": "Samling",
+    "shuffle": "Blanda",
+    "sensitivity": "Känslighet",
+    "brightness_sensor": "Ljusstyrkesensor",
+    "matte_types": {
+      "none": "Ingen",
+      "modernthin": "Modern, smal",
+      "modern": "Modern",
+      "modernwide": "Modern, bred",
+      "flexible": "Flexibel",
+      "shadowbox": "Skuggbox",
+      "panoramic": "Panorama",
+      "triptych": "Triptyk",
+      "mix": "Blandat",
+      "squares": "Kvadrater"
+    },
+    "matte_colours": {
+      "polar": "Polar",
+      "black": "Svart",
+      "neutral": "Neutral",
+      "antique": "Antik",
+      "warm": "Varm",
+      "sand": "Sand",
+      "seafoam": "Havsskum",
+      "sage": "Salvia",
+      "burgandy": "Vinröd",
+      "navy": "Marinblå",
+      "apricot": "Aprikos",
+      "byzantine": "Bysantinsk",
+      "lavender": "Lavendel",
+      "redorange": "Rödorange",
+      "skyblue": "Himmelsblå",
+      "turquoise": "Turkos"
+    },
+    "filters": {
+      "None": "Ingen",
+      "Aqua": "Aqua",
+      "ArtDeco": "Art Deco",
+      "Ink": "Bläck",
+      "Wash": "Lavering",
+      "Pastel": "Pastell",
+      "Feuve": "Feuve"
+    },
+    "sensitivities": {
+      "1": "Låg",
+      "2": "Medel",
+      "3": "Hög"
+    },
+    "collections": {
+      "MY-C0002": "Mina foton",
+      "MY-C0004": "Favoriter"
+    },
+    "durations": {
+      "0": "Aldrig",
+      "5": "5 minuter",
+      "15": "15 minuter",
+      "30": "30 minuter",
+      "60": "1 timme",
+      "120": "2 timmar",
+      "240": "4 timmar",
+      "720": "12 timmar",
+      "1440": "1 dag",
+      "10080": "7 dagar"
+    }
   }
 }

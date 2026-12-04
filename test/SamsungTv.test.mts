@@ -327,6 +327,23 @@ describe('art requests', () => {
     assert.match(fake.sockets[0]?.url ?? '', /com\.samsung\.art-app/);
   });
 
+  it('reads the mattes and photo filters the TV offers, as a 2022 Frame sends them', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'get_matte_list'
+      ? { matte_type_list: '[{"matte_type":"none"},{"matte_type":"modern"}]', matte_color_list: '[{"color":"black","R":34,"G":34,"B":33},{"color":"polar","R":232,"G":230,"B":231}]' }
+      : { filter_list: '[{"filter_id":"None"},{"filter_id":"Aqua"}]' });
+    assert.deepEqual(await tv.mattes(), { types: ['none', 'modern'], colours: ['black', 'polar'] });
+    assert.deepEqual(await tv.photoFilters(), ['None', 'Aqua']);
+  });
+
+  it('reads the slideshow, off or every so many minutes, in order or shuffled', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ value: 'off', category_id: '', type: '' });
+    assert.deepEqual(await tv.slideshow(), { minutes: 0, category: 'MY-C0002', shuffle: false });
+    fake.artReply = () => ({ value: '1440', category_id: 'MY-C0004', type: 'shuffleslideshow' });
+    assert.deepEqual(await tv.slideshow(), { minutes: 1440, category: 'MY-C0004', shuffle: true });
+  });
+
   it('reads art mode from the status field that art API 5 sends', async () => {
     const { tv, fake } = setup();
     fake.artReply = () => ({ event: 'artmode_status', status: 'off' });
@@ -535,6 +552,21 @@ describe('art file transfer', () => {
     assert.equal(thumbnail.header.fileType, 'jpg');
     assert.equal(fake.artRequests[0]?.['request'], 'get_thumbnail_list');
     assert.deepEqual(fake.artRequests[0]?.['content_id_list'], [{ content_id: 'MY-F0001' }]);
+  });
+
+  it('sends one file at a time, as the TV reports a new image without saying which upload it was', async () => {
+    const { tv, fake } = setup();
+    fake.artReply = (request) => (request['request'] === 'send_image' ? { conn_info: connection } : {});
+    const first = tv.upload(Buffer.from('first'));
+    const second = tv.upload(Buffer.from('second'));
+    await until(() => fake.sentFiles.length !== 0);
+    for (let turn = 0; turn < 5; turn++) await new Promise(setImmediate);
+    assert.equal(fake.artRequests.filter((request) => request['request'] === 'send_image').length, 1);
+    fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY_F0001' });
+    assert.equal(await first, 'MY_F0001');
+    await until(() => fake.sentFiles.length === 2);
+    fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY_F0002' });
+    assert.equal(await second, 'MY_F0002');
   });
 
   it('fails when the TV sends no thumbnail', async () => {
