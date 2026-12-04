@@ -14,7 +14,21 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGUAGES = ['en', 'nl', 'de', 'fr', 'it', 'sv', 'no', 'es', 'da', 'ru', 'pl', 'ko', 'ar']  # Homey's, in its docs' order
+LANGUAGES = [
+    'en',
+    'nl',
+    'de',
+    'fr',
+    'it',
+    'sv',
+    'no',
+    'es',
+    'da',
+    'ru',
+    'pl',
+    'ko',
+    'ar',
+]  # Homey's, in its docs' order
 README = 'README.txt'
 
 
@@ -65,15 +79,25 @@ def export(folder: Path) -> None:
     texts: dict[str, dict] = {}
     for path in manifests():
         for item in translation_objects(json.loads(path.read_text(encoding='utf-8')), []):
-            texts.setdefault(item['en'], {'da': item.get('da'), 'where': []})['where'].append(str(path.relative_to(ROOT)))
+            texts.setdefault(item['en'], {'da': item.get('da'), 'where': []})['where'].append(
+                str(path.relative_to(ROOT))
+            )
     english = flat(json.loads((ROOT / 'locales' / 'en.json').read_text(encoding='utf-8')))
     danish = flat(json.loads((ROOT / 'locales' / 'da.json').read_text(encoding='utf-8')))
     for key, text in english.items():
-        texts.setdefault(text, {'da': danish.get(key), 'where': []})['where'].append(f'locales:{key}')
+        texts.setdefault(text, {'da': danish.get(key), 'where': []})['where'].append(
+            f'locales:{key}'
+        )
     readme = (ROOT / README).read_text(encoding='utf-8').strip()
-    texts[readme] = {'da': (ROOT / 'README.da.txt').read_text(encoding='utf-8').strip(), 'where': ['README.txt (store readme, plain text)']}
+    texts[readme] = {
+        'da': (ROOT / 'README.da.txt').read_text(encoding='utf-8').strip(),
+        'where': ['README.txt (store readme, plain text)'],
+    }
     folder.mkdir(parents=True, exist_ok=True)
-    write_json(folder / 'strings.json', [{'en': en, 'da': entry['da'], 'where': entry['where'][:3]} for en, entry in texts.items()])
+    write_json(
+        folder / 'strings.json',
+        [{'en': en, 'da': entry['da'], 'where': entry['where'][:3]} for en, entry in texts.items()],
+    )
     print(f'{len(texts)} texts written to {folder / "strings.json"}')
 
 
@@ -85,8 +109,14 @@ def check(english: str, translated: str) -> list[str]:
     if not isinstance(translated, str) or not translated.strip():
         return ['empty']
     if sorted(PLACEHOLDERS.findall(english)) != sorted(PLACEHOLDERS.findall(translated)):
-        problems.append(f'placeholders {sorted(PLACEHOLDERS.findall(english))} became {sorted(PLACEHOLDERS.findall(translated))}')
-    if english.count('!{{') != translated.count('!{{') or re.search(r'!\{\{[^|}]+\|[^}]+\}\}', translated) is None and '!{{' in english:
+        problems.append(
+            f'placeholders {sorted(PLACEHOLDERS.findall(english))} became {sorted(PLACEHOLDERS.findall(translated))}'
+        )
+    if (
+        english.count('!{{') != translated.count('!{{')
+        or re.search(r'!\{\{[^|}]+\|[^}]+\}\}', translated) is None
+        and '!{{' in english
+    ):
         problems.append('the !{{a|b}} construct is missing or malformed')
     if re.search(r'\\u[0-9a-fA-F]{4}', translated):
         problems.append('contains an escape instead of the character')
@@ -125,7 +155,10 @@ def apply(folder: Path, languages: list[str]) -> None:
     english = flat(json.loads((ROOT / 'locales' / 'en.json').read_text(encoding='utf-8')))
     readme = (ROOT / README).read_text(encoding='utf-8').strip()
     for language, table in tables.items():
-        write_json(ROOT / 'locales' / f'{language}.json', unflat({key: table[text] for key, text in english.items()}))
+        write_json(
+            ROOT / 'locales' / f'{language}.json',
+            unflat({key: table[text] for key, text in english.items()}),
+        )
         (ROOT / f'README.{language}.txt').write_text(table[readme] + '\n', encoding='utf-8')
     print('applied', ', '.join(tables))
 

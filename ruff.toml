@@ -1,0 +1,5 @@
+# The Python tools follow the TypeScript side's Prettier settings: 100 columns, single quotes.
+line-length = 100
+
+[format]
+quote-style = "single"

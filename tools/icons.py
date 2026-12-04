@@ -24,22 +24,24 @@ CANVAS = 960
 
 # Athom's handmade icons draw a 40 px outline and 20 px detail lines (measured on their 960 canvas).
 OUTER, INNER = 40, 20
-EDGE = 10          # the closest the ink may come to the canvas edge
+EDGE = 10  # the closest the ink may come to the canvas edge
 
 
 def app_icon() -> str:
     """Samsung's wordmark, unchanged, over Lucide's cloud-off, as wide as the store's other Samsung app icons."""
     wordmark = (SOURCES / 'samsung-wordmark.svg').read_text()
-    inner = wordmark[wordmark.index('<g '):wordmark.rindex('</svg>')]
-    cloud = ''.join(re.findall(r'<path d="[^"]+" />', (SOURCES / 'lucide' / 'cloud-off.svg').read_text()))
+    inner = wordmark[wordmark.index('<g ') : wordmark.rindex('</svg>')]
+    cloud = ''.join(
+        re.findall(r'<path d="[^"]+" />', (SOURCES / 'lucide' / 'cloud-off.svg').read_text())
+    )
     # com.samsung.ir, com.samsung.smart and com.samsung.wam all show the wordmark 932 px wide on 960
-    glyphs_width = 932                   # Samsung's glyphs span 120 of its 130 viewBox units
+    glyphs_width = 932  # Samsung's glyphs span 120 of its 130 viewBox units
     scale = glyphs_width / 120
     glyphs_height = 19 * scale
-    stem = 31 * glyphs_width / 886       # the stem width measured at 886 px, scaled
+    stem = 31 * glyphs_width / 886  # the stem width measured at 886 px, scaled
     cloud_width = glyphs_width / 4
-    k = cloud_width / 22                 # Lucide's cloud-off spans 22 of its 24 units, stroke included
-    gap = 168                            # twice the first spacing, which read tight
+    k = cloud_width / 22  # Lucide's cloud-off spans 22 of its 24 units, stroke included
+    gap = 168  # twice the first spacing, which read tight
     top = (CANVAS - (glyphs_height + gap + cloud_width)) / 2
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CANVAS} {CANVAS}" width="{CANVAS}" height="{CANVAS}">
   <g transform="translate({CANVAS / 2 - 65 * scale:.3f} {top - 5 * scale:.3f}) scale({scale:.6f})">{inner}</g>
@@ -95,29 +97,55 @@ def driver_icon() -> str:
         return face(pu0 + (pu1 - pu0) * u, pv0 + (pv1 - pv0) * v)
 
     def cubic(p0, p1, p2, p3, steps=32):
-        return [tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d
-                      for a, b, c, d in zip(p0, p1, p2, p3)) for t in (i / steps for i in range(steps + 1))]
+        return [
+            tuple(
+                (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t**2 * c + t**3 * d
+                for a, b, c, d in zip(p0, p1, p2, p3)
+            )
+            for t in (i / steps for i in range(steps + 1))
+        ]
 
-    hill = cubic((0, 0.80), (0.18, 0.25), (0.40, 0.30), (0.53, 0.62)) \
+    hill = (
+        cubic((0, 0.80), (0.18, 0.25), (0.40, 0.30), (0.53, 0.62))
         + cubic((0.53, 0.62), (0.66, 0.94), (0.85, 0.40), (1, 0.62))[1:]
-    aspect = 9 / 16 * (pu1 - pu0) / (pv1 - pv0)   # keeps the sun round on a 16:9 face
-    sun = [(0.78 + 0.12 * aspect * math.cos(t), 0.30 + 0.12 * math.sin(t))
-           for t in (2 * math.pi * i / 48 for i in range(48))]
+    )
+    aspect = 9 / 16 * (pu1 - pu0) / (pv1 - pv0)  # keeps the sun round on a 16:9 face
+    sun = [
+        (0.78 + 0.12 * aspect * math.cos(t), 0.30 + 0.12 * math.sin(t))
+        for t in (2 * math.pi * i / 48 for i in range(48))
+    ]
 
     def path(points, closed, weight):
         d = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in points) + (' Z' if closed else '')
         return f'<path d="{d}" stroke-width="{weight}"/>'
 
     (b_top, b_bottom) = HOMEY_TV_BACK_EDGE
-    silhouette = [HOMEY_TV_FACE[0], HOMEY_TV_FACE[1], HOMEY_TV_FACE[2], HOMEY_TV_FACE[3], b_bottom, b_top]
+    silhouette = [
+        HOMEY_TV_FACE[0],
+        HOMEY_TV_FACE[1],
+        HOMEY_TV_FACE[2],
+        HOMEY_TV_FACE[3],
+        b_bottom,
+        b_top,
+    ]
     hang_x, hang_y = face(0.70, 1)
-    cable = (f'<path d="M{hang_x:.1f},{hang_y + OUTER / 2:.1f} C{hang_x:.1f},{hang_y + 70:.1f} '
-             f'{hang_x + 50:.1f},{hang_y + 60:.1f} {hang_x + 50:.1f},{hang_y + 125:.1f}" stroke-width="{INNER}"/>')
+    cable = (
+        f'<path d="M{hang_x:.1f},{hang_y + OUTER / 2:.1f} C{hang_x:.1f},{hang_y + 70:.1f} '
+        f'{hang_x + 50:.1f},{hang_y + 60:.1f} {hang_x + 50:.1f},{hang_y + 125:.1f}" stroke-width="{INNER}"/>'
+    )
     paths = [
         path(silhouette, True, OUTER),
-        path([face(0, 0), face(0, 1)], False, INNER),          # the edge between side and front
-        path([face(inset_u, inset_v), face(1 - inset_u, inset_v), face(1 - inset_u, 1 - inset_v),
-              face(inset_u, 1 - inset_v)], True, INNER),
+        path([face(0, 0), face(0, 1)], False, INNER),  # the edge between side and front
+        path(
+            [
+                face(inset_u, inset_v),
+                face(1 - inset_u, inset_v),
+                face(1 - inset_u, 1 - inset_v),
+                face(inset_u, 1 - inset_v),
+            ],
+            True,
+            INNER,
+        ),
         path([picture(0, 0), picture(1, 0), picture(1, 1), picture(0, 1)], True, INNER),
         path([picture(u, v) for u, v in hill], False, INNER),
         path([picture(u, v) for u, v in sun], True, INNER),
@@ -133,9 +161,14 @@ def driver_icon() -> str:
 
 
 def rasterise(svg: Path, size: int) -> Image.Image:
-    png = BUILD / f'{svg.parent.parent.name}-{svg.stem}-{size}.png'  # both icons are called icon.svg
-    subprocess.run(['sips', '-s', 'format', 'png', '-z', str(size), str(size), str(svg), '--out', str(png)],
-                   check=True, capture_output=True)
+    png = (
+        BUILD / f'{svg.parent.parent.name}-{svg.stem}-{size}.png'
+    )  # both icons are called icon.svg
+    subprocess.run(
+        ['sips', '-s', 'format', 'png', '-z', str(size), str(size), str(svg), '--out', str(png)],
+        check=True,
+        capture_output=True,
+    )
     return Image.open(png).convert('RGBA')
 
 
@@ -156,11 +189,18 @@ def centre_weighted(svg: str, name: str) -> str:
     """Moves the whole drawing up or down so the centre of its ink sits on the canvas centre."""
     centre, (_, top, _, bottom) = centre_of_mass(svg, name)
     shift = CANVAS / 2 - centre
-    shift = max(min(shift, CANVAS - EDGE - bottom), EDGE - top)   # never past the canvas edge
+    shift = max(min(shift, CANVAS - EDGE - bottom), EDGE - top)  # never past the canvas edge
     opening = svg.index('>', svg.index('<svg')) + 1
-    shifted = svg[:opening] + f'\n<g transform="translate(0 {shift:.1f})">' + svg[opening:svg.rindex('</svg>')] + '</g>\n</svg>\n'
+    shifted = (
+        svg[:opening]
+        + f'\n<g transform="translate(0 {shift:.1f})">'
+        + svg[opening : svg.rindex('</svg>')]
+        + '</g>\n</svg>\n'
+    )
     after, _ = centre_of_mass(shifted, name)
-    print(f'{name}: ink centred at {centre:.0f} px, moved {shift:+.0f} px to {after:.0f} (canvas centre {CANVAS / 2:.0f})')
+    print(
+        f'{name}: ink centred at {centre:.0f} px, moved {shift:+.0f} px to {after:.0f} (canvas centre {CANVAS / 2:.0f})'
+    )
     return shifted
 
 
@@ -189,16 +229,37 @@ def main() -> None:
     licence = (SOURCES / 'lucide' / 'LICENSE').read_text().split('\n---\n')[0].strip()
     app = centre_weighted(app_icon(), 'app-icon')
     # the ISC licence asks for its notice in every copy, and docs/ does not ship with the app
-    app = app.replace('>', f'>\n<!-- The SAMSUNG wordmark as samsung.com serves it. The cloud is cloud-off from Lucide 1.87.0:\n{licence}\n-->', 1)
-    targets = {ROOT / 'assets' / 'icon.svg': app, ROOT / 'drivers' / 'tv' / 'assets' / 'icon.svg': centre_weighted(driver_icon(), 'driver-icon')}
+    app = app.replace(
+        '>',
+        f'>\n<!-- The SAMSUNG wordmark as samsung.com serves it. The cloud is cloud-off from Lucide 1.87.0:\n{licence}\n-->',
+        1,
+    )
+    targets = {
+        ROOT / 'assets' / 'icon.svg': app,
+        ROOT / 'drivers' / 'tv' / 'assets' / 'icon.svg': centre_weighted(
+            driver_icon(), 'driver-icon'
+        ),
+    }
     for path, svg in targets.items():
-        ElementTree.fromstring(svg)  # an icon that is not well-formed XML shows nothing in Homey; stop here instead
+        ElementTree.fromstring(
+            svg
+        )  # an icon that is not well-formed XML shows nothing in Homey; stop here instead
         path.write_text(svg)
     preview(list(targets))
-    left, top, right, bottom = rasterise(ROOT / 'assets' / 'icon.svg', CANVAS).split()[3].point(
-        lambda value: 255 if value > 127 else 0).getbbox()
-    print(f'app icon ink: {right - left} x {bottom - top} px, from x {left} to {right}, y {top} to {bottom}')
-    print('wrote', *[str(path.relative_to(ROOT)) for path in targets], 'and art/build/icons-preview.png')
+    left, top, right, bottom = (
+        rasterise(ROOT / 'assets' / 'icon.svg', CANVAS)
+        .split()[3]
+        .point(lambda value: 255 if value > 127 else 0)
+        .getbbox()
+    )
+    print(
+        f'app icon ink: {right - left} x {bottom - top} px, from x {left} to {right}, y {top} to {bottom}'
+    )
+    print(
+        'wrote',
+        *[str(path.relative_to(ROOT)) for path in targets],
+        'and art/build/icons-preview.png',
+    )
 
 
 if __name__ == '__main__':

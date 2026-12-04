@@ -9,3 +9,4 @@ eslint.config.js
 .prettierrc
 .prettierignore
 .editorconfig
+ruff.toml

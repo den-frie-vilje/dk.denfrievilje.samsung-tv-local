@@ -21,10 +21,16 @@ TARGET = ROOT / 'assets' / 'fonts'
 
 PUNCTUATION = [(0x0020, 0x007E), (0x00A0, 0x00BF), (0x2000, 0x206F)]
 FONTS = {
-    'NotoSansArabic-Medium.ttf': ('NotoSansArabic-Variable.ttf', {'wght': 500, 'wdth': 100},
-                                  [(0x0600, 0x06FF), (0x0750, 0x077F), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF)]),
-    'NotoSansKR-Medium.ttf': ('NotoSansKR-Variable.ttf', {'wght': 500},
-                              [(0x1100, 0x11FF), (0x3130, 0x318F), (0xAC00, 0xD7A3), (0x3000, 0x303F), (0xFF00, 0xFFEF)]),
+    'NotoSansArabic-Medium.ttf': (
+        'NotoSansArabic-Variable.ttf',
+        {'wght': 500, 'wdth': 100},
+        [(0x0600, 0x06FF), (0x0750, 0x077F), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF)],
+    ),
+    'NotoSansKR-Medium.ttf': (
+        'NotoSansKR-Variable.ttf',
+        {'wght': 500},
+        [(0x1100, 0x11FF), (0x3130, 0x318F), (0xAC00, 0xD7A3), (0x3000, 0x303F), (0xFF00, 0xFFEF)],
+    ),
 }
 
 
@@ -44,10 +50,12 @@ def main() -> None:
     for target, (source, axes, ranges) in FONTS.items():
         font = instancer.instantiateVariableFont(TTFont(SOURCES / source), axes)
         options = subset.Options()
-        options.layout_features = ['*']      # keep Arabic joining and Korean shaping
+        options.layout_features = ['*']  # keep Arabic joining and Korean shaping
         options.name_IDs = ['*']
         subsetter = subset.Subsetter(options)
-        subsetter.populate(unicodes=[code for start, end in ranges + PUNCTUATION for code in range(start, end + 1)])
+        subsetter.populate(
+            unicodes=[code for start, end in ranges + PUNCTUATION for code in range(start, end + 1)]
+        )
         subsetter.subset(font)
         font.save(TARGET / target)
         print(f'{target}: {(TARGET / target).stat().st_size // 1024} KB')

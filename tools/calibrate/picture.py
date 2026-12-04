@@ -4,8 +4,10 @@ its labels and lines tell where each mount's windows sit (tools/calibrate/measur
 
     .venv/bin/python tools/calibrate/picture.py <out.jpg>
 """
+
 import sys
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -17,9 +19,13 @@ letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 for cx in range(W // C):
     for cy in range(H // C):
         x, y = cx * C, cy * C
-        draw.rectangle([x, y, x + C - 1, y + C - 1], fill=(52, 54, 58) if (cx + cy) % 2 else (74, 76, 80))
+        draw.rectangle(
+            [x, y, x + C - 1, y + C - 1], fill=(52, 54, 58) if (cx + cy) % 2 else (74, 76, 80)
+        )
         name = letters[cx] if cx < 26 else 'A' + letters[cx - 26]
-        draw.text((x + C / 2, y + C / 2), f'{name}{cy + 1}', font=font, fill=(236, 236, 232), anchor='mm')
+        draw.text(
+            (x + C / 2, y + C / 2), f'{name}{cy + 1}', font=font, fill=(236, 236, 232), anchor='mm'
+        )
 for cx in range(0, W // C + 1, 4):
     draw.line([(cx * C, 0), (cx * C, H)], fill=(250, 200, 40), width=4)
 for cy in range(0, H // C + 1, 4):

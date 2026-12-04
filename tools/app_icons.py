@@ -106,13 +106,21 @@ SYMBOLS = {'Internet': 'language', 'Gallery': 'photo_library'}
 def known_apps() -> dict[str, list[str]]:
     """App name to its ids, in the order lib/knownApps.mts lists them."""
     apps: dict[str, list[str]] = {}
-    for app_id, name in re.findall(r'\{ id: "([^"]+)", name: "([^"]+)"', (ROOT / 'lib' / 'knownApps.mts').read_text()):
+    for app_id, name in re.findall(
+        r'\{ id: "([^"]+)", name: "([^"]+)"', (ROOT / 'lib' / 'knownApps.mts').read_text()
+    ):
         apps.setdefault(name, []).append(app_id)
     return apps
 
 
 def slug(name: str) -> str:
-    plain = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower().replace('+', ' plus')
+    plain = (
+        unicodedata.normalize('NFKD', name)
+        .encode('ascii', 'ignore')
+        .decode()
+        .lower()
+        .replace('+', ' plus')
+    )
     return re.sub(r'[^a-z0-9]+', '_', plain).strip('_')
 
 
@@ -121,14 +129,22 @@ def simple_icons() -> dict[str, str]:
     package = SIMPLE_ICONS / 'package'
     if not package.exists():
         SIMPLE_ICONS.mkdir(parents=True, exist_ok=True)
-        subprocess.run(['npm', 'pack', f'simple-icons@{SIMPLE_ICONS_VERSION}', '--silent'], cwd=SIMPLE_ICONS, check=True)
+        subprocess.run(
+            ['npm', 'pack', f'simple-icons@{SIMPLE_ICONS_VERSION}', '--silent'],
+            cwd=SIMPLE_ICONS,
+            check=True,
+        )
         with tarfile.open(SIMPLE_ICONS / f'simple-icons-{SIMPLE_ICONS_VERSION}.tgz') as archive:
             archive.extractall(SIMPLE_ICONS, filter='data')
     version = json.loads((package / 'package.json').read_text())['version']
-    assert version == SIMPLE_ICONS_VERSION, f'Simple Icons {version} in {package}, expected {SIMPLE_ICONS_VERSION}'
+    assert version == SIMPLE_ICONS_VERSION, (
+        f'Simple Icons {version} in {package}, expected {SIMPLE_ICONS_VERSION}'
+    )
     icons = {}
     for icon in json.loads((package / 'data' / 'simple-icons.json').read_text()):
-        path = re.search(r' d="([^"]+)"', (package / 'icons' / f'{icon["slug"]}.svg').read_text()).group(1)
+        path = re.search(
+            r' d="([^"]+)"', (package / 'icons' / f'{icon["slug"]}.svg').read_text()
+        ).group(1)
         for title in [icon['title'], *(icon.get('aliases') or {}).get('aka', [])]:
             icons.setdefault(title.lower(), path)
     return icons
@@ -166,7 +182,9 @@ class Lettering:
         hb.shape(self.shaper, buffer, {'kern': True, 'liga': True})
         placed, pen_x = [], 0
         for info, position in zip(buffer.glyph_infos, buffer.glyph_positions):
-            placed.append((self.order[info.codepoint], pen_x + position.x_offset, position.y_offset))
+            placed.append(
+                (self.order[info.codepoint], pen_x + position.x_offset, position.y_offset)
+            )
             pen_x += position.x_advance
         bounds = BoundsPen(self.glyphs)
         for glyph, x, y in placed:
@@ -179,13 +197,17 @@ class Lettering:
         dy = 12 + (bottom + top) / 2 * scale
         path = SVGPathPen(self.glyphs, ntos=lambda value: f'{value:.3f}'.rstrip('0').rstrip('.'))
         for glyph, x, y in placed:
-            self.glyphs[glyph].draw(TransformPen(path, (scale, 0, 0, -scale, dx + x * scale, dy - y * scale)))
+            self.glyphs[glyph].draw(
+                TransformPen(path, (scale, 0, 0, -scale, dx + x * scale, dy - y * scale))
+            )
         return path.getCommands()
 
 
 def material_symbol(symbol: str) -> str:
     url = f'https://unpkg.com/@material-symbols/svg-600@{MATERIAL_SYMBOLS_VERSION}/rounded/{symbol}-fill.svg'
-    svg = subprocess.run(['curl', '-sfL', '--max-time', '20', url], check=True, capture_output=True, text=True).stdout
+    svg = subprocess.run(
+        ['curl', '-sfL', '--max-time', '20', url], check=True, capture_output=True, text=True
+    ).stdout
     ElementTree.fromstring(svg)
     return svg
 
@@ -193,12 +215,16 @@ def material_symbol(symbol: str) -> str:
 def logo_file(name: str) -> str:
     """A derived logo from art/sources/logos, its proportions kept, centred in the 24-unit square."""
     source = (ROOT / 'art' / 'sources' / 'logos' / LOGO_FILES[name]).read_text()
-    x, y, width, height = (float(value) for value in re.search(r'viewBox="([^"]+)"', source).group(1).split())
+    x, y, width, height = (
+        float(value) for value in re.search(r'viewBox="([^"]+)"', source).group(1).split()
+    )
     scale = 24 / max(width, height)
     dx, dy = (24 - width * scale) / 2 - x * scale, (24 - height * scale) / 2 - y * scale
     paths = ''.join(re.findall(r'<path [^>]+/>', source))
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEWBOX}"><title>{name}</title>'
-           f'<g transform="translate({dx:.3f} {dy:.3f}) scale({scale:.6f})">{paths}</g></svg>\n')
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEWBOX}"><title>{name}</title>'
+        f'<g transform="translate({dx:.3f} {dy:.3f}) scale({scale:.6f})">{paths}</g></svg>\n'
+    )
     ElementTree.fromstring(svg)
     return svg
 
@@ -219,8 +245,22 @@ def preview(buttons: list[tuple[str, str, str]]) -> None:
     for index, (name, capability, source) in enumerate(buttons):
         png = BUILD / 'app-icons' / f'{capability}.png'
         png.parent.mkdir(exist_ok=True)
-        subprocess.run(['sips', '-s', 'format', 'png', '-z', '96', '96', str(ICONS / f'{capability.removeprefix("remote_app_")}.svg'), '--out', str(png)],
-                       check=True, capture_output=True)
+        subprocess.run(
+            [
+                'sips',
+                '-s',
+                'format',
+                'png',
+                '-z',
+                '96',
+                '96',
+                str(ICONS / f'{capability.removeprefix("remote_app_")}.svg'),
+                '--out',
+                str(png),
+            ],
+            check=True,
+            capture_output=True,
+        )
         mask = Image.open(png).convert('RGBA').split()[3].resize((64, 64), Image.LANCZOS)
         x, y = index % columns * cell, index // columns * cell
         sheet.paste((24, 24, 24), (x + 43, y + 20, x + 107, y + 84), mask)
@@ -248,11 +288,21 @@ def main() -> None:
         elif name in SYMBOLS:
             svg, source = material_symbol(SYMBOLS[name]), f'Material Symbols: {SYMBOLS[name]}'
         else:
-            path, source = (logo, 'Simple Icons') if logo else (lettering.svg(word(name)), f'word: {word(name)}')
+            path, source = (
+                (logo, 'Simple Icons')
+                if logo
+                else (lettering.svg(word(name)), f'word: {word(name)}')
+            )
             svg = icon_svg(path, name.replace('&', '&amp;'))
         (ICONS / f'{key}.svg').write_text(svg)
-        definition = {**template, 'title': {language: name for language in LANGUAGES}, 'icon': f'/assets/capabilities/apps/{key}.svg'}
-        (CAPABILITIES / f'{capability}.json').write_text(json.dumps(definition, ensure_ascii=False, indent=2) + '\n')
+        definition = {
+            **template,
+            'title': {language: name for language in LANGUAGES},
+            'icon': f'/assets/capabilities/apps/{key}.svg',
+        }
+        (CAPABILITIES / f'{capability}.json').write_text(
+            json.dumps(definition, ensure_ascii=False, indent=2) + '\n'
+        )
         buttons.append((name, capability, source))
         by_id.update({app_id: capability for app_id in ids})
     # an id the source gives to two apps keeps the shared button, titled with the name the TV reports
@@ -260,16 +310,21 @@ def main() -> None:
     for app_id in sorted({app_id for app_id in claims if claims.count(app_id) > 1}):
         print(f'{app_id} is listed for more than one app; it keeps the shared button')
         del by_id[app_id]
-    lines = '\n'.join(f'  {json.dumps(app_id)}: {json.dumps(capability)},' for app_id, capability in by_id.items())
+    lines = '\n'.join(
+        f'  {json.dumps(app_id)}: {json.dumps(capability)},' for app_id, capability in by_id.items()
+    )
     buttons_module = ROOT / 'lib' / 'appButtons.mts'
     buttons_module.write_text(
         '// Generated by tools/app_icons.py from lib/knownApps.mts.\n\n'
-        '/** Each known app id\'s remote button: the capability that opens the app. */\n'
-        f'export const APP_BUTTONS: Readonly<Record<string, string>> = {{\n{lines}\n}};\n')
+        "/** Each known app id's remote button: the capability that opens the app. */\n"
+        f'export const APP_BUTTONS: Readonly<Record<string, string>> = {{\n{lines}\n}};\n'
+    )
     # the repository's formatter has the last word on generated code, as on written code
     subprocess.run(['npx', 'prettier', '--write', str(buttons_module)], check=True, cwd=ROOT)
     preview(buttons)
-    print(f'{len(buttons)} buttons, {sum(1 for button in buttons if button[2] == "Simple Icons")} with a logo')
+    print(
+        f'{len(buttons)} buttons, {sum(1 for button in buttons if button[2] == "Simple Icons")} with a logo'
+    )
 
 
 if __name__ == '__main__':
