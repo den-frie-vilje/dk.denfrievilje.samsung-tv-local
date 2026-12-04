@@ -50,6 +50,8 @@ const SETTLE = 2000;
 const PRESS_SETTLE = 4000;
 /** A restart takes a Frame off the network for about a minute (docs/protocol.md, Art service). */
 const RESTART_WITHIN = 150_000;
+/** A Frame just woken can take a while to open its art channel; only silence longer than this counts as hung. */
+const ART_START_WITHIN = 30_000;
 const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
@@ -214,9 +216,14 @@ export class TvController {
   private readonly host: TvHost;
   private readonly options: TvControllerOptions;
   private polling: Promise<void> | null = null;
-  /** The transition under way, which the next one waits for; and whether one is moving the TV now. */
-  private transition: Promise<void> = Promise.resolve();
+  /**
+   * The goal waiting behind the transition under way: only the newest press waits, and those it replaced are told
+   * when it is reached. Whether a transition is moving the TV now, and when the power key was last pressed, as the
+   * press toggles and goes only once within its settle, also from one transition to the next.
+   */
+  private pending: { goal: Goal; waiters: { resolve: () => void; reject: (error: unknown) => void }[] } | null = null;
   private driving = false;
+  private pressedAt = -Infinity;
   /** The apps the TV listed last, for naming the apps chosen from that list. */
   private listedApps: TvApp[] = [];
   /** The last look at the TV's apps, shared by requests within a minute of it, as a look takes seconds. */
@@ -480,7 +487,14 @@ export class TvController {
 
   /** Puts the Allow prompt on the TV and waits for the answer. Forgets any permission it had. */
   async pairAgain(): Promise<void> {
-    if (!(await this.powered())) throw new Error(this.options.translate('pair.tv_not_on'));
+    if (!(await this.powered())) {
+      // the prompt shows only on a TV that is on; IP Control wakes it, while the power key would need the very
+      // permission being asked for
+      if (!this.tv.ipControlToken) throw new Error(this.options.translate('pair.tv_not_on'));
+      await this.reachThen({ to: 'on' }).catch(() => {
+        throw new Error(this.options.translate('pair.tv_not_on'));
+      });
+    }
     this.tv.token = null;
     this.tv.close();
     try {
@@ -495,9 +509,10 @@ export class TvController {
 
   /** Puts the IP Control prompt on the TV, which must show television. */
   async pairIpControl(): Promise<void> {
-    const powered = await this.powered();
-    const artMode = powered && this.has('art_mode') && await this.tv.artMode().catch(() => false);
-    if (!powered || artMode) throw new Error(this.options.translate('pair.ip_control_needs_tv_mode'));
+    // the IP Control prompt shows only on television (docs/protocol.md): television first
+    await this.reachThen({ to: 'tv' }).catch(() => {
+      throw new Error(this.options.translate('pair.ip_control_needs_tv_mode'));
+    });
     await this.host.setStoreValue('ipControlToken', await this.tv.pairIpControl());
   }
 
@@ -515,6 +530,18 @@ export class TvController {
   /** Turns the TV on from standby or from powered down, then into the screen mode asked for. */
   async turnOn(mode: ScreenMode | null): Promise<void> {
     return this.reach(mode && this.has('art_mode') ? { to: mode } : { to: 'on' });
+  }
+
+  /** Opens a web page in the TV's browser, from any state: television first. */
+  async openUrl(url: string): Promise<void> {
+    await this.reachThen({ to: 'tv' });
+    await this.tv.openUrl(url);
+  }
+
+  /** Plays a media address on the TV's media renderer, from any state: television first. */
+  async playUrl(url: string, options: { mimeType: string; title: string }): Promise<void> {
+    await this.reachThen({ to: 'tv' });
+    await this.tv.playUrl(url, options);
   }
 
   /** Opens an app from any state; a TV in standby is woken first. */
@@ -544,47 +571,97 @@ export class TvController {
     return this.reachThen(goal).finally(() => this.poll());
   }
 
-  /** The transition alone; the poll that mirrors where it got to follows without being waited for. */
+  /**
+   * The transition alone; the poll that mirrors where it got to follows without being waited for. Quick presses do
+   * not queue up: the newest goal replaces any still waiting, and stops the one under way at its next step.
+   */
   private reachThen(goal: Goal): Promise<void> {
-    const run = this.transition.then(() => this.drive(goal));
-    this.transition = run.catch(() => undefined);
-    run.then(() => void this.poll(), () => void this.poll());
-    return run;
+    return new Promise((resolve, reject) => {
+      this.pending = { goal, waiters: [...this.pending?.waiters ?? [], { resolve, reject }] };
+      void this.runPending();
+    });
+  }
+
+  /** The goal waiting now; read through a call, as it changes while a transition runs. */
+  private waiting(): typeof this.pending {
+    return this.pending;
+  }
+
+  private async runPending(): Promise<void> {
+    if (this.driving) return;
+    while (this.pending) {
+      const { goal, waiters } = this.pending;
+      this.pending = null;
+      try {
+        await this.drive(goal);
+        // a newer goal that stopped this one answers its presses too
+        const newer = this.waiting();
+        if (newer) newer.waiters.push(...waiters);
+        else for (const waiter of waiters) waiter.resolve();
+      } catch (error) {
+        for (const waiter of waiters) waiter.reject(error);
+      }
+    }
+    void this.poll();
   }
 
   private async drive(goal: Goal): Promise<void> {
     this.driving = true;
+    let pressedAt = this.pressedAt;
     // nobody watches a TV that was off, in standby or showing art: only then may a hung art service be restarted
     const unwatched = this.state !== 'tv';
     let restarted = false;
+    let retried = false;
     let silent = 0;
+    let wokeAt = this.options.now();
     try {
-      let pressedAt = -Infinity;
-      for (let round = 0; round < TRANSITION_ROUNDS; round++) {
+      // silent readings wait on the clock, not on the rounds, which count the readings that answered
+      for (let round = 0; round < TRANSITION_ROUNDS;) {
+        // a newer goal stops this one between steps, never within one
+        if (this.pending) return;
         const state = await this.readState(goal);
-        // the art channel does not answer a Frame that is on: twice in a row, its art service has hung, which only
-        // a restart has cleared (docs/protocol.md, Art service)
-        silent = state ? 0 : silent + 1;
-        if (silent >= 2) {
-          if (!unwatched || restarted || !(await this.ipControlPower('reboot'))) throw new Error(this.options.translate('art.art_silent'));
-          restarted = true;
-          silent = 0;
-          await this.awaitRestart();
-          continue;
-        }
-        const step = state && nextStep(state, goal);
-        if (state && !step) return;
-        // the art channel could not say whether a Frame shows art, or a press may not have shown yet: the
-        // press toggles, so it never goes twice within its settle
-        if (!step || (step === 'press power' && this.options.now() - pressedAt < 2 * PRESS_SETTLE)) {
+        if (!state) {
+          // the art channel does not answer a Frame that is on: when that lasts, its art service has hung, which only
+          // a restart has cleared (docs/protocol.md, Art service); a Frame just woken is given half a minute first
+          silent += 1;
+          if (silent >= 2 && (!unwatched || restarted)) throw new Error(this.options.translate('art.art_silent'));
+          if (silent >= 2 && this.options.now() - wokeAt >= ART_START_WITHIN) {
+            if (!(await this.ipControlPower('reboot'))) throw new Error(this.options.translate('art.art_silent'));
+            restarted = true;
+            silent = 0;
+            await this.awaitRestart();
+            wokeAt = this.options.now();
+            continue;
+          }
           await this.options.sleep(PRESS_SETTLE);
           continue;
         }
-        await this.take(step, goal);
+        silent = 0;
+        round += 1;
+        const step = nextStep(state, goal);
+        if (!step) return;
+        // a press may not have shown yet: the press toggles, so it never goes twice within its settle
+        if (step === 'press power' && this.options.now() - pressedAt < 2 * PRESS_SETTLE) {
+          await this.options.sleep(PRESS_SETTLE);
+          continue;
+        }
+        try {
+          await this.take(step, goal);
+        } catch (error) {
+          // a TV that will not wake is the answer; a key or request that did not get through, as the remote channel
+          // just after a wake (seen on a 2022 Frame), is tried again once the TV has been read again
+          // once: a TV that asks Allow for every new connection would only ask again
+          if (step === 'wake' || retried) throw error;
+          retried = true;
+          await this.options.sleep(SETTLE);
+          continue;
+        }
         // a power off, and a native app's launch, cannot be read back: they go once
         if (step === 'power off' || (step === 'launch' && goal.to === 'app' && goal.app.type !== 2)) return;
+        if (step === 'wake') wokeAt = this.options.now();
         if (step === 'press power') {
           pressedAt = this.options.now();
+          this.pressedAt = pressedAt;
           await this.options.sleep(PRESS_SETTLE);
         } else if (step !== 'wake') {
           // a wake returns once the TV answers on; art and an app show within a second or two, looked for every half second
@@ -627,7 +704,12 @@ export class TvController {
       case 'press power': return this.tv.key('KEY_POWER');
       case 'launch': return goal.to === 'app' ? this.tv.launch(goal.app).catch(() => undefined) : undefined;
       case 'power off':
-        if (await this.ipControlPower('powerOff')) return;
+        // IP Control can answer "Server error" just after a restart: it is asked a few times before the power key is
+        // held, as a held key may power a Frame fully down, out of the network's reach
+        for (let attempt = 0; attempt < 3 && this.tv.ipControlToken; attempt++) {
+          if (await this.ipControlPower('powerOff')) return;
+          await this.options.sleep(SETTLE);
+        }
         // a short press only toggles art mode on a Frame
         return this.has('art_mode') ? this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF) : this.tv.key('KEY_POWER');
     }
@@ -948,6 +1030,8 @@ export class TvController {
 
   async setInput(input: string): Promise<void> {
     if (!this.tv.ipControlToken) throw new Error(this.options.translate('error.ip_control_not_paired'));
+    // IP Control refuses inputs in art and in standby (docs/protocol.md): television first
+    await this.reachThen({ to: 'tv' });
     await this.tv.ipControl('inputSourceControl', { inputSource: input });
     this.set('media_input', input);
   }

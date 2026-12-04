@@ -591,6 +591,16 @@ describe('turning off', () => {
     assert.equal(host.capabilities.get('onoff'), false);
   });
 
+  it('asks IP Control again before holding the power key, as a held key may power a Frame fully down', async () => {
+    const { controller, world, fake } = setup(FRAME, {}, { ipControlToken: 'abc' });
+    const rpcReply = fake.rpcReply;
+    let refusals = 1;
+    fake.rpcReply = (request) => (request['method'] === 'powerControl' && refusals-- > 0 ? new Error('Server error') : rpcReply(request));
+    await controller.setOn(false);
+    assert.deepEqual(fake.keys, []);
+    assert.equal(world.power, 'standby');
+  });
+
   it('holds the power key on a Frame, where a click only toggles art mode', async () => {
     const { controller, fake } = setup(FRAME);
     await controller.setOn(false);
@@ -734,6 +744,16 @@ describe('art mode', () => {
     assert.deepEqual(fake.keys, ['Click KEY_POWER']);
   });
 
+  it('presses again when the remote channel does not open in time just after a wake, as the press never went out', async () => {
+    const { controller, world, fake } = setup(FRAME, { power: 'standby', artMode: true }, { ipControlToken: 'abc' });
+    let refusals = 1;
+    fake.refuses = (channel) => channel === 'samsung.remote.control' && refusals-- > 0;
+    await controller.turnOn('tv');
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+
   it('wakes a Frame that slept on an input into art, sending no art request while it is in standby', async () => {
     const { controller, world } = setup(FRAME, { power: 'standby', artMode: false }, { ipControlToken: 'abc' });
     await controller.turnOn('art');
@@ -778,12 +798,54 @@ describe('art mode', () => {
     assert.equal(world.artMode, true);
   });
 
+  it('does not restart a Frame whose art channel is only slow to open just after a wake', async () => {
+    const { controller, world, fake } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    let refusals = 3;
+    fake.refuses = (channel) => channel === 'com.samsung.art-app' && world.power === 'on' && refusals-- > 0;
+    await controller.turnOn('art');
+    assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'reboot'));
+    assert.equal(world.artMode, true);
+  });
+
   it('does not restart a Frame showing television when its art service has hung, and says so at once', async () => {
     const { controller, world, fake } = setup(FRAME, { artSilent: true }, { ipControlToken: 'abc' });
     controller.state = 'tv';
     await assert.rejects(controller.setArtMode(true), /art.art_silent/);
     assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'reboot'));
     assert.equal(world.power, 'on');
+  });
+
+  it('runs the newest of quick presses, skipping the ones in between, and presses the power key once', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true });
+    const presses = [false, true, false, true, false].map((on) => controller.setArtMode(on));
+    await Promise.all(presses);
+    assert.equal(world.artMode, false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+
+  it('stops a running transition at its next step when a newer goal arrives', async () => {
+    const { controller, world, fake } = setup(FRAME, { power: 'standby', artMode: false }, { ipControlToken: 'abc' });
+    const toArt = controller.turnOn('art');
+    const off = controller.setOn(false);
+    await Promise.all([toArt, off]);
+    assert.equal(world.power, 'standby');
+    assert.ok(!fake.artRequests.some((request) => request['request'] === 'set_artmode_status'), 'art was not asked for');
+  });
+
+  it('does not press the power key again within its settle when a newer transition finds art still showing', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true });
+    const artReply = fake.artReply;
+    let stale = 0;
+    fake.artReply = (request) => {
+      if (request['request'] === 'get_artmode_status' && stale > 0) { stale -= 1; return { value: 'on' }; }
+      return artReply(request);
+    };
+    await controller.setArtMode(false);
+    // the TV still says art once more, just after the first transition saw it leave
+    stale = 1;
+    await controller.setArtMode(false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+    assert.equal(world.artMode, false);
   });
 
   it('does not ask for the art mode the TV is already in, which the TV would not answer', async () => {
@@ -1087,6 +1149,21 @@ describe('volume and input', () => {
     assert.equal(world.input, 'HDMI3');
   });
 
+  it('selects an input from art, going to television first, as IP Control refuses inputs in art', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true }, { ipControlToken: 'abc' });
+    await controller.setInput('HDMI3');
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+    assert.equal(world.artMode, false);
+    assert.equal(world.input, 'HDMI3');
+  });
+
+  it('selects an input from standby, waking the TV first', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.setInput('HDMI3');
+    assert.equal(world.power, 'on');
+    assert.equal(world.input, 'HDMI3');
+  });
+
   it('explains that input selection needs IP Control to be paired', async () => {
     const { controller } = setup(FRAME);
     await assert.rejects(controller.setInput('HDMI3'), /error.ip_control_not_paired/);
@@ -1165,6 +1242,16 @@ describe('pairing', () => {
     await assert.rejects(paired, /pair.denied/);
   });
 
+  it('wakes a TV in standby by IP Control before asking, as the prompt shows only on a TV that is on', async () => {
+    const { controller, world, fake } = setup(['onoff'], { power: 'standby' }, { token: 'forgotten', ipControlToken: 'abc' });
+    fake.acceptSockets = false;
+    const paired = controller.pairAgain();
+    const socket = await fake.channel('samsung.remote.control');
+    assert.equal(world.power, 'on');
+    socket.accept({ token: 556 });
+    await paired;
+  });
+
   it('says so when the TV is not on, and puts no prompt on it', async () => {
     const { controller, fake } = setup(['onoff'], { power: 'standby' });
     await assert.rejects(controller.pairAgain(), /pair.tv_not_on/);
@@ -1197,9 +1284,14 @@ describe('pairing', () => {
     assert.equal(controller.pairing.ipControl, 'paired');
   });
 
-  it('refuses to pair IP Control in art mode, where the TV shows no prompt', async () => {
-    const { controller } = setup(FRAME, { artMode: true });
-    await assert.rejects(controller.pairIpControl(), /pair.ip_control_needs_tv_mode/);
+  it('goes to television before asking for IP Control, as its prompt shows only there', async () => {
+    const { controller, world, fake, host } = setup(FRAME, { artMode: true });
+    const rpcReply = fake.rpcReply;
+    fake.rpcReply = (request) => (request['method'] === 'createAccessToken' ? { result: { AccessToken: 'fresh' } } : rpcReply(request));
+    await controller.pairIpControl();
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+    assert.equal(world.artMode, false);
+    assert.equal(host.store.get('ipControlToken'), 'fresh');
   });
 
   it('pairs a TV that is not a Homey device yet, collecting the permissions for its store', async () => {

@@ -142,7 +142,7 @@ describe('remote and app cards', () => {
   it('opens a web page in the TV browser', async () => {
     const { context, fake } = setup();
     await run('open_url', context, { url: 'https://example.com' });
-    const params = fake.sockets[0]?.sent[0]?.['params'] as Json;
+    const params = (await fake.channel('samsung.remote.control')).sent[0]?.['params'] as Json;
     assert.equal((params['data'] as Json)['metaTag'], 'https://example.com');
   });
 
@@ -193,9 +193,12 @@ describe('remote and app cards', () => {
 describe('media cards', () => {
   it('plays a media address on the TV, with the type its server reports', async () => {
     const { context, fake } = setup();
-    fake.httpReply = (_url, request) => (request.method === 'HEAD'
-      ? { body: '', headers: { 'content-type': 'application/vnd.apple.mpegurl' } }
-      : { body: '<CurrentTransportState>STOPPED</CurrentTransportState>' });
+    fake.httpReply = (url, request) => {
+      if (url.endsWith(':8001/api/v2/')) return { body: '{"device":{"PowerState":"on"}}' };
+      return request.method === 'HEAD'
+        ? { body: '', headers: { 'content-type': 'application/vnd.apple.mpegurl' } }
+        : { body: '<CurrentTransportState>STOPPED</CurrentTransportState>' };
+    };
     await run('play_url', context, { url: 'http://10.0.0.5:1984/api/stream.m3u8?src=printer' });
     const set = fake.httpRequests.find((call) => call.request.headers?.['SOAPAction']?.includes('SetAVTransportURI'));
     assert.match(set?.request.body ?? '', /http-get:\*:application\/vnd\.apple\.mpegurl:\*/);

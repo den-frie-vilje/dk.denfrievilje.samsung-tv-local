@@ -7,7 +7,7 @@
 // Raw commands, one request each: read, art-on, art-off, ip-on, ip-off, wol, key <KEY_…>, hold <KEY_…>,
 // launch <app> (ed.apps.launch), post <app> (POST to the app's REST address), input <source> (IP Control),
 // show <content id>, mute, unmute. An app is Browser, YouTube or Netflix.
-// The app's own transitions (lib/TvController.mts): app-on, app-on-art, app-on-tv, app-art, app-tv, app-off, app-launch <app>,
+// The app's own transitions (lib/TvController.mts): app-on, app-pair, app-on-art, app-on-tv, app-art, app-tv, app-off, app-launch <app>,
 // app-burst <goal,goal,…> (fired at once; goals art, tv, off, on, Browser, Netflix), app-message <seconds> (a message that turns the TV on for itself, waited out to its end).
 
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
@@ -83,6 +83,9 @@ const commands: Record<string, () => Promise<unknown>> = {
   mute: () => tv.setMuted(true),
   unmute: () => tv.setMuted(false),
   'app-on': () => controller(mac).setOn(true),
+  // the Allow prompt through the state machine: a TV in standby is woken by IP Control first, as the prompt shows only
+  // on a TV that is on; the token it hands out is kept
+  'app-pair': () => controller(mac).pairAgain(),
   'app-on-art': () => controller(mac).turnOn('art'),
   'app-on-tv': () => controller(mac).turnOn('tv'),
   'app-art': () => controller(mac).setArtMode(true),
