@@ -2321,7 +2321,7 @@
           "ar": "إضافة صورة كعمل فني..."
         },
         "titleFormatted": {
-          "en": "Add [[droptoken]] to My photos with matte [[matte_type]] in [[matte_colour]], show it: [[show]]",
+          "en": "Add [[droptoken]] to My photos with mount [[matte_type]] in [[matte_colour]], show it: [[show]]",
           "nl": "Voeg [[droptoken]] toe aan Mijn foto's met passe-partout [[matte_type]] in [[matte_colour]], tonen: [[show]]",
           "de": "[[droptoken]] mit Passepartout [[matte_type]] in [[matte_colour]] zur Sammlung Meine Fotos hinzufügen, anzeigen: [[show]]",
           "fr": "Ajouter [[droptoken]] à Mes photos avec le passe-partout [[matte_type]] en [[matte_colour]], l'afficher : [[show]]",
@@ -2336,7 +2336,7 @@
           "ar": "إضافة [[droptoken]] إلى صوري بإطار داخلي [[matte_type]] باللون [[matte_colour]]، عرضها: [[show]]"
         },
         "hint": {
-          "en": "Takes a JPEG or PNG image tag. Not every matte fits every image size.",
+          "en": "Takes a JPEG or PNG image tag. Not every mount fits every image size.",
           "nl": "Gebruikt een afbeeldingstag in JPEG of PNG. Niet elk passe-partout past bij elke afbeeldingsgrootte.",
           "de": "Nimmt ein Bild-Tag im Format JPEG oder PNG. Nicht jedes Passepartout passt zu jeder Bildgröße.",
           "fr": "Accepte un tag d'image JPEG ou PNG. Les passe-partout ne conviennent pas tous à toutes les tailles d'image.",
@@ -2363,7 +2363,7 @@
             "name": "matte_type",
             "type": "dropdown",
             "title": {
-              "en": "Matte",
+              "en": "Mount",
               "nl": "Passe-partout",
               "de": "Passepartout",
               "fr": "Passe-partout",
@@ -2485,78 +2485,6 @@
                   "ko": "섀도 박스",
                   "ar": "صندوق الظل"
                 }
-              },
-              {
-                "id": "panoramic",
-                "title": {
-                  "en": "Panoramic",
-                  "nl": "Panorama",
-                  "de": "Panorama",
-                  "fr": "Panoramique",
-                  "it": "Panoramico",
-                  "sv": "Panorama",
-                  "no": "Panorama",
-                  "es": "Panorámico",
-                  "da": "Panorama",
-                  "ru": "Панорамное",
-                  "pl": "Panoramiczne",
-                  "ko": "파노라마",
-                  "ar": "بانورامي"
-                }
-              },
-              {
-                "id": "triptych",
-                "title": {
-                  "en": "Triptych",
-                  "nl": "Triptiek",
-                  "de": "Triptychon",
-                  "fr": "Triptyque",
-                  "it": "Trittico",
-                  "sv": "Triptyk",
-                  "no": "Triptyk",
-                  "es": "Tríptico",
-                  "da": "Triptykon",
-                  "ru": "Триптих",
-                  "pl": "Tryptyk",
-                  "ko": "삼면화",
-                  "ar": "ثلاثية"
-                }
-              },
-              {
-                "id": "mix",
-                "title": {
-                  "en": "Mix",
-                  "nl": "Gemengd",
-                  "de": "Gemischt",
-                  "fr": "Mixte",
-                  "it": "Misto",
-                  "sv": "Blandat",
-                  "no": "Blandet",
-                  "es": "Mixto",
-                  "da": "Blandet",
-                  "ru": "Смешанное",
-                  "pl": "Mieszane",
-                  "ko": "믹스",
-                  "ar": "مزيج"
-                }
-              },
-              {
-                "id": "squares",
-                "title": {
-                  "en": "Squares",
-                  "nl": "Vierkanten",
-                  "de": "Quadrate",
-                  "fr": "Carrés",
-                  "it": "Quadrati",
-                  "sv": "Kvadrater",
-                  "no": "Kvadrater",
-                  "es": "Cuadrados",
-                  "da": "Kvadrater",
-                  "ru": "Квадраты",
-                  "pl": "Kwadraty",
-                  "ko": "정사각형",
-                  "ar": "مربعات"
-                }
               }
             ]
           },
@@ -2564,7 +2492,7 @@
             "name": "matte_colour",
             "type": "dropdown",
             "title": {
-              "en": "Matte colour",
+              "en": "Mount colour",
               "nl": "Kleur passe-partout",
               "de": "Passepartoutfarbe",
               "fr": "Couleur du passe-partout",
@@ -2909,19 +2837,19 @@
           "ar": "حذف عمل فني..."
         },
         "titleFormatted": {
-          "en": "Delete the artwork [[artwork]]",
-          "nl": "Verwijder het kunstwerk [[artwork]]",
-          "de": "Das Kunstwerk [[artwork]] löschen",
-          "fr": "Supprimer l'œuvre [[artwork]]",
-          "it": "Elimina l'opera d'arte [[artwork]]",
-          "sv": "Radera konstverket [[artwork]]",
-          "no": "Slett kunstverket [[artwork]]",
-          "es": "Eliminar la obra de arte [[artwork]]",
-          "da": "Slet kunstværket [[artwork]]",
-          "ru": "Удалить картину [[artwork]]",
-          "pl": "Usuń dzieło sztuki [[artwork]]",
-          "ko": "[[artwork]] 작품 삭제",
-          "ar": "حذف العمل الفني [[artwork]]"
+          "en": "Delete the artwork [[photo]]",
+          "nl": "Verwijder het kunstwerk [[photo]]",
+          "de": "Das Kunstwerk [[photo]] löschen",
+          "fr": "Supprimer l'œuvre [[photo]]",
+          "it": "Elimina l'opera d'arte [[photo]]",
+          "sv": "Radera konstverket [[photo]]",
+          "no": "Slett kunstverket [[photo]]",
+          "es": "Eliminar la obra de arte [[photo]]",
+          "da": "Slet kunstværket [[photo]]",
+          "ru": "Удалить картину [[photo]]",
+          "pl": "Usuń dzieło sztuki [[photo]]",
+          "ko": "[[photo]] 작품 삭제",
+          "ar": "حذف العمل الفني [[photo]]"
         },
         "args": [
           {
@@ -2930,22 +2858,22 @@
             "filter": "driver_id=tv&capabilities=art_mode"
           },
           {
-            "name": "artwork",
+            "name": "photo",
             "type": "autocomplete",
             "title": {
-              "en": "Artwork",
-              "nl": "Kunstwerk",
-              "de": "Kunstwerk",
-              "fr": "Œuvre",
-              "it": "Opera d'arte",
-              "sv": "Konstverk",
-              "no": "Kunstverk",
-              "es": "Obra de arte",
-              "da": "Kunstværk",
-              "ru": "Картина",
-              "pl": "Dzieło sztuki",
-              "ko": "작품",
-              "ar": "العمل الفني"
+              "en": "Photo",
+              "nl": "Foto",
+              "de": "Foto",
+              "fr": "Photo",
+              "it": "Foto",
+              "sv": "Foto",
+              "no": "Bilde",
+              "es": "Foto",
+              "da": "Foto",
+              "ru": "Фото",
+              "pl": "Zdjęcie",
+              "ko": "사진",
+              "ar": "صورة"
             },
             "placeholder": {
               "en": "MY-F0001",
@@ -2968,7 +2896,7 @@
       {
         "id": "set_matte",
         "title": {
-          "en": "Change the matte of the artwork on show...",
+          "en": "Change the mount of the artwork on show...",
           "nl": "Wijzig het passe-partout van het getoonde kunstwerk...",
           "de": "Passepartout des angezeigten Kunstwerks ändern...",
           "fr": "Changer le passe-partout de l'œuvre affichée...",
@@ -2983,7 +2911,7 @@
           "ar": "تغيير الإطار الداخلي للعمل الفني المعروض..."
         },
         "titleFormatted": {
-          "en": "Change the matte to [[matte_type]] in [[matte_colour]]",
+          "en": "Change the mount to [[matte_type]] in [[matte_colour]]",
           "nl": "Wijzig het passe-partout naar [[matte_type]] in [[matte_colour]]",
           "de": "Passepartout auf [[matte_type]] in [[matte_colour]] ändern",
           "fr": "Changer le passe-partout pour [[matte_type]] en [[matte_colour]]",
@@ -2998,7 +2926,7 @@
           "ar": "تغيير الإطار الداخلي إلى [[matte_type]] باللون [[matte_colour]]"
         },
         "hint": {
-          "en": "Not every matte fits every image size.",
+          "en": "Not every mount fits every image size.",
           "nl": "Niet elk passe-partout past bij elke afbeeldingsgrootte.",
           "de": "Nicht jedes Passepartout passt zu jeder Bildgröße.",
           "fr": "Les passe-partout ne conviennent pas tous à toutes les tailles d'image.",
@@ -3022,7 +2950,7 @@
             "name": "matte_type",
             "type": "dropdown",
             "title": {
-              "en": "Matte",
+              "en": "Mount",
               "nl": "Passe-partout",
               "de": "Passepartout",
               "fr": "Passe-partout",
@@ -3144,78 +3072,6 @@
                   "ko": "섀도 박스",
                   "ar": "صندوق الظل"
                 }
-              },
-              {
-                "id": "panoramic",
-                "title": {
-                  "en": "Panoramic",
-                  "nl": "Panorama",
-                  "de": "Panorama",
-                  "fr": "Panoramique",
-                  "it": "Panoramico",
-                  "sv": "Panorama",
-                  "no": "Panorama",
-                  "es": "Panorámico",
-                  "da": "Panorama",
-                  "ru": "Панорамное",
-                  "pl": "Panoramiczne",
-                  "ko": "파노라마",
-                  "ar": "بانورامي"
-                }
-              },
-              {
-                "id": "triptych",
-                "title": {
-                  "en": "Triptych",
-                  "nl": "Triptiek",
-                  "de": "Triptychon",
-                  "fr": "Triptyque",
-                  "it": "Trittico",
-                  "sv": "Triptyk",
-                  "no": "Triptyk",
-                  "es": "Tríptico",
-                  "da": "Triptykon",
-                  "ru": "Триптих",
-                  "pl": "Tryptyk",
-                  "ko": "삼면화",
-                  "ar": "ثلاثية"
-                }
-              },
-              {
-                "id": "mix",
-                "title": {
-                  "en": "Mix",
-                  "nl": "Gemengd",
-                  "de": "Gemischt",
-                  "fr": "Mixte",
-                  "it": "Misto",
-                  "sv": "Blandat",
-                  "no": "Blandet",
-                  "es": "Mixto",
-                  "da": "Blandet",
-                  "ru": "Смешанное",
-                  "pl": "Mieszane",
-                  "ko": "믹스",
-                  "ar": "مزيج"
-                }
-              },
-              {
-                "id": "squares",
-                "title": {
-                  "en": "Squares",
-                  "nl": "Vierkanten",
-                  "de": "Quadrate",
-                  "fr": "Carrés",
-                  "it": "Quadrati",
-                  "sv": "Kvadrater",
-                  "no": "Kvadrater",
-                  "es": "Cuadrados",
-                  "da": "Kvadrater",
-                  "ru": "Квадраты",
-                  "pl": "Kwadraty",
-                  "ko": "정사각형",
-                  "ar": "مربعات"
-                }
               }
             ]
           },
@@ -3223,7 +3079,7 @@
             "name": "matte_colour",
             "type": "dropdown",
             "title": {
-              "en": "Matte colour",
+              "en": "Mount colour",
               "nl": "Kleur passe-partout",
               "de": "Passepartoutfarbe",
               "fr": "Couleur du passe-partout",
@@ -3879,7 +3735,7 @@
       {
         "id": "set_art_colour_temperature",
         "title": {
-          "en": "Set the art colour temperature...",
+          "en": "Set the art colour tone...",
           "nl": "Stel de kleurtemperatuur van kunstmodus in...",
           "de": "Farbtemperatur im Kunstmodus einstellen...",
           "fr": "Définir la température de couleur du mode Art...",
@@ -3894,7 +3750,7 @@
           "ar": "ضبط درجة حرارة لون الفن..."
         },
         "titleFormatted": {
-          "en": "Set the art colour temperature to [[colour_temperature]]",
+          "en": "Set the art colour tone to [[colour_temperature]]",
           "nl": "Stel de kleurtemperatuur van kunstmodus in op [[colour_temperature]]",
           "de": "Farbtemperatur im Kunstmodus auf [[colour_temperature]] einstellen",
           "fr": "Définir la température de couleur du mode Art sur [[colour_temperature]]",
@@ -3933,7 +3789,7 @@
             "name": "colour_temperature",
             "type": "number",
             "title": {
-              "en": "Colour temperature",
+              "en": "Colour tone",
               "nl": "Kleurtemperatuur",
               "de": "Farbtemperatur",
               "fr": "Température de couleur",
@@ -4124,7 +3980,7 @@
       {
         "id": "set_motion_timer",
         "title": {
-          "en": "Set the art motion timer...",
+          "en": "Set when the art sleeps...",
           "nl": "Stel de bewegingstimer van kunstmodus in...",
           "de": "Bewegungstimer im Kunstmodus einstellen...",
           "fr": "Définir la minuterie de mouvement du mode Art...",
@@ -4139,7 +3995,7 @@
           "ar": "ضبط مؤقت الحركة للفن..."
         },
         "titleFormatted": {
-          "en": "Turn the art off after [[minutes]] without motion",
+          "en": "Let the art sleep after [[minutes]] without motion",
           "nl": "Zet de kunst uit na [[minutes]] zonder beweging",
           "de": "Kunst nach [[minutes]] ohne Bewegung ausschalten",
           "fr": "Éteindre le mode Art après [[minutes]] sans mouvement",
@@ -4163,7 +4019,7 @@
             "name": "minutes",
             "type": "dropdown",
             "title": {
-              "en": "After",
+              "en": "Sleep after",
               "nl": "Na",
               "de": "Nach",
               "fr": "Après",
@@ -4311,7 +4167,7 @@
       {
         "id": "set_motion_sensitivity",
         "title": {
-          "en": "Set the art motion sensitivity...",
+          "en": "Set the art motion detector sensitivity...",
           "nl": "Stel de bewegingsgevoeligheid van kunstmodus in...",
           "de": "Bewegungsempfindlichkeit im Kunstmodus einstellen...",
           "fr": "Définir la sensibilité au mouvement du mode Art...",
@@ -4326,7 +4182,7 @@
           "ar": "ضبط حساسية الحركة للفن..."
         },
         "titleFormatted": {
-          "en": "Set the art motion sensitivity to [[sensitivity]]",
+          "en": "Set the art motion detector sensitivity to [[sensitivity]]",
           "nl": "Stel de bewegingsgevoeligheid van kunstmodus in op [[sensitivity]]",
           "de": "Bewegungsempfindlichkeit im Kunstmodus auf [[sensitivity]] einstellen",
           "fr": "Définir la sensibilité au mouvement du mode Art sur [[sensitivity]]",
@@ -4350,7 +4206,7 @@
             "name": "sensitivity",
             "type": "dropdown",
             "title": {
-              "en": "Sensitivity",
+              "en": "Motion detector sensitivity",
               "nl": "Gevoeligheid",
               "de": "Empfindlichkeit",
               "fr": "Sensibilité",

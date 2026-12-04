@@ -47,7 +47,7 @@
     "tv_off": "Accendi la TV per vedere le sue opere.",
     "no_tv": "Scegli una TV nelle impostazioni del widget.",
     "out_of_date": "L'arte sulla TV è cambiata; ecco com'è ora.",
-    "settings": "Modalità arte",
+    "settings": "Impostazioni della modalità arte",
     "matte": "Passe-partout",
     "matte_colour": "Colore del passe-partout",
     "filter": "Filtro",
@@ -115,6 +115,13 @@
       "720": "12 ore",
       "1440": "1 giorno",
       "10080": "7 giorni"
-    }
+    },
+    "delete": "Elimina foto",
+    "delete_confirm": "Tocca di nuovo per eliminare",
+    "samsung_kept": "L'arte di Samsung non può essere eliminata da Homey.",
+    "favourite": "Aggiungi ai preferiti",
+    "choose": "Seleziona",
+    "art_silent": "L'arte della TV non risponde. Riavviare la TV la ripristina.",
+    "layout_kept": "Un layout resta con la sua foto."
   }
 }

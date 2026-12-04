@@ -93,13 +93,13 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
         }
         return { status: request['value'] };
       case 'get_current_artwork': return { content_id: world.current, category_id: 'MY-C0002', matte_id: 'flexible_polar' };
-      case 'get_matte_list': return { matte_type_list: '[{"matte_type":"none"},{"matte_type":"flexible"}]', matte_color_list: '[{"color":"polar"},{"color":"black"}]' };
+      case 'get_matte_list': return { matte_type_list: '[{"matte_type":"none"},{"matte_type":"flexible"},{"matte_type":"triptych"}]', matte_color_list: '[{"color":"polar","R":232,"G":230,"B":231},{"color":"black","R":34,"G":34,"B":33}]' };
       case 'get_photo_filter_list': return { filter_list: '[{"filter_id":"None"},{"filter_id":"Ink"}]' };
       case 'get_slideshow_status': return { value: 'off', category_id: '', type: '' };
       case 'select_image':
         world.current = String(request['content_id']);
         return {};
-      case 'get_content_list': return { content_list: JSON.stringify(world.photos) };
+      case 'get_content_list': return { content_list: JSON.stringify(world.photos.map((photo) => ({ category_id: 'MY-C0002', ...photo }))) };
       case 'delete_image_list': {
         const gone = (request['content_id_list'] as { content_id: string }[]).map((item) => item.content_id);
         world.photos = world.photos.filter((photo) => !gone.includes(photo.content_id));
@@ -922,9 +922,9 @@ describe('the art widget', () => {
     const { controller } = setup(FRAME, { artMode: true, current: 'MY_F0026', photos });
     await controller.poll();
     const gallery = await controller.artGallery();
-    assert.deepEqual(gallery.photos, ['MY_F0026']);
+    assert.deepEqual(gallery.pieces.map((piece) => piece.id), ['MY_F0026']);
     assert.deepEqual(gallery.current, { id: 'MY_F0026', matte: 'flexible_polar' });
-    assert.deepEqual(gallery.mattes, { types: ['none', 'flexible'], colours: ['polar', 'black'] });
+    assert.deepEqual(gallery.mattes, { types: ['none', 'flexible'], colours: ['polar', 'black'], swatches: { polar: '#e8e6e7', black: '#222221' } });
     assert.deepEqual(gallery.filters, ['None', 'Ink']);
     assert.deepEqual(gallery.options, { colourTemperature: 0, motionTimer: 'off', motionSensitivity: '2', brightnessSensor: false,
       slideshow: { minutes: 0, category: 'MY-C0002', shuffle: false } });
@@ -941,13 +941,70 @@ describe('the art widget', () => {
     await assert.rejects(controller.showArtwork({ id: 1 }), /art.out_of_date/);
   });
 
+  it('selects the artwork on show again after changing its look, as the TV only redraws then', async () => {
+    const { controller, fake } = setup(FRAME, { artMode: true, current: 'MY_F0026', photos: [{ content_id: 'MY_F0026', image_date: '' }] });
+    await controller.poll();
+    await controller.setArtworkLook('MY_F0026', { matte: 'flexible_black' });
+    const order = fake.artRequests.map((request) => String(request['request'])).filter((name) => name === 'change_matte' || name === 'select_image');
+    assert.deepEqual(order, ['change_matte', 'select_image']);
+    assert.equal(fake.artRequests.find((request) => request['request'] === 'select_image')?.['show'], true);
+  });
+
+  it("lists the person's photos first, then Samsung's pieces, each with its mount, favourites marked", async () => {
+    const photos = [
+      { content_id: 'SAM-S0397', image_date: '', category_id: 'MY-C0008', matte_id: 'shadowbox_polar' },
+      { content_id: 'SAM-S0397', image_date: '', category_id: 'MY-C0004' },
+      { content_id: 'MY_F0026', image_date: '2024:07:04 10:18:24', category_id: 'MY-C0002', matte_id: 'triptych_black' },
+      { content_id: 'MY_F0099', image_date: MESSAGE_IMAGE_DATE, category_id: 'MY-C0002' },
+    ];
+    const { controller } = setup(FRAME, { current: 'SAM-S0001', photos });
+    assert.deepEqual((await controller.artGallery()).pieces, [
+      { id: 'MY_F0026', own: true, matte: 'triptych_black', favourite: false },
+      { id: 'SAM-S0397', own: false, matte: 'shadowbox_polar', favourite: true },
+    ]);
+  });
+
+  it("marks only Samsung's pieces as favourites, as the TV refuses favourites on the person's own photos", async () => {
+    const photos = [{ content_id: 'MY_F0026', image_date: '' }, { content_id: 'SAM-S0397', image_date: '', category_id: 'MY-C0008' }];
+    const { controller, fake } = setup(FRAME, { current: 'MY_F0026', photos });
+    await controller.setArtFavourite('SAM-S0397', true);
+    assert.equal(fake.artRequests.find((request) => request['request'] === 'change_favorite')?.['status'], 'on');
+    await assert.rejects(controller.setArtFavourite('MY_F0026', true), /art.out_of_date/);
+  });
+
+  it('says why the art cannot be shown: the TV is off, or its art is not answering', async () => {
+    const off = setup(FRAME, { power: 'standby' });
+    off.fake.artReply = () => ({ event: 'error', error_code: '-1' });
+    await assert.rejects(off.controller.artGallery(), /art.tv_off/);
+    const silent = setup(FRAME);
+    silent.fake.artReply = () => ({ event: 'error', error_code: '-1' });
+    await assert.rejects(silent.controller.artGallery(), /art.art_silent/);
+  });
+
+  it('offers only the passepartouts the TV lets Homey change back, as a 2022 Frame keeps triptych, mix, squares and panoramic', async () => {
+    const { controller } = setup(FRAME, { current: 'MY_F0026' });
+    assert.deepEqual((await controller.artGallery()).mattes.types, ['none', 'flexible']);
+  });
+
+  it('changes the colour of a layout passepartout, which the TV allows, but not the layout itself', async () => {
+    const { controller, fake } = setup(FRAME, { current: 'MY_F0026' });
+    const artReply = fake.artReply;
+    fake.artReply = (request) => (request['request'] === 'get_current_artwork'
+      ? { content_id: 'MY_F0026', category_id: 'MY-C0002', matte_id: 'triptych_polar' }
+      : artReply(request));
+    await controller.artGallery();
+    await controller.setArtworkLook('MY_F0026', { matte: 'triptych_black' });
+    assert.ok(fake.artRequests.some((request) => request['request'] === 'change_matte' && request['matte_id'] === 'triptych_black'));
+    await assert.rejects(controller.setArtworkLook('MY_F0026', { matte: 'squares_black' }), /art.out_of_date/);
+  });
+
   it("sets a matte and a filter only from the TV's own lists", async () => {
     const { controller, fake } = setup(FRAME, { current: 'MY_F0026' });
     await controller.setArtworkLook('MY_F0026', { matte: 'flexible_black', filter: 'Ink' });
     assert.ok(fake.artRequests.some((request) => request['request'] === 'change_matte' && request['matte_id'] === 'flexible_black'));
     assert.ok(fake.artRequests.some((request) => request['request'] === 'set_photo_filter' && request['filter_id'] === 'Ink'));
     await controller.setArtworkLook('MY_F0026', { matte: 'none' });
-    for (const look of [{ matte: 'flexible_gold' }, { matte: 'frame_polar' }, { filter: 'Sepia' }, { matte: 42 }]) {
+    for (const look of [{ matte: 'flexible_gold' }, { matte: 'frame_polar' }, { matte: 'triptych_polar' }, { filter: 'Sepia' }, { matte: 42 }]) {
       await assert.rejects(controller.setArtworkLook('MY_F0026', look), /art.out_of_date/, JSON.stringify(look));
     }
   });
@@ -985,5 +1042,34 @@ describe('the art widget', () => {
     const selected = fake.artRequests.find((request) => request['request'] === 'select_image');
     assert.deepEqual([selected?.['content_id'], selected?.['show']], ['MY_F0100', true]);
     assert.notEqual(fake.artRequests.find((request) => request['request'] === 'send_image')?.['image_date'], MESSAGE_IMAGE_DATE);
+  });
+});
+
+describe('deleting from the art widget', () => {
+  const photos = [{ content_id: 'MY_F0026', image_date: '' }, { content_id: 'MY_F0030', image_date: '' }];
+
+  it("deletes one of the TV's own photos, putting up another first when it is the one on show", async () => {
+    const { controller, world } = setup(FRAME, { artMode: true, current: 'MY_F0030', photos: [...photos] });
+    await controller.poll();
+    await controller.artGallery();
+    await controller.deletePhoto('MY_F0030');
+    assert.equal(world.current, 'MY_F0026');
+    assert.deepEqual(world.photos.map((photo) => photo.content_id), ['MY_F0026']);
+  });
+
+  it("deletes only the TV's own photos", async () => {
+    const { controller, world } = setup(FRAME, { artMode: true, current: 'SAM-S0397', photos: [...photos] });
+    await controller.poll();
+    await assert.rejects(controller.deletePhoto('SAM-S0397'), /art.out_of_date/);
+    await assert.rejects(controller.deletePhoto('MY_F9999'), /art.out_of_date/);
+    assert.equal(world.photos.length, 2);
+  });
+
+  it("never deletes Samsung's own art, bought or given, even when it sits in My Photos", async () => {
+    const { controller, world } = setup(FRAME, { photos: [...photos, { content_id: 'SAM-F0103', image_date: '' }] });
+    await controller.poll();
+    await controller.artGallery();
+    await assert.rejects(controller.deletePhoto('SAM-F0103'), /art.out_of_date/);
+    assert.equal(world.photos.length, 3);
   });
 });

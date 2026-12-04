@@ -4,6 +4,7 @@
 import type Homey from 'homey';
 
 import type { ArtSetting, Artwork, SamsungTv, TvApp } from './SamsungTv.mts';
+import { isOwnUpload, MESSAGE_IMAGE_DATE } from './TvController.mts';
 import type { ScreenMode, TvController } from './TvController.mts';
 
 /** What a card's handler works on; the Homey device provides it. */
@@ -106,7 +107,12 @@ export const actions: Readonly<Record<string, FlowAction>> = {
   turn_on_in_mode: ({ controller }, args) => controller.turnOn(text(args, 'mode') as ScreenMode),
   set_art_mode: ({ controller }, args) => controller.setArtMode(args['mode'] === 'on'),
   select_artwork: ({ tv }, args) => tv.selectArtwork(chosen(args, 'artwork').id),
-  delete_artwork: ({ tv }, args) => tv.deleteArtwork(chosen(args, 'artwork').id),
+  // only the person's own uploads: Samsung's art, bought or given, is never deleted
+  async delete_artwork({ tv, controller }, args) {
+    const id = chosen(args, 'photo').id;
+    if (!isOwnUpload(id)) throw new Error(controller.translate('art.samsung_kept'));
+    await tv.deleteArtwork(id);
+  },
 
   async show_next_artwork(context, args) {
     const artworks = await context.tv.artworks(text(args, 'category'));
@@ -158,6 +164,15 @@ export const autocompletes: Readonly<Record<string, Autocomplete>> = {
     return apps
       .filter((app) => app.name.toLowerCase().includes(query.toLowerCase()))
       .map((app) => ({ name: app.name, id: app.id, type: app.type }));
+  },
+
+  /** The person's own uploads, the only art a Flow may delete. */
+  async photo({ tv }, query) {
+    const artworks = await tv.artworks(null);
+    return [...new Set(artworks.filter((artwork) => isOwnUpload(artwork.content_id) && artwork.image_date !== MESSAGE_IMAGE_DATE)
+      .map((artwork) => artwork.content_id))]
+      .filter((id) => id.toLowerCase().includes(query.toLowerCase()))
+      .map((id) => ({ name: id, id }));
   },
 
   async artwork({ tv }, query) {

@@ -47,7 +47,7 @@
     "tv_off": "Włącz telewizor, aby zobaczyć jego dzieła.",
     "no_tv": "Wybierz telewizor w ustawieniach widżetu.",
     "out_of_date": "Sztuka na telewizorze się zmieniła; tak wygląda teraz.",
-    "settings": "Tryb sztuki",
+    "settings": "Ustawienia trybu sztuki",
     "matte": "Passe-partout",
     "matte_colour": "Kolor passe-partout",
     "filter": "Filtr",
@@ -115,6 +115,13 @@
       "720": "12 godzin",
       "1440": "1 dzień",
       "10080": "7 dni"
-    }
+    },
+    "delete": "Usuń zdjęcie",
+    "delete_confirm": "Dotknij ponownie, aby usunąć",
+    "samsung_kept": "Sztuki od Samsunga nie można usunąć z Homey.",
+    "favourite": "Ulubione",
+    "choose": "Wybierz",
+    "art_silent": "Sztuka na telewizorze nie odpowiada. Ponowne uruchomienie telewizora to naprawi.",
+    "layout_kept": "Układ pozostaje przy zdjęciu."
   }
 }

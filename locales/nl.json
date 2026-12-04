@@ -47,7 +47,7 @@
     "tv_off": "Zet de tv aan om de kunst te zien.",
     "no_tv": "Kies een tv in de instellingen van de widget.",
     "out_of_date": "De kunst op de tv is gewijzigd; zo is het nu.",
-    "settings": "Kunstmodus",
+    "settings": "Instellingen voor kunstmodus",
     "matte": "Passe-partout",
     "matte_colour": "Kleur passe-partout",
     "filter": "Filter",
@@ -115,6 +115,13 @@
       "720": "12 uur",
       "1440": "1 dag",
       "10080": "7 dagen"
-    }
+    },
+    "delete": "Foto verwijderen",
+    "delete_confirm": "Tik nogmaals om te verwijderen",
+    "samsung_kept": "Kunst van Samsung kan niet vanuit Homey worden verwijderd.",
+    "favourite": "Favoriet",
+    "choose": "Selecteren",
+    "art_silent": "De kunst van de tv reageert niet. Herstart de tv om dit op te lossen.",
+    "layout_kept": "Een lay-out blijft bij de foto."
   }
 }

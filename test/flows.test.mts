@@ -231,8 +231,8 @@ describe('art cards', () => {
     const { context, fake } = setup();
     fake.artReply = (sent) => ({
       content_list: sent['category'] === 'MY-C0002'
-        ? '[{"content_id":"MY-F0001","width":3840,"height":2160,"image_date":"2026:12:03 10:00:00"}]'
-        : '[{"content_id":"SAM-S0397"}]',
+        ? '[{"content_id":"MY-F0001","category_id":"MY-C0002","width":3840,"height":2160,"image_date":"2026:12:03 10:00:00"}]'
+        : '[{"content_id":"SAM-S0397","category_id":"MY-C0004"}]',
     });
     assert.deepEqual(await autocompletes['artwork']?.(context, ''), [
       { name: 'MY-F0001', description: '3840 × 2160, 2026:12:03 10:00:00', id: 'MY-F0001' },
@@ -243,7 +243,7 @@ describe('art cards', () => {
   it('shows the next artwork in a category, and wraps around at the end', async () => {
     const { context, fake, request } = setup();
     fake.artReply = (sent) => (sent['request'] === 'get_content_list'
-      ? { content_list: '[{"content_id":"A"},{"content_id":"B"}]' }
+      ? { content_list: '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"}]' }
       : { content_id: 'B' });
     await run('show_next_artwork', context, { direction: 'next', category: 'MY-C0002' });
     assert.equal(request('select_image')['content_id'], 'A');
@@ -253,7 +253,7 @@ describe('art cards', () => {
   it('shows the previous artwork', async () => {
     const { context, fake, request } = setup();
     fake.artReply = (sent) => (sent['request'] === 'get_content_list'
-      ? { content_list: '[{"content_id":"A"},{"content_id":"B"},{"content_id":"C"}]' }
+      ? { content_list: '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"},{"content_id":"C","category_id":"MY-C0002"}]' }
       : { content_id: 'C' });
     await run('show_next_artwork', context, { direction: 'previous', category: 'MY-C0002' });
     assert.equal(request('select_image')['content_id'], 'B');
@@ -262,7 +262,7 @@ describe('art cards', () => {
   it('shows a random artwork other than the one on show', async () => {
     const { context, fake, request } = setup();
     fake.artReply = (sent) => (sent['request'] === 'get_content_list'
-      ? { content_list: '[{"content_id":"A"},{"content_id":"B"}]' }
+      ? { content_list: '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"}]' }
       : { content_id: 'A' });
     await run('show_next_artwork', context, { direction: 'random', category: 'MY-C0002' });
     assert.equal(request('select_image')['content_id'], 'B');
@@ -347,10 +347,29 @@ describe('art cards', () => {
     assert.equal(request('change_favorite')['status'], 'on');
   });
 
-  it('deletes the artwork chosen from autocomplete', async () => {
+  it('deletes the photo chosen from autocomplete', async () => {
     const { context, request } = setup();
-    await run('delete_artwork', context, { artwork: { id: 'MY-F0009' } });
+    await run('delete_artwork', context, { photo: { id: 'MY-F0009' } });
     assert.deepEqual(request('delete_image_list')['content_id_list'], [{ content_id: 'MY-F0009' }]);
+  });
+
+  it("never deletes Samsung's art, and offers only the person's own uploads for deleting", async () => {
+    const { context, fake } = setup();
+    fake.artReply = () => ({ content_list: JSON.stringify([
+      { content_id: 'MY_F0026', category_id: 'MY-C0002' },
+      { content_id: 'SAM-S0397', category_id: 'MY-C0004' },
+    ]) });
+    await assert.rejects(run('delete_artwork', context, { photo: { id: 'SAM-S0397' } }), /art.samsung_kept/);
+    assert.ok(!fake.artRequests.some((request) => request['request'] === 'delete_image_list'));
+    assert.deepEqual((await autocompletes['photo']?.(context, ''))?.map((item) => item.id), ['MY_F0026']);
+  });
+
+  it('offers no layout passepartout on the matte cards, as the TV keeps one on a photo for good', () => {
+    for (const id of ['set_matte', 'upload_artwork']) {
+      const card = manifest.actions.find((one) => one.id === id) as unknown as { args: { name: string; values?: { id: string }[] }[] };
+      const types = card.args.find((arg) => arg.name === 'matte_type')?.values?.map((value) => value.id) ?? [];
+      assert.deepEqual(types, ['none', 'modernthin', 'modern', 'modernwide', 'flexible', 'shadowbox'], id);
+    }
   });
 
   it('sets each art setting under its own request name', async () => {

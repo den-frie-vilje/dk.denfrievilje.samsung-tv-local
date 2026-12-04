@@ -47,7 +47,7 @@
     "tv_off": "Schalten Sie den TV ein, um seine Kunst zu sehen.",
     "no_tv": "Wählen Sie einen TV in den Einstellungen des Widgets.",
     "out_of_date": "Die Kunst auf dem TV hat sich geändert; so ist es jetzt.",
-    "settings": "Kunstmodus",
+    "settings": "Einstellungen für den Kunstmodus",
     "matte": "Passepartout",
     "matte_colour": "Passepartoutfarbe",
     "filter": "Filter",
@@ -115,6 +115,13 @@
       "720": "12 Stunden",
       "1440": "1 Tag",
       "10080": "7 Tage"
-    }
+    },
+    "delete": "Foto löschen",
+    "delete_confirm": "Zum Löschen erneut tippen",
+    "samsung_kept": "Kunst von Samsung kann nicht über Homey gelöscht werden.",
+    "favourite": "Favorit",
+    "choose": "Auswählen",
+    "art_silent": "Die Kunst des TV antwortet nicht. Ein Neustart des TV behebt das.",
+    "layout_kept": "Ein Layout bleibt beim Foto."
   }
 }

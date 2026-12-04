@@ -47,7 +47,7 @@
     "tv_off": "Tænd TV'et for at se dets kunst.",
     "no_tv": "Vælg et TV i widgetens indstillinger.",
     "out_of_date": "Kunsten på TV'et er ændret; sådan ser den ud nu.",
-    "settings": "Kunsttilstand",
+    "settings": "Indstillinger for kunsttilstand",
     "matte": "Passepartout",
     "matte_colour": "Passepartoutfarve",
     "filter": "Filter",
@@ -115,6 +115,13 @@
       "720": "12 timer",
       "1440": "1 dag",
       "10080": "7 dage"
-    }
+    },
+    "delete": "Slet foto",
+    "delete_confirm": "Tryk igen for at slette",
+    "samsung_kept": "Kunst fra Samsung kan ikke slettes fra Homey.",
+    "favourite": "Favorit",
+    "choose": "Vælg",
+    "art_silent": "TV'ets kunst svarer ikke. En genstart af TV'et får den tilbage.",
+    "layout_kept": "Et layout bliver på sit foto."
   }
 }

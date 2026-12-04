@@ -142,13 +142,19 @@ export const SLIDESHOW_MINUTES: readonly number[] = [0, 15, 60, 720, 1440, 10080
 export const SLIDESHOW_CATEGORIES: readonly string[] = ['MY-C0002', 'MY-C0004'];
 export const MOTION_TIMERS: readonly string[] = ['off', '5', '15', '30', '60', '120', '240'];
 export const MOTION_SENSITIVITIES: readonly string[] = ['1', '2', '3'];
+/**
+ * Passepartouts for several photos composed into one. On one photo a 2022 Frame keeps them for good: change_matte
+ * then changes only their colour, so they are not offered for a single photo (docs/protocol.md).
+ */
+export const LAYOUT_MATTES: readonly string[] = ['panoramic', 'triptych', 'mix', 'squares'];
 
 /** The art widget's view of a Frame: its own photos, the artwork on show, and what can be set. */
 export interface ArtGallery {
   readonly artMode: boolean;
   readonly current: { readonly id: string; readonly matte: string };
-  readonly photos: readonly string[];
-  readonly mattes: { readonly types: readonly string[]; readonly colours: readonly string[] };
+  /** The person's own uploads first, then Samsung's pieces; only Samsung's can be favourites on a 2022 Frame. */
+  readonly pieces: readonly { readonly id: string; readonly own: boolean; readonly matte: string; readonly favourite: boolean }[];
+  readonly mattes: { readonly types: readonly string[]; readonly colours: readonly string[]; readonly swatches: Readonly<Record<string, string>> };
   readonly filters: readonly string[];
   readonly options: {
     readonly colourTemperature: number;
@@ -157,6 +163,11 @@ export interface ArtGallery {
     readonly brightnessSensor: boolean;
     readonly slideshow: Slideshow;
   };
+}
+
+/** The person's own uploads carry MY_F… (MY-F… on older Frames); Samsung's own art carries SAM-…. */
+export function isOwnUpload(contentId: string): boolean {
+  return /^MY[_-]F/.test(contentId);
 }
 
 /** How long a look at the TV's apps is shared. */
@@ -178,7 +189,11 @@ export class TvController {
   /** Whether message leftovers were cleared since the TV last came on, and the message on show now. */
   private swept = false;
   /** The artworks, mattes and filters the TV last listed for the art widget; requests are checked against them. */
-  private gallery: { artworks: Set<string>; mattes: ArtGallery['mattes']; filters: readonly string[] } | null = null;
+  private gallery: {
+    artworks: Set<string>; photos: string[]; mattes: ArtGallery['mattes']; filters: readonly string[];
+    /** The layout passepartout each photo carries, if any: its colour can change, its layout cannot. */
+    layouts: Map<string, string>;
+  } | null = null;
   private readonly thumbnails = new Map<string, string>();
   /** The TV refused the permission Homey holds; the device stays unavailable until Repair asks again. */
   private refused = false;
@@ -560,15 +575,41 @@ export class TvController {
   // --- The art widget: a Frame's own photos, the artwork on show and what can be set ---
 
   async artGallery(): Promise<ArtGallery> {
-    const [current, photos, mattes, filters, settings, slideshow] = await Promise.all([
-      this.tv.currentArtwork(), this.tv.artworks(MY_PHOTOS), this.tv.mattes(), this.tv.photoFilters(), this.tv.artSettings(), this.tv.slideshow(),
-    ]);
-    const own = [...new Set(photos.filter((photo) => photo.image_date !== MESSAGE_IMAGE_DATE).map((photo) => photo.content_id))];
-    this.gallery = { artworks: new Set([...own, current.content_id]), mattes, filters };
+    const [current, everything, mattes, filters, settings, slideshow] = await Promise.all([
+      this.tv.currentArtwork(), this.tv.artworks(null), this.tv.mattes(), this.tv.photoFilters(), this.tv.artSettings(), this.tv.slideshow(),
+    ]).catch(async () => {
+      // the TV off, or its art service silent, as a 2022 Frame's can be after a wake (docs/protocol.md)
+      const on = await this.tv.info().then((info) => derivePowerState(info, null) === 'tv', () => false);
+      throw new Error(this.options.translate(on ? 'art.art_silent' : 'art.tv_off'));
+    });
+    // the TV lists a piece once per category it is in: favourites (MY-C0004) once more
+    const favourites = new Set(everything.filter((artwork) => artwork.category_id === 'MY-C0004').map((artwork) => artwork.content_id));
+    const listed = new Map<string, Artwork>();
+    for (const artwork of everything) {
+      if (artwork.image_date === MESSAGE_IMAGE_DATE || artwork.category_id === 'MY-C0004' && listed.has(artwork.content_id)) continue;
+      if (!listed.has(artwork.content_id) || !listed.get(artwork.content_id)?.matte_id) listed.set(artwork.content_id, artwork);
+    }
+    const ordered = [...listed.values()].sort((a, b) => Number(isOwnUpload(b.content_id)) - Number(isOwnUpload(a.content_id)));
+    const pieces = ordered.map((artwork) => ({
+      id: artwork.content_id,
+      own: isOwnUpload(artwork.content_id),
+      matte: (artwork.content_id === current.content_id ? current.matte_id : artwork.matte_id) || 'none',
+      favourite: favourites.has(artwork.content_id),
+    }));
+    const own = pieces.filter((piece) => piece.own).map((piece) => piece.id);
+    mattes.types = mattes.types.filter((type) => !LAYOUT_MATTES.includes(type));
+    const layoutOf = (matte: string | undefined) => LAYOUT_MATTES.find((type) => matte?.toLowerCase().startsWith(`${type}_`));
+    const layouts = new Map(pieces.flatMap((piece) => {
+      const layout = layoutOf(piece.matte);
+      return layout ? [[piece.id, layout] as const] : [];
+    }));
+    const currentLayout = layoutOf(current.matte_id);
+    if (currentLayout) layouts.set(current.content_id, currentLayout);
+    this.gallery = { artworks: new Set([...pieces.map((piece) => piece.id), current.content_id]), photos: own, mattes, filters, layouts };
     return {
       artMode: this.state === 'art',
-      current: { id: current.content_id, matte: current.matte_id ?? 'none' },
-      photos: own,
+      current: { id: current.content_id, matte: current.matte_id || 'none' },
+      pieces,
       mattes,
       filters,
       options: {
@@ -602,7 +643,8 @@ export class TvController {
     const gallery = this.gallery as NonNullable<typeof this.gallery>;
     if (look.matte !== undefined) {
       const [type, colour] = typeof look.matte === 'string' ? look.matte.split('_') : [];
-      const fits = look.matte === 'none' || (gallery.mattes.types.includes(type ?? '') && type !== 'none' && gallery.mattes.colours.includes(colour ?? ''));
+      const offered = gallery.mattes.types.includes(type ?? '') || gallery.layouts.get(artwork) === type;
+      const fits = look.matte === 'none' || (offered && type !== 'none' && gallery.mattes.colours.includes(colour ?? ''));
       if (!fits) throw this.outOfDate();
       await this.tv.setMatte(artwork, look.matte as string);
     }
@@ -610,6 +652,9 @@ export class TvController {
       if (typeof look.filter !== 'string' || !gallery.filters.includes(look.filter)) throw this.outOfDate();
       await this.tv.setPhotoFilter(artwork, look.filter);
     }
+    // the TV keeps the new look but redraws the artwork on show only when it is selected again, as
+    // samsung-frame-connect's setMatte does after change_matte
+    if ((await this.tv.currentArtwork()).content_id === artwork) await this.tv.selectArtwork(artwork, this.state === 'art');
   }
 
   async setArtOption(key: unknown, value: unknown): Promise<void> {
@@ -634,6 +679,31 @@ export class TvController {
     this.gallery?.artworks.add(id);
     await this.tv.selectArtwork(id, this.state === 'art');
     return id;
+  }
+
+  /**
+   * Deletes one of the person's own uploads (MY_F… or MY-F…); one on show first makes way for another of their photos.
+   * Samsung's own art (SAM-…), bought or given, is never deleted, even when it sits in My Photos.
+   */
+  async deletePhoto(id: unknown): Promise<void> {
+    if (!this.gallery) await this.artGallery();
+    const photos = this.gallery?.photos ?? [];
+    if (typeof id !== 'string' || !photos.includes(id) || !isOwnUpload(id)) throw this.outOfDate();
+    if ((await this.tv.currentArtwork()).content_id === id) {
+      const other = photos.find((photo) => photo !== id);
+      if (other) await this.tv.selectArtwork(other, this.state === 'art');
+    }
+    await this.tv.deleteArtwork(id);
+    this.gallery?.artworks.delete(id);
+    this.gallery?.photos.splice(photos.indexOf(id), 1);
+    this.thumbnails.delete(id);
+  }
+
+  /** Marks one of Samsung's pieces as a favourite, or not; a 2022 Frame refuses favourites on the person's own photos. */
+  async setArtFavourite(id: unknown, favourite: unknown): Promise<void> {
+    const artwork = await this.listedArtwork(id);
+    if (isOwnUpload(artwork) || typeof favourite !== 'boolean') throw this.outOfDate();
+    await this.tv.setFavourite(artwork, favourite);
   }
 
   private async listedArtwork(id: unknown): Promise<string> {

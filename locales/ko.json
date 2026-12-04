@@ -47,7 +47,7 @@
     "tv_off": "아트를 보려면 TV를 켜세요.",
     "no_tv": "위젯 설정에서 TV를 선택하세요.",
     "out_of_date": "TV의 아트가 바뀌었습니다. 지금 상태입니다.",
-    "settings": "아트 모드",
+    "settings": "아트 모드 설정",
     "matte": "매트",
     "matte_colour": "매트 색상",
     "filter": "필터",
@@ -115,6 +115,13 @@
       "720": "12시간",
       "1440": "1일",
       "10080": "7일"
-    }
+    },
+    "delete": "사진 삭제",
+    "delete_confirm": "삭제하려면 다시 탭하세요",
+    "samsung_kept": "Samsung 아트는 Homey에서 삭제할 수 없습니다.",
+    "favourite": "즐겨찾기",
+    "choose": "선택",
+    "art_silent": "TV의 아트가 응답하지 않습니다. TV를 다시 시작하면 돌아옵니다.",
+    "layout_kept": "레이아웃은 사진과 함께 유지됩니다."
   }
 }

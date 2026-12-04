@@ -332,8 +332,18 @@ describe('art requests', () => {
     fake.artReply = (request) => (request['request'] === 'get_matte_list'
       ? { matte_type_list: '[{"matte_type":"none"},{"matte_type":"modern"}]', matte_color_list: '[{"color":"black","R":34,"G":34,"B":33},{"color":"polar","R":232,"G":230,"B":231}]' }
       : { filter_list: '[{"filter_id":"None"},{"filter_id":"Aqua"}]' });
-    assert.deepEqual(await tv.mattes(), { types: ['none', 'modern'], colours: ['black', 'polar'] });
+    assert.deepEqual(await tv.mattes(), { types: ['none', 'modern'], colours: ['black', 'polar'], swatches: { black: '#222221', polar: '#e8e6e7' } });
     assert.deepEqual(await tv.photoFilters(), ['None', 'Aqua']);
+  });
+
+  it("lists one category's art, as the TV answers with everything whatever category is asked for", async () => {
+    const { tv, fake } = setup();
+    fake.artReply = () => ({ content_list: JSON.stringify([
+      { content_id: 'MY_F0026', category_id: 'MY-C0002' },
+      { content_id: 'SAM-F0103', category_id: 'MY-C0008' },
+    ]) });
+    assert.deepEqual((await tv.artworks('MY-C0002')).map((artwork) => artwork.content_id), ['MY_F0026']);
+    assert.deepEqual((await tv.artworks(null)).map((artwork) => artwork.content_id), ['MY_F0026', 'SAM-F0103']);
   });
 
   it('reads the slideshow, off or every so many minutes, in order or shuffled', async () => {

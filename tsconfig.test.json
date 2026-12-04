@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true },
-  "include": ["app.mts", "api.mts", "lib/**/*.mts", "drivers/**/*.mts", "test/**/*.mts"]
+  "include": ["app.mts", "api.mts", "lib/**/*.mts", "drivers/**/*.mts", "widgets/**/*.mts", "test/**/*.mts"]
 }

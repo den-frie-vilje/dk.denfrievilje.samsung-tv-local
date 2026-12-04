@@ -47,7 +47,7 @@
     "tv_off": "Slå på TV:n för att se dess konst.",
     "no_tv": "Välj en TV i widgetens inställningar.",
     "out_of_date": "Konsten på TV:n har ändrats; så här ser den ut nu.",
-    "settings": "Konstläge",
+    "settings": "Inställningar för konstläge",
     "matte": "Passepartout",
     "matte_colour": "Passepartoutfärg",
     "filter": "Filter",
@@ -115,6 +115,13 @@
       "720": "12 timmar",
       "1440": "1 dag",
       "10080": "7 dagar"
-    }
+    },
+    "delete": "Radera foto",
+    "delete_confirm": "Tryck igen för att radera",
+    "samsung_kept": "Konst från Samsung kan inte raderas från Homey.",
+    "favourite": "Favorit",
+    "choose": "Välj",
+    "art_silent": "TV:ns konst svarar inte. En omstart av TV:n får tillbaka den.",
+    "layout_kept": "En layout stannar med sitt foto."
   }
 }

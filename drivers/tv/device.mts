@@ -139,6 +139,8 @@ export default class TvDevice extends Homey.Device implements FlowContext {
 
   private onArtworkChanged(artwork: Artwork, changed: boolean): void {
     this.artworkImage?.update().catch(this.error);
+    // the art widget follows the TV, as Athom's Gallery app tells its widget (app.js, homey.api.realtime)
+    this.homey.api.realtime('art', { device: this.getId(), id: artwork.content_id }).catch(this.error);
     if (!changed) return;
     this.homey.flow.getDeviceTriggerCard('artwork_changed')
       .trigger(this, { content_id: artwork.content_id, ...(this.artworkImage ? { artwork: this.artworkImage } : {}) })

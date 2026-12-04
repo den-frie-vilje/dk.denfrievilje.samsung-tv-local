@@ -43,18 +43,18 @@
     "add_photo": "Add photo",
     "adding": "Adding the photo…",
     "slideshow": "Change artwork",
-    "motion_timer": "Motion timer",
+    "motion_timer": "Sleep after",
     "tv_off": "Turn the TV on to see its art.",
     "no_tv": "Choose a TV in the widget's settings.",
     "out_of_date": "The art on the TV has changed; this is how it is now.",
-    "settings": "Art mode",
-    "matte": "Matte",
-    "matte_colour": "Matte colour",
+    "settings": "Art mode settings",
+    "matte": "Mount",
+    "matte_colour": "Mount colour",
     "filter": "Filter",
-    "colour_temperature": "Colour temperature",
+    "colour_temperature": "Colour tone",
     "collection": "Collection",
     "shuffle": "Shuffle",
-    "sensitivity": "Sensitivity",
+    "sensitivity": "Motion detector sensitivity",
     "brightness_sensor": "Brightness sensor",
     "matte_types": {
       "none": "None",
@@ -115,6 +115,13 @@
       "720": "12 hours",
       "1440": "1 day",
       "10080": "7 days"
-    }
+    },
+    "delete": "Delete photo",
+    "delete_confirm": "Tap again to delete",
+    "samsung_kept": "Art from Samsung can't be deleted from Homey.",
+    "favourite": "Favourite",
+    "choose": "Select",
+    "art_silent": "The TV's art is not answering. Restarting the TV brings it back.",
+    "layout_kept": "A layout stays with its photo."
   }
 }

@@ -500,9 +500,15 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return true;
   }
 
+  /**
+   * The art the TV holds, or one category's: MY-C0002 the person's photos, MY-C0004 favourites, MY-C0008 Samsung's.
+   * The TV answers with everything whatever category is asked for, so the list is filtered here, as NickWaterton's
+   * samsung-tv-ws-api does (art.py, available()).
+   */
   async artworks(category: string | null = null): Promise<Artwork[]> {
     const reply = await this.art('get_content_list', { category }, 15_000);
-    return parseNested(reply['content_list']) as Artwork[];
+    const artworks = parseNested(reply['content_list']) as Artwork[];
+    return category ? artworks.filter((artwork) => artwork.category_id === category) : artworks;
   }
 
   async currentArtwork(): Promise<Artwork> {
@@ -525,12 +531,15 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     await this.art('set_photo_filter', { content_id: contentId, filter_id: filter });
   }
 
-  /** The matte types and colours the TV offers; a matte id is `<type>_<colour>`, or `none`. */
-  async mattes(): Promise<{ types: string[]; colours: string[] }> {
+  /** The matte types and colours the TV offers, each colour with its swatch; a matte id is `<type>_<colour>`, or `none`. */
+  async mattes(): Promise<{ types: string[]; colours: string[]; swatches: Record<string, string> }> {
     const reply = await this.art('get_matte_list');
+    const colours = parseNested(reply['matte_color_list']) as { color: string; R?: number; G?: number; B?: number }[];
+    const hex = (value: number | undefined) => Math.max(0, Math.min(255, Math.round(value ?? 0))).toString(16).padStart(2, '0');
     return {
       types: (parseNested(reply['matte_type_list']) as { matte_type: string }[]).map((matte) => matte.matte_type),
-      colours: (parseNested(reply['matte_color_list']) as { color: string }[]).map((colour) => colour.color),
+      colours: colours.map((colour) => colour.color),
+      swatches: Object.fromEntries(colours.map((colour) => [colour.color, `#${hex(colour.R)}${hex(colour.G)}${hex(colour.B)}`])),
     };
   }
 

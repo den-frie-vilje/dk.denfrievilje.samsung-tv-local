@@ -13,7 +13,7 @@ cards, nothing more.
 | Any Tizen TV with the remote websocket (2016 and later) | On and off, volume and channel keys, remote key cards, text entry, apps, a web page in the browser |
 | A UPnP media renderer | Cards to play a media address (video, live HLS stream or picture) and to stop it, and to show a message for some seconds: drawn as a picture on the Homey, or shown as an artwork on a Frame in art mode |
 | UPnP volume | A volume slider and mute, with their state |
-| The Frame's art mode | Art mode, art brightness, the artwork on show as the device's image, and the art cards: show, add, delete, matte, photo filter, favourite, slideshow, sensors |
+| The Frame's art mode | Art mode, art brightness, the artwork on show as the device's image, and the art cards: show, add, delete, mount, photo filter, favourite, slideshow, sensors |
 | IP Control switched on | Input selection with its state, and a reliable power on and off |
 
 Where Homey has a system capability the app uses it (`onoff`, `volume_set`, `volume_mute`,
