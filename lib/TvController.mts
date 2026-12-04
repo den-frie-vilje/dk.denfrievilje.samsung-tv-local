@@ -576,26 +576,34 @@ export class TvController {
 
   // --- Messages: a TV has no overlay, so a message replaces the picture for a while ---
 
-  /** Shows the message, and says whether it went up: a TV that is off is left alone, as nobody would see it. */
-  async showMessage(text: string, seconds: number): Promise<boolean> {
-    if (!(await this.powered())) return false;
+  /**
+   * Shows the message, and says whether it went up. A TV that is off is left alone, as nobody would see it,
+   * unless `wake` asks for it: a Frame then comes on into art and shows the message as an artwork, another
+   * TV comes on as it was, and either goes back to standby afterwards if the message is still what it shows.
+   */
+  async showMessage(text: string, seconds: number, wake = false): Promise<boolean> {
+    const woken = !(await this.powered());
+    if (woken && !wake) return false;
+    if (woken) await this.reach(this.has('art_mode') ? { to: 'art' } : { to: 'on' });
     const artMode = this.has('art_mode') && await this.tv.artMode().catch(() => false);
     const png = await this.options.drawMessage(text);
     if (artMode) {
-      await this.showMessageAsArt(png, seconds);
+      await this.showMessageAsArt(png, seconds, woken);
       return true;
     }
     const url = await this.options.publish(png, 'image/png', 'png', seconds * 1000 + MESSAGE_GRACE);
     await this.tv.playUrl(url, { mimeType: 'image/png', title: text });
     this.options.later(seconds * 1000, async () => {
       // only if the message is still up: by now the TV may play something else
-      if (await this.tv.currentMediaUrl().catch(() => null) === url) await this.tv.stopPlayback();
+      if (await this.tv.currentMediaUrl().catch(() => null) !== url) return;
+      await this.tv.stopPlayback();
+      if (woken) await this.reach({ to: 'standby' });
     });
     return true;
   }
 
   /** A Frame in art mode shows the message as an artwork, and the artwork before it afterwards. */
-  private async showMessageAsArt(png: Buffer, seconds: number): Promise<void> {
+  private async showMessageAsArt(png: Buffer, seconds: number, woken = false): Promise<void> {
     const previous = await this.tv.currentArtwork();
     // kept in the device's store, so a sweep after a restart can bring it back
     await this.host.setStoreValue('artBeforeMessage', previous.content_id);
@@ -604,9 +612,13 @@ export class TvController {
     await this.tv.selectArtwork(message);
     this.options.later(seconds * 1000, async () => {
       this.messageOnShow = null;
+      // a TV turned on for the message goes back to standby, unless someone has taken it over meanwhile
+      const untouched = woken && await this.tv.artMode().catch(() => false)
+        && (await this.tv.currentArtwork().catch(() => null))?.content_id === message;
       await this.tv.selectArtwork(previous.content_id);
       await this.tv.deleteArtwork(message);
       await this.host.setStoreValue('artBeforeMessage', null);
+      if (untouched) await this.reach({ to: 'standby' });
     });
   }
 

@@ -101,7 +101,7 @@ export const actions: Readonly<Record<string, FlowAction>> = {
 
   async show_message({ controller }, args) {
     const seconds = Number(args['seconds']);
-    await controller.showMessage(text(args, 'text'), Math.min(Math.max(Number.isFinite(seconds) ? seconds : 10, 3), 600));
+    await controller.showMessage(text(args, 'text'), Math.min(Math.max(Number.isFinite(seconds) ? seconds : 10, 3), 600), args['wake'] === true);
   },
 
   turn_on_in_mode: ({ controller }, args) => controller.turnOn(text(args, 'mode') as ScreenMode),

@@ -796,6 +796,39 @@ describe('messages', () => {
     assert.equal(mediaUrl(fake), '');
   });
 
+  it('turns a Frame in standby on into art for the message when asked, and back to standby after it', async () => {
+    const { controller, pending, fake, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    const artReply = fake.artReply;
+    fake.artReply = (request) => (request['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : artReply(request));
+    const shown = controller.showMessage('Godnat', 10, true);
+    await until(() => fake.sentFiles.length > 0, 'the message upload');
+    fake.sockets.find((socket) => socket.url.includes('art-app'))?.receiveArt({ event: 'image_added', content_id: 'MY_F0099' });
+    assert.equal(await shown, true);
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, true);
+    assert.equal(world.current, 'MY_F0099');
+    await pending[0]?.();
+    assert.equal(world.current, 'MY-F0001');
+    assert.equal(world.power, 'standby');
+  });
+
+  it('leaves a TV it turned on for a message on, when someone took it over meanwhile', async () => {
+    const { controller, pending, fake, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    const artReply = fake.artReply;
+    fake.artReply = (request) => (request['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : artReply(request));
+    const shown = controller.showMessage('Godnat', 10, true);
+    await until(() => fake.sentFiles.length > 0, 'the message upload');
+    fake.sockets.find((socket) => socket.url.includes('art-app'))?.receiveArt({ event: 'image_added', content_id: 'MY_F0099' });
+    await shown;
+    world.artMode = false;
+    await pending[0]?.();
+    assert.equal(world.power, 'on');
+  });
+
   it('shows the message as a picture on a TV that shows television, for as long as asked', async () => {
     const { controller, published, pending, fake } = setup(FRAME);
     assert.equal(await controller.showMessage('Godnat', 10), true);

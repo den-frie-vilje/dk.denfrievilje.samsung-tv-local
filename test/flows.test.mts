@@ -216,12 +216,12 @@ describe('media cards', () => {
 describe('message card', () => {
   it('shows the message for the seconds asked, within sensible bounds', async () => {
     const { context, controller } = setup();
-    const shown: [string, number][] = [];
-    controller.showMessage = async (text: string, seconds: number) => { shown.push([text, seconds]); return true; };
+    const shown: [string, number, boolean][] = [];
+    controller.showMessage = async (text: string, seconds: number, wake = false) => { shown.push([text, seconds, wake]); return true; };
     await run('show_message', context, { text: 'Godnat', seconds: 10 });
-    await run('show_message', context, { text: 'Kort', seconds: 0 });
-    await run('show_message', context, { text: 'Lang', seconds: 99999 });
-    assert.deepEqual(shown, [['Godnat', 10], ['Kort', 3], ['Lang', 600]]);
+    await run('show_message', context, { text: 'Kort', seconds: 0, wake: false });
+    await run('show_message', context, { text: 'Lang', seconds: 99999, wake: true });
+    assert.deepEqual(shown, [['Godnat', 10, false], ['Kort', 3, false], ['Lang', 600, true]]);
   });
 });
 

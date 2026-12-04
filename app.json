@@ -1754,34 +1754,34 @@
           "ar": "عرض رسالة..."
         },
         "titleFormatted": {
-          "en": "Show [[text]] for [[seconds]] seconds",
-          "nl": "Toon [[text]] gedurende [[seconds]] seconden",
-          "de": "[[text]] für [[seconds]] Sekunden anzeigen",
-          "fr": "Afficher [[text]] pendant [[seconds]] secondes",
-          "it": "Mostra [[text]] per [[seconds]] secondi",
-          "sv": "Visa [[text]] i [[seconds]] sekunder",
-          "no": "Vis [[text]] i [[seconds]] sekunder",
-          "es": "Mostrar [[text]] durante [[seconds]] segundos",
-          "da": "Vis [[text]] i [[seconds]] sekunder",
-          "ru": "Показать [[text]] на [[seconds]] сек.",
-          "pl": "Wyświetl [[text]] przez [[seconds]] s",
-          "ko": "[[seconds]]초 동안 [[text]] 표시",
-          "ar": "عرض [[text]] لمدة [[seconds]] ثانية"
+          "en": "Show [[text]] for [[seconds]] seconds, turn the TV on for it: [[wake]]",
+          "nl": "Toon [[text]] gedurende [[seconds]] seconden, tv ervoor aanzetten: [[wake]]",
+          "de": "[[text]] für [[seconds]] Sekunden anzeigen, TV dafür einschalten: [[wake]]",
+          "fr": "Afficher [[text]] pendant [[seconds]] secondes, allumer la TV pour l'afficher : [[wake]]",
+          "it": "Mostra [[text]] per [[seconds]] secondi, accendi la TV per mostrarlo: [[wake]]",
+          "sv": "Visa [[text]] i [[seconds]] sekunder, slå på TV:n för det: [[wake]]",
+          "no": "Vis [[text]] i [[seconds]] sekunder, slå på TV-en for den: [[wake]]",
+          "es": "Mostrar [[text]] durante [[seconds]] segundos, encender la TV para mostrarlo: [[wake]]",
+          "da": "Vis [[text]] i [[seconds]] sekunder, tænd TV'et til den: [[wake]]",
+          "ru": "Показать [[text]] на [[seconds]] сек., включить телевизор для него: [[wake]]",
+          "pl": "Wyświetl [[text]] przez [[seconds]] s, włącz telewizor na czas komunikatu: [[wake]]",
+          "ko": "[[seconds]]초 동안 [[text]] 표시, 메시지를 위해 TV 켜기: [[wake]]",
+          "ar": "عرض [[text]] لمدة [[seconds]] ثانية، تشغيل التلفزيون لعرضها: [[wake]]"
         },
         "hint": {
-          "en": "The message replaces what the TV shows while it is up; on a Frame in art mode it shows as an artwork. A TV that is off stays off.",
-          "nl": "Het bericht vervangt wat de tv toont zolang het in beeld is; op The Frame in kunstmodus verschijnt het als kunstwerk. Een tv die uit staat, blijft uit.",
-          "de": "Die Nachricht ersetzt, was der TV zeigt, solange sie zu sehen ist; auf The Frame im Kunstmodus erscheint sie als Kunstwerk. Ein ausgeschalteter TV bleibt aus.",
-          "fr": "Le message remplace ce qu'affiche la TV tant qu'il est à l'écran ; sur The Frame en mode Art, il s'affiche comme une œuvre. Une TV éteinte reste éteinte.",
-          "it": "Il messaggio sostituisce ciò che la TV mostra finché resta visibile; su The Frame in modalità arte appare come un'opera d'arte. Una TV spenta resta spenta.",
-          "sv": "Meddelandet ersätter det TV:n visar så länge det syns; på en Frame i konstläge visas det som ett konstverk. En TV som är avstängd förblir avstängd.",
-          "no": "Meldingen erstatter det TV-en viser mens den vises; på en Frame i kunstmodus vises den som et kunstverk. En TV som er slått av, forblir slått av.",
-          "es": "El mensaje sustituye a lo que muestra la TV mientras está en pantalla; en The Frame, en modo arte, aparece como una obra de arte. Una TV apagada sigue apagada.",
-          "da": "Beskeden erstatter det, TV'et viser, mens den står der; på en Frame i kunsttilstand vises den som kunstværk. Et TV, der er slukket, forbliver slukket.",
-          "ru": "Пока сообщение на экране, оно заменяет изображение; на The Frame в режиме «Искусство» оно показывается как картина. Выключенный телевизор остается выключенным.",
-          "pl": "Komunikat zastępuje to, co wyświetla telewizor, dopóki jest widoczny; na The Frame w trybie sztuki pojawia się jako dzieło sztuki. Wyłączony telewizor pozostaje wyłączony.",
-          "ko": "메시지가 표시되는 동안 TV 화면을 대신해요. 아트 모드인 The Frame에서는 작품으로 표시돼요. 꺼져 있는 TV는 계속 꺼져 있어요.",
-          "ar": "تحل الرسالة محل ما يعرضه التلفزيون طوال مدة ظهورها، وعلى The Frame في وضع الفن تظهر كعمل فني. يبقى التلفزيون المطفأ مطفأً."
+          "en": "The message replaces what the TV shows while it is up; on a Frame in art mode it shows as an artwork. A TV that is off stays off, unless the card turns it on for the message; it then goes back to standby afterwards.",
+          "nl": "Het bericht vervangt wat de tv toont zolang het in beeld is; op The Frame in kunstmodus verschijnt het als kunstwerk. Een tv die uit staat, blijft uit, tenzij de kaart hem voor het bericht aanzet; daarna gaat hij weer op stand-by.",
+          "de": "Die Nachricht ersetzt, was der TV zeigt, solange sie zu sehen ist; auf The Frame im Kunstmodus erscheint sie als Kunstwerk. Ein ausgeschalteter TV bleibt aus, es sei denn, die Karte schaltet ihn für die Nachricht ein; danach geht er wieder in den Standby.",
+          "fr": "Le message remplace ce qu'affiche la TV tant qu'il est à l'écran ; sur The Frame en mode Art, il s'affiche comme une œuvre. Une TV éteinte reste éteinte, sauf si la carte l'allume pour le message ; elle repasse ensuite en veille.",
+          "it": "Il messaggio sostituisce ciò che la TV mostra finché resta visibile; su The Frame in modalità arte appare come un'opera d'arte. Una TV spenta resta spenta, a meno che la scheda non la accenda per il messaggio; poi torna in standby.",
+          "sv": "Meddelandet ersätter det TV:n visar så länge det syns; på en Frame i konstläge visas det som ett konstverk. En TV som är avstängd förblir avstängd, om inte kortet slår på den för meddelandet; efteråt går den tillbaka till viloläge.",
+          "no": "Meldingen erstatter det TV-en viser mens den vises; på en Frame i kunstmodus vises den som et kunstverk. En TV som er slått av, forblir slått av, med mindre kortet slår den på for meldingen; etterpå går den tilbake til hvilemodus.",
+          "es": "El mensaje sustituye a lo que muestra la TV mientras está en pantalla; en The Frame, en modo arte, aparece como una obra de arte. Una TV apagada sigue apagada, salvo que la tarjeta la encienda para el mensaje; después vuelve al modo de espera.",
+          "da": "Beskeden erstatter det, TV'et viser, mens den står der; på en Frame i kunsttilstand vises den som kunstværk. Et TV, der er slukket, forbliver slukket, medmindre kortet tænder det til beskeden; bagefter går det på standby igen.",
+          "ru": "Пока сообщение на экране, оно заменяет изображение; на The Frame в режиме «Искусство» оно показывается как картина. Выключенный телевизор остается выключенным, если карточка не включает его для сообщения; после этого он снова переходит в режим ожидания.",
+          "pl": "Komunikat zastępuje to, co wyświetla telewizor, dopóki jest widoczny; na The Frame w trybie sztuki pojawia się jako dzieło sztuki. Wyłączony telewizor pozostaje wyłączony, chyba że karta włączy go na czas komunikatu; potem wraca do trybu czuwania.",
+          "ko": "메시지가 표시되는 동안 TV 화면을 대신해요. 아트 모드인 The Frame에서는 작품으로 표시돼요. 꺼져 있는 TV는 카드가 메시지를 위해 켜지 않는 한 계속 꺼져 있어요. 켠 경우 메시지가 끝나면 다시 대기 모드로 돌아가요.",
+          "ar": "تحل الرسالة محل ما يعرضه التلفزيون طوال مدة ظهورها، وعلى The Frame في وضع الفن تظهر كعمل فني. يبقى التلفزيون المطفأ مطفأً ما لم تشغّله البطاقة لعرض الرسالة، ثم يعود إلى وضع الاستعداد بعدها."
         },
         "args": [
           {
@@ -1859,6 +1859,26 @@
               "ko": "10",
               "ar": "10"
             }
+          },
+          {
+            "type": "checkbox",
+            "name": "wake",
+            "title": {
+              "en": "Turn the TV on for it",
+              "da": "Tænd TV'et til den",
+              "de": "TV dafür einschalten",
+              "nl": "Tv ervoor aanzetten",
+              "fr": "Allumer la TV pour l'afficher",
+              "it": "Accendi la TV per mostrarlo",
+              "sv": "Slå på TV:n för det",
+              "no": "Slå på TV-en for den",
+              "es": "Encender la TV para mostrarlo",
+              "ru": "Включить телевизор для него",
+              "pl": "Włącz telewizor na czas komunikatu",
+              "ko": "메시지를 위해 TV 켜기",
+              "ar": "تشغيل التلفزيون لعرضها"
+            },
+            "value": false
           }
         ]
       },
