@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Homey de tv laten bedienen",
+    "tv_intro": "De tv vraagt toestemming voordat Homey hem mag bedienen. Zet de tv aan, druk op de knop hieronder en kies dan met de afstandsbediening Toestaan op de tv.",
+    "tv_button": "Vraag het aan de tv",
+    "tv_waiting": "Kies nu Toestaan op de tv.",
+    "tv_done": "De tv staat Homey toe.",
+    "ip_intro": "Deze tv kan Homey via IP Control ook de media-invoer laten kiezen en zichzelf helemaal laten uitzetten. De tv vraagt het nog een keer, en alleen terwijl hij televisie toont, geen kunst. Hij onthoudt maar één zo'n toestemming, dus een ander systeem dat IP Control gebruikt, wordt afgemeld.",
+    "ip_button": "Vraag de tv om IP Control",
+    "ip_waiting": "Kies nu Toestaan op de tv.",
+    "ip_done": "De tv staat IP Control toe."
+  },
+  "apps": {
+    "title": "Apps op de afstandsbediening",
+    "intro": "Kies de apps die een eigen knop krijgen op de pagina van de afstandsbediening.",
+    "loading": "De apps van de tv worden gezocht…",
+    "none": "De tv toonde geen apps die deze app kent.",
+    "tv_off": "De tv staat uit, dus alleen de eerder gekozen apps worden getoond. Zet hem aan om al zijn apps te zien.",
+    "no_tvs": "Voeg eerst een tv toe; daarna kun je hier de apps ervan kiezen."
+  },
+  "buttons": {
+    "next": "Volgende",
+    "done": "Klaar"
+  },
+  "pair": {
+    "repair_needed": "De tv heeft Homey geen toestemming gegeven. Open dit apparaat in Homey en kies Repareren.",
+    "not_allowed": "Niemand heeft Toestaan gekozen op de tv. Druk op de knop om het opnieuw te vragen.",
+    "denied": "De tv heeft de toegang geweigerd. Verwijder Homey uit de lijst met verbonden apparaten in de tv-instellingen voor externe apparaten en vraag het dan opnieuw.",
+    "tv_not_on": "De tv staat niet aan. Zet hem aan en vraag het dan opnieuw.",
+    "no_tv_picked": "Er is geen tv gekozen. Ga terug en kies er een.",
+    "ip_control_needs_tv_mode": "Zet de tv eerst aan en verlaat kunstmodus: de tv toont de vraag van IP Control alleen terwijl hij televisie toont."
+  },
+  "error": {
+    "did_not_turn_on": "De tv is niet aangegaan.",
+    "art_mode_not_reached": "De tv heeft kunstmodus niet omgeschakeld.",
+    "ip_control_not_paired": "Voor het kiezen van een media-invoer is IP Control nodig. Open dit apparaat in Homey en kies Repareren om het toe te staan.",
+    "volume_not_applied": "De tv heeft zijn volume niet veranderd. Als het geluid naar een soundbar of receiver gaat, zet het geluid dan met de toetsen harder en zachter.",
+    "no_artworks": "Er staan geen kunstwerken in die collectie.",
+    "no_image": "De Flow heeft deze kaart geen afbeelding gegeven.",
+    "url_not_playable": "De mediaspeler van de tv haalt alleen http- en https-adressen op. De RTSP-stream van een camera heeft een tussenschakel zoals go2rtc nodig, die hem via http aanbiedt."
+  }
+}

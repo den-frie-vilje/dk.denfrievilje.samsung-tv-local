@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Låt Homey styra TV:n",
+    "tv_intro": "TV:n frågar innan den låter Homey styra den. Slå på TV:n, tryck på knappen nedan och välj sedan Tillåt på TV:n med fjärrkontrollen.",
+    "tv_button": "Fråga TV:n",
+    "tv_waiting": "Välj Tillåt på TV:n nu.",
+    "tv_done": "TV:n tillåter Homey.",
+    "ip_intro": "Den här TV:n kan också låta Homey välja mediaingång och stänga av den helt, via IP Control. TV:n frågar en gång till, och bara medan den visar TV, inte konst. Den sparar bara ett sådant tillstånd, så en annan styrenhet som använder IP Control loggas ut.",
+    "ip_button": "Be TV:n om IP Control",
+    "ip_waiting": "Välj Tillåt på TV:n nu.",
+    "ip_done": "TV:n tillåter IP Control."
+  },
+  "apps": {
+    "title": "Appar på fjärrkontrollen",
+    "intro": "Välj de appar som får en egen knapp på fjärrkontrollsidan.",
+    "loading": "Letar efter TV:ns appar…",
+    "none": "TV:n visade inga appar som den här appen känner till.",
+    "tv_off": "TV:n är avstängd, så bara de appar som valts tidigare visas. Slå på den för att se alla dess appar.",
+    "no_tvs": "Lägg först till en TV; sedan kan du välja dess appar här."
+  },
+  "buttons": {
+    "next": "Nästa",
+    "done": "Klart"
+  },
+  "pair": {
+    "repair_needed": "TV:n har inte gett Homey tillstånd. Öppna enheten i Homey och välj Reparera.",
+    "not_allowed": "Ingen valde Tillåt på TV:n. Tryck på knappen för att fråga igen.",
+    "denied": "TV:n nekade åtkomst. Ta bort Homey från listan över anslutna enheter i TV:ns inställningar för externa enheter och fråga sedan igen.",
+    "tv_not_on": "TV:n är inte på. Slå på den och fråga sedan igen.",
+    "no_tv_picked": "Ingen TV valdes. Gå tillbaka och välj en.",
+    "ip_control_needs_tv_mode": "Slå på TV:n och lämna konstläget först: TV:n visar bara IP Control-frågan medan den visar TV."
+  },
+  "error": {
+    "did_not_turn_on": "TV:n slogs inte på.",
+    "art_mode_not_reached": "TV:n bytte inte konstläge.",
+    "ip_control_not_paired": "Att välja mediaingång kräver IP Control. Öppna enheten i Homey och välj Reparera för att tillåta det.",
+    "volume_not_applied": "TV:n behöll sin volym. När ljudet går till en soundbar eller receiver, höj och sänk volymen med knapparna i stället.",
+    "no_artworks": "Det finns inga konstverk i den samlingen.",
+    "no_image": "Det här kortet fick ingen bild från Flow.",
+    "url_not_playable": "TV:ns mediaspelare hämtar bara http- och https-adresser. En kameras RTSP-ström kräver ett mellanled, till exempel go2rtc, som levererar den via http."
+  }
+}

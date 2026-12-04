@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Permitir que Homey controle la TV",
+    "tv_intro": "La TV pide permiso antes de dejar que Homey la controle. Enciende la TV, pulsa el botón de abajo y luego elige Permitir en la TV con el mando a distancia.",
+    "tv_button": "Preguntar a la TV",
+    "tv_waiting": "Elige Permitir en la TV ahora.",
+    "tv_done": "La TV permite que Homey la controle.",
+    "ip_intro": "Esta TV también puede dejar que Homey seleccione la entrada de contenido multimedia y apague la TV por completo, mediante IP Control. La TV lo pregunta una vez más, y solo mientras muestra televisión, no arte. Solo guarda un permiso de este tipo, así que otro controlador que use IP Control queda desconectado.",
+    "ip_button": "Pedir IP Control a la TV",
+    "ip_waiting": "Elige Permitir en la TV ahora.",
+    "ip_done": "La TV permite IP Control."
+  },
+  "apps": {
+    "title": "Apps en el mando a distancia",
+    "intro": "Elige las apps que tendrán su propio botón en la página del mando a distancia.",
+    "loading": "Buscando las apps de la TV…",
+    "none": "La TV no mostró ninguna app que esta app conozca.",
+    "tv_off": "La TV está apagada, así que solo se muestran las apps elegidas antes. Enciéndela para ver todas sus apps.",
+    "no_tvs": "Añade primero una TV; después podrás elegir aquí sus apps."
+  },
+  "buttons": {
+    "next": "Siguiente",
+    "done": "Hecho"
+  },
+  "pair": {
+    "repair_needed": "La TV no ha dado permiso a Homey. Abre este dispositivo en Homey y elige Reparar.",
+    "not_allowed": "Nadie ha elegido Permitir en la TV. Pulsa el botón para volver a preguntar.",
+    "denied": "La TV ha denegado el acceso. Quita Homey de la lista de dispositivos conectados en los ajustes de dispositivos externos de la TV y vuelve a preguntar.",
+    "tv_not_on": "La TV no está encendida. Enciéndela y vuelve a preguntar.",
+    "no_tv_picked": "No se ha elegido ninguna TV. Vuelve atrás y elige una.",
+    "ip_control_needs_tv_mode": "Primero enciende la TV y sal del modo arte: la TV solo muestra la solicitud de IP Control mientras muestra televisión."
+  },
+  "error": {
+    "did_not_turn_on": "La TV no se ha encendido.",
+    "art_mode_not_reached": "La TV no ha cambiado el modo arte.",
+    "ip_control_not_paired": "Para seleccionar la entrada de contenido multimedia se necesita IP Control. Abre este dispositivo en Homey y elige Reparar para permitirlo.",
+    "volume_not_applied": "La TV ha mantenido su volumen. Cuando el sonido sale por una barra de sonido o un receptor, sube y baja el volumen con los botones en su lugar.",
+    "no_artworks": "No hay obras de arte en esa colección.",
+    "no_image": "El Flow no ha dado ninguna imagen a esta tarjeta.",
+    "url_not_playable": "El reproductor multimedia de la TV solo admite direcciones http y https. La transmisión RTSP de una cámara necesita un intermediario, como go2rtc, que la sirva por http."
+  }
+}

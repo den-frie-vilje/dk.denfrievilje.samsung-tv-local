@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Homey den TV steuern lassen",
+    "tv_intro": "Der TV fragt, bevor er sich von Homey steuern lässt. Schalten Sie den TV ein, tippen Sie auf die Schaltfläche unten, und wählen Sie dann mit der Fernbedienung auf dem TV Zulassen.",
+    "tv_button": "TV fragen",
+    "tv_waiting": "Wählen Sie jetzt auf dem TV Zulassen.",
+    "tv_done": "Der TV lässt Homey zu.",
+    "ip_intro": "Dieser TV kann Homey über IP Control außerdem den Medieneingang wählen und sich ganz ausschalten lassen. Der TV fragt noch einmal, und nur, während er Fernsehen zeigt, keine Kunst. Er speichert nur eine solche Berechtigung, daher wird eine andere Steuerung, die IP Control nutzt, abgemeldet.",
+    "ip_button": "TV um IP Control bitten",
+    "ip_waiting": "Wählen Sie jetzt auf dem TV Zulassen.",
+    "ip_done": "Der TV lässt IP Control zu."
+  },
+  "apps": {
+    "title": "Apps auf der Fernbedienung",
+    "intro": "Wählen Sie die Apps, die auf der Fernbedienungsseite eine eigene Taste erhalten.",
+    "loading": "Die Apps des TV werden gesucht…",
+    "none": "Der TV zeigte keine Apps, die diese App kennt.",
+    "tv_off": "Der TV ist aus, daher werden nur die zuvor gewählten Apps angezeigt. Schalten Sie ihn ein, um alle seine Apps zu sehen.",
+    "no_tvs": "Fügen Sie zuerst einen TV hinzu; danach können Sie hier seine Apps wählen."
+  },
+  "buttons": {
+    "next": "Weiter",
+    "done": "Fertig"
+  },
+  "pair": {
+    "repair_needed": "Der TV hat Homey keine Berechtigung erteilt. Öffnen Sie dieses Gerät in Homey, und wählen Sie Reparieren.",
+    "not_allowed": "Niemand hat auf dem TV Zulassen gewählt. Tippen Sie auf die Schaltfläche, um erneut zu fragen.",
+    "denied": "Der TV hat den Zugriff verweigert. Entfernen Sie Homey in den TV-Einstellungen für externe Geräte aus der Liste der verbundenen Geräte, und fragen Sie dann erneut.",
+    "tv_not_on": "Der TV ist nicht eingeschaltet. Schalten Sie ihn ein, und fragen Sie dann erneut.",
+    "no_tv_picked": "Es wurde kein TV ausgewählt. Gehen Sie zurück, und wählen Sie einen aus.",
+    "ip_control_needs_tv_mode": "Schalten Sie den TV zuerst ein, und verlassen Sie den Kunstmodus: Der TV zeigt die Abfrage für IP Control nur, während er Fernsehen zeigt."
+  },
+  "error": {
+    "did_not_turn_on": "Der TV hat sich nicht eingeschaltet.",
+    "art_mode_not_reached": "Der TV hat den Kunstmodus nicht umgeschaltet.",
+    "ip_control_not_paired": "Zum Auswählen eines Medieneingangs ist IP Control nötig. Öffnen Sie dieses Gerät in Homey, und wählen Sie Reparieren, um es zuzulassen.",
+    "volume_not_applied": "Der TV hat seine Lautstärke behalten. Wenn sein Ton über eine Soundbar oder einen Receiver läuft, drehen Sie die Lautstärke stattdessen mit den Tasten hoch und runter.",
+    "no_artworks": "In dieser Sammlung gibt es keine Kunstwerke.",
+    "no_image": "Der Flow hat dieser Karte kein Bild übergeben.",
+    "url_not_playable": "Der Media Player des TVs ruft nur http- und https-Adressen ab. Der RTSP-Stream einer Kamera braucht eine Zwischenstation wie go2rtc, die ihn über http bereitstellt."
+  }
+}

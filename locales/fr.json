@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Laisser Homey contrôler la TV",
+    "tv_intro": "La TV demande l'autorisation avant de laisser Homey la contrôler. Allumez la TV, appuyez sur le bouton ci-dessous, puis choisissez Autoriser sur la TV avec sa télécommande.",
+    "tv_button": "Demander à la TV",
+    "tv_waiting": "Choisissez maintenant Autoriser sur la TV.",
+    "tv_done": "La TV autorise Homey.",
+    "ip_intro": "Cette TV peut aussi laisser Homey choisir l'entrée multimédia et l'éteindre complètement, via IP Control. La TV demande une nouvelle fois, et seulement lorsqu'elle affiche la télévision, pas l'art. Elle ne conserve qu'une seule autorisation de ce type : un autre système de contrôle qui utilise IP Control est donc déconnecté.",
+    "ip_button": "Demander IP Control à la TV",
+    "ip_waiting": "Choisissez maintenant Autoriser sur la TV.",
+    "ip_done": "La TV autorise IP Control."
+  },
+  "apps": {
+    "title": "Applications sur la télécommande",
+    "intro": "Choisissez les applications qui ont leur propre bouton sur la page de la télécommande.",
+    "loading": "Recherche des applications de la TV…",
+    "none": "La TV n'a montré aucune application connue de cette app.",
+    "tv_off": "La TV est éteinte : seules les applications choisies auparavant sont affichées. Allumez-la pour voir toutes ses applications.",
+    "no_tvs": "Ajoutez d'abord une TV ; vous pourrez ensuite choisir ses applications ici."
+  },
+  "buttons": {
+    "next": "Suivant",
+    "done": "Terminé"
+  },
+  "pair": {
+    "repair_needed": "La TV n'a pas donné l'autorisation à Homey. Ouvrez cet appareil dans Homey et choisissez Réparer.",
+    "not_allowed": "Personne n'a choisi Autoriser sur la TV. Appuyez sur le bouton pour redemander.",
+    "denied": "La TV a refusé l'accès. Dans les paramètres de la TV pour les appareils externes, retirez Homey de la liste des appareils connectés, puis redemandez.",
+    "tv_not_on": "La TV n'est pas allumée. Allumez-la, puis redemandez.",
+    "no_tv_picked": "Aucune TV n'a été choisie. Revenez en arrière et choisissez-en une.",
+    "ip_control_needs_tv_mode": "Allumez d'abord la TV et quittez le mode Art : la TV n'affiche la demande IP Control que lorsqu'elle affiche la télévision."
+  },
+  "error": {
+    "did_not_turn_on": "La TV ne s'est pas allumée.",
+    "art_mode_not_reached": "La TV n'a pas changé l'état du mode Art.",
+    "ip_control_not_paired": "Le choix d'une entrée multimédia nécessite IP Control. Ouvrez cet appareil dans Homey et choisissez Réparer pour l'autoriser.",
+    "volume_not_applied": "La TV a conservé son volume. Si le son passe par une barre de son ou un récepteur, augmentez et baissez plutôt le volume avec les touches.",
+    "no_artworks": "Il n'y a aucune œuvre dans cette collection.",
+    "no_image": "Le Flow n'a fourni aucune image à cette carte.",
+    "url_not_playable": "Le lecteur multimédia de la TV ne récupère que les adresses http et https. Le flux RTSP d'une caméra nécessite un relais comme go2rtc, qui le diffuse en http."
+  }
+}

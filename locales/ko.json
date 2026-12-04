@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Homey가 TV를 제어하도록 허용",
+    "tv_intro": "TV는 Homey에 제어를 허용하기 전에 먼저 물어봐요. TV를 켜고 아래 버튼을 누른 다음, 리모컨으로 TV에서 허용을 선택하세요.",
+    "tv_button": "TV에 요청하기",
+    "tv_waiting": "지금 TV에서 허용을 선택하세요.",
+    "tv_done": "TV에서 Homey를 허용했어요.",
+    "ip_intro": "이 TV는 IP Control을 통해 Homey가 미디어 입력을 선택하고 전원을 완전히 끄도록 허용할 수도 있어요. TV는 한 번 더 물어보며, 아트가 아닌 TV 화면을 표시하는 동안에만 물어봐요. TV는 이런 권한을 하나만 유지하므로, IP Control을 사용하는 다른 컨트롤러는 로그아웃돼요.",
+    "ip_button": "TV에 IP Control 요청하기",
+    "ip_waiting": "지금 TV에서 허용을 선택하세요.",
+    "ip_done": "TV에서 IP Control을 허용했어요."
+  },
+  "apps": {
+    "title": "리모컨의 앱",
+    "intro": "리모컨 페이지에 전용 버튼을 둘 앱을 선택하세요.",
+    "loading": "TV의 앱을 찾는 중…",
+    "none": "TV에서 이 앱이 아는 앱을 찾지 못했습니다.",
+    "tv_off": "TV가 꺼져 있어 이전에 선택한 앱만 표시됩니다. 모든 앱을 보려면 TV를 켜세요.",
+    "no_tvs": "먼저 TV를 추가하세요. 그러면 여기에서 앱을 선택할 수 있습니다."
+  },
+  "buttons": {
+    "next": "다음",
+    "done": "완료"
+  },
+  "pair": {
+    "repair_needed": "TV에서 Homey에 권한을 주지 않았어요. Homey에서 이 제품을 열고 수리를 선택하세요.",
+    "not_allowed": "TV에서 아무도 허용을 선택하지 않았어요. 버튼을 눌러 다시 요청하세요.",
+    "denied": "TV에서 접근을 거부했어요. TV 설정에서 외부 기기 관련 항목을 열고 연결된 기기 목록에서 Homey를 삭제한 다음 다시 요청하세요.",
+    "tv_not_on": "TV가 켜져 있지 않아요. TV를 켠 다음 다시 요청하세요.",
+    "no_tv_picked": "선택한 TV가 없어요. 뒤로 돌아가서 TV를 선택하세요.",
+    "ip_control_needs_tv_mode": "먼저 TV를 켜고 아트 모드에서 나오세요. TV는 TV 화면을 표시하는 동안에만 IP Control 요청을 보여 줘요."
+  },
+  "error": {
+    "did_not_turn_on": "TV가 켜지지 않았어요.",
+    "art_mode_not_reached": "TV의 아트 모드가 바뀌지 않았어요.",
+    "ip_control_not_paired": "미디어 입력을 선택하려면 IP Control이 필요해요. 허용하려면 Homey에서 이 제품을 열고 수리를 선택하세요.",
+    "volume_not_applied": "TV 볼륨이 바뀌지 않았어요. 소리가 사운드바나 리시버로 출력될 때는 대신 버튼으로 볼륨을 높이거나 낮추세요.",
+    "no_artworks": "해당 컬렉션에 작품이 없어요.",
+    "no_image": "Flow에서 이 카드에 이미지를 전달하지 않았어요.",
+    "url_not_playable": "TV의 미디어 플레이어는 http 및 https 주소만 가져와요. 카메라의 RTSP 스트림은 go2rtc처럼 http로 전달해 주는 중계 서버가 필요해요."
+  }
+}

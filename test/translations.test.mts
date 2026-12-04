@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 
-const LANGUAGES = ['en', 'da'];
+const LANGUAGES = ['en', 'nl', 'de', 'fr', 'it', 'sv', 'no', 'es', 'da', 'ru', 'pl', 'ko', 'ar'];
 const root = new URL('../', import.meta.url);
 
 async function jsonFiles(folder: string): Promise<string[]> {
@@ -39,6 +39,26 @@ describe('translations', () => {
       }
     }
     assert.ok(inspected > 100, `only ${inspected} texts inspected`);
+  });
+
+  it('names Repair as Homey itself does in each language (my.homey.app locale chunks)', async () => {
+    const homeyRepair: Record<string, string> = {
+      en: 'Repair', nl: 'Repareren', de: 'Reparieren', fr: 'Réparer', it: 'Ripara', sv: 'Reparera', no: 'Reparer',
+      es: 'Reparar', da: 'Reparer', ru: 'Исправить', pl: 'Napraw', ko: '수리', ar: 'إصلاح',
+    };
+    for (const language of LANGUAGES) {
+      const locale = JSON.parse(await readFile(new URL(`locales/${language}.json`, root), 'utf8')) as Record<string, Record<string, string>>;
+      for (const text of [locale['pair']?.['repair_needed'], locale['error']?.['ip_control_not_paired']]) {
+        assert.ok(text?.includes(homeyRepair[language] ?? '?'), `${language}: ${text}`);
+      }
+    }
+  });
+
+  it('ships a store readme in every language', async () => {
+    for (const language of LANGUAGES.filter((code) => code !== 'en')) {
+      const readme = await readFile(new URL(`README.${language}.txt`, root), 'utf8');
+      assert.ok(readme.trim().split(/\n\s*\n/).length <= 2 && !/https?:|[#*]/.test(readme), language);
+    }
   });
 
   it('has the same keys in every locale file', async () => {

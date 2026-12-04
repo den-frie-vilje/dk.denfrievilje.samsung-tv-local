@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "title": "Consenti a Homey di controllare la TV",
+    "tv_intro": "La TV chiede conferma prima di consentire a Homey di controllarla. Accendi la TV, premi il pulsante qui sotto, poi scegli Consenti sulla TV con il telecomando.",
+    "tv_button": "Chiedi alla TV",
+    "tv_waiting": "Ora scegli Consenti sulla TV.",
+    "tv_done": "La TV consente a Homey di controllarla.",
+    "ip_intro": "Questa TV può anche consentire a Homey di selezionare l'ingresso multimediale e di spegnerla del tutto, tramite IP Control. La TV lo chiede ancora una volta, e solo mentre mostra la televisione, non l'arte. Conserva una sola autorizzazione di questo tipo, quindi un altro controller che usa IP Control viene disconnesso.",
+    "ip_button": "Chiedi IP Control alla TV",
+    "ip_waiting": "Ora scegli Consenti sulla TV.",
+    "ip_done": "La TV consente IP Control."
+  },
+  "apps": {
+    "title": "App sul telecomando",
+    "intro": "Scegli le app che avranno un pulsante dedicato nella pagina del telecomando.",
+    "loading": "Ricerca delle app della TV…",
+    "none": "La TV non ha mostrato app note a questa app.",
+    "tv_off": "La TV è spenta, quindi sono elencate solo le app scelte in precedenza. Accendila per vedere tutte le sue app.",
+    "no_tvs": "Aggiungi prima una TV; poi potrai scegliere qui le sue app."
+  },
+  "buttons": {
+    "next": "Avanti",
+    "done": "Fatto"
+  },
+  "pair": {
+    "repair_needed": "La TV non ha dato l'autorizzazione a Homey. Apri questo dispositivo in Homey e scegli Ripara.",
+    "not_allowed": "Nessuno ha scelto Consenti sulla TV. Premi il pulsante per chiedere di nuovo.",
+    "denied": "La TV ha negato l'accesso. Rimuovi Homey dall'elenco dei dispositivi collegati nelle impostazioni della TV per i dispositivi esterni, poi chiedi di nuovo.",
+    "tv_not_on": "La TV non è accesa. Accendila, poi chiedi di nuovo.",
+    "no_tv_picked": "Non è stata scelta nessuna TV. Torna indietro e scegline una.",
+    "ip_control_needs_tv_mode": "Prima accendi la TV ed esci dalla modalità arte: la TV mostra la richiesta di IP Control solo mentre mostra la televisione."
+  },
+  "error": {
+    "did_not_turn_on": "La TV non si è accesa.",
+    "art_mode_not_reached": "La TV non ha cambiato la modalità arte.",
+    "ip_control_not_paired": "Per selezionare l'ingresso multimediale serve IP Control. Apri questo dispositivo in Homey e scegli Ripara per consentirlo.",
+    "volume_not_applied": "La TV ha mantenuto il volume. Quando l'audio va a una soundbar o a un ricevitore AV, usa invece i tasti per alzare e abbassare il volume.",
+    "no_artworks": "In quella raccolta non ci sono opere d'arte.",
+    "no_image": "Il Flow non ha fornito un'immagine a questa scheda.",
+    "url_not_playable": "Il lettore multimediale della TV apre solo indirizzi http e https. Lo stream RTSP di una telecamera richiede un intermediario come go2rtc che lo renda disponibile via http."
+  }
+}
