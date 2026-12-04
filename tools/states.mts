@@ -8,9 +8,9 @@
 // launch <app> (ed.apps.launch), post <app> (POST to the app's REST address), input <source> (IP Control),
 // show <content id>, mute, unmute. An app is Browser, YouTube or Netflix.
 // The app's own transitions (lib/TvController.mts): app-on, app-on-art, app-on-tv, app-art, app-tv, app-off, app-launch <app>,
-// app-message <seconds> (a message that turns the TV on for itself, waited out to its end).
+// app-burst <goal,goal,…> (fired at once; goals art, tv, off, on, Browser, Netflix), app-message <seconds> (a message that turns the TV on for itself, waited out to its end).
 
-import { appendFile, readFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { SamsungTv } from '../lib/SamsungTv.mts';
@@ -20,8 +20,15 @@ import { memoryHost, TvController } from '../lib/TvController.mts';
 const [address, command = 'read', argument] = process.argv.slice(2);
 if (!address) throw new Error('Usage: node tools/states.mts <address> <command> [argument]');
 
-const state = JSON.parse(await readFile(new URL('../.tv.json', import.meta.url), 'utf8').catch(() => '{}')) as { token?: string; ipControlToken?: string };
+const stateFile = new URL('../.tv.json', import.meta.url);
+const state = JSON.parse(await readFile(stateFile, 'utf8').catch(() => '{}')) as { token?: string; ipControlToken?: string };
 const tv = new SamsungTv({ address, token: state.token ?? null, ipControlToken: state.ipControlToken ?? null, name: 'Homey (test)' });
+// a token the TV hands out after Allow is kept, as tools/tv.mts and the app keep theirs; the next run would ask again
+const saving: Promise<void>[] = [];
+tv.on('token', (token) => {
+  state.token = token;
+  saving.push(writeFile(stateFile, JSON.stringify(state, null, 2)));
+});
 const log = new URL('../.tv-states.jsonl', import.meta.url);
 const raw = tv as unknown as { art(request: string): Promise<Record<string, unknown>>; appRequest(id: string, method: string): Promise<Record<string, unknown>> };
 
@@ -82,6 +89,17 @@ const commands: Record<string, () => Promise<unknown>> = {
   'app-tv': () => controller(mac).setArtMode(false),
   'app-off': () => controller(mac).setOn(false),
   'app-launch': () => controller(mac).launchApp({ id: app(argument), type: 2 }),
+  'app-burst': async () => {
+    // app-burst art,tv,off,on,Browser,Netflix: fired at once on one controller, as quick presses in the widget arrive;
+    // transitions run in order, so the screen should end on the last
+    const burst = controller(mac);
+    const goal = (name: string) => ({ art: () => burst.setArtMode(true), tv: () => burst.setArtMode(false),
+      off: () => burst.setOn(false), on: () => burst.setOn(true) } as Record<string, () => Promise<void>>)[name]
+      ?? (() => burst.launchApp({ id: app(name), type: 2 }));
+    const started = Date.now();
+    const results = await Promise.all((argument ?? '').split(',').map((name) => goal(name)().then(() => `${name} ok`, (error: Error) => `${name} ${error.message}`)));
+    return { results, seconds: (Date.now() - started) / 1000 };
+  },
   'app-message': async () => {
     // app-message <seconds>[,<take down after seconds>]
     const [seconds, takeDown] = (argument ?? '10').split(',').map(Number);
@@ -129,6 +147,7 @@ const changed = Object.keys({ ...before, ...(device ?? {}) })
   .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(device?.[key]))
   .map((key) => `${key}: ${JSON.stringify(before[key])} → ${JSON.stringify(device?.[key])}`);
 
+await Promise.all(saving);
 await appendFile(log, `${JSON.stringify(reading)}\n`);
 console.log(JSON.stringify({ ...reading, device: undefined, restChanged: changed }, null, 2));
 tv.close();
