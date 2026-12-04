@@ -5,7 +5,8 @@
 //   node tools/states.mts <address> <command> [argument]
 //
 // Raw commands, one request each: read, art-on, art-off, ip-on, ip-off, wol, key <KEY_…>, hold <KEY_…>,
-// browser (ed.apps.launch), browser-rest (POST to the app's REST address), show <content id>, mute, unmute.
+// launch <app> (ed.apps.launch), post <app> (POST to the app's REST address), input <source> (IP Control),
+// show <content id>, mute, unmute. An app is Browser, YouTube or Netflix.
 // The app's own transitions (lib/TvController.mts): app-on-art, app-on-tv, app-art, app-tv, app-off.
 
 import { appendFile, readFile } from 'node:fs/promises';
@@ -24,6 +25,11 @@ const raw = tv as unknown as { art(request: string): Promise<Record<string, unkn
 
 const APPS = { Browser: '3202010022079', YouTube: '111299001912', Netflix: '3201907018807' };
 const SETTLE = 6000;
+const app = (name: string | undefined) => {
+  const id = APPS[name as keyof typeof APPS];
+  if (!id) throw new Error(`Unknown app ${name}. Known: ${Object.keys(APPS).join(', ')}`);
+  return id;
+};
 
 const attempt = async <T,>(read: () => Promise<T>) => {
   try {
@@ -58,8 +64,9 @@ const commands: Record<string, () => Promise<unknown>> = {
   wol: () => (mac ? tv.wake(mac) : Promise.reject(new Error('no MAC address known'))),
   key: () => tv.key(argument ?? 'KEY_RETURN'),
   hold: () => tv.hold(argument ?? 'KEY_POWER', 3500),
-  browser: () => tv.launch({ id: APPS.Browser, type: 2 }),
-  'browser-rest': () => raw.appRequest(APPS.Browser, 'POST'),
+  launch: () => tv.launch({ id: app(argument), type: 2 }),
+  post: () => raw.appRequest(app(argument), 'POST'),
+  input: () => tv.ipControl('inputSourceControl', { inputSource: argument ?? 'HDMI1' }),
   show: () => tv.selectArtwork(argument ?? '', true),
   mute: () => tv.setMuted(true),
   unmute: () => tv.setMuted(false),
