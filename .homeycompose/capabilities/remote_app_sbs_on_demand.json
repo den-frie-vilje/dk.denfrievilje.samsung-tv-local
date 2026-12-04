@@ -15,7 +15,7 @@
     "ko": "SBS On Demand",
     "ar": "SBS On Demand"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

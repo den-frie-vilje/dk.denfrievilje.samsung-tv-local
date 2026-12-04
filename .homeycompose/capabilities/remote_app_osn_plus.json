@@ -15,7 +15,7 @@
     "ko": "OSN+",
     "ar": "OSN+"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

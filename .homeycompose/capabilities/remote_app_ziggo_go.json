@@ -15,7 +15,7 @@
     "ko": "Ziggo GO",
     "ar": "Ziggo GO"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

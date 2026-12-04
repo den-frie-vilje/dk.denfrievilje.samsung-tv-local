@@ -15,7 +15,7 @@
     "ko": "BBC iPlayer",
     "ar": "BBC iPlayer"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

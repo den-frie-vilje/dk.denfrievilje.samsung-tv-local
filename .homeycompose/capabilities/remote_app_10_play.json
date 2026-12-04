@@ -15,7 +15,7 @@
     "ko": "10 play",
     "ar": "10 play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

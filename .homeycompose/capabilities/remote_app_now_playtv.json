@@ -15,7 +15,7 @@
     "ko": "NOW PlayTV",
     "ar": "NOW PlayTV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

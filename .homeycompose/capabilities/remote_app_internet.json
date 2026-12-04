@@ -15,7 +15,7 @@
     "ko": "Internet",
     "ar": "Internet"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

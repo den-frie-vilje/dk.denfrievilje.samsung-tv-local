@@ -15,7 +15,7 @@
     "ko": "13 Now",
     "ar": "13 Now"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

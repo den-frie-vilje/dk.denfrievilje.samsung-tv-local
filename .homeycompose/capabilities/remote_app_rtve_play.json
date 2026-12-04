@@ -15,7 +15,7 @@
     "ko": "RTVE Play",
     "ar": "RTVE Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

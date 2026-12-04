@@ -15,7 +15,7 @@
     "ko": "IPTV Smarters",
     "ar": "IPTV Smarters"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

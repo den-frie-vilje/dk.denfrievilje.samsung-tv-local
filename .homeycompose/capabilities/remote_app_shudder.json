@@ -15,7 +15,7 @@
     "ko": "Shudder",
     "ar": "Shudder"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

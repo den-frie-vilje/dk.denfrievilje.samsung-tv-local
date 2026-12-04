@@ -15,7 +15,7 @@
     "ko": "DigiOnline",
     "ar": "DigiOnline"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

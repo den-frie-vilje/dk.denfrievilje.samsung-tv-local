@@ -15,7 +15,7 @@
     "ko": "McAfee Security",
     "ar": "McAfee Security"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

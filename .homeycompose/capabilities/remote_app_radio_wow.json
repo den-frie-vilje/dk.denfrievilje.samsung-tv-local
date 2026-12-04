@@ -15,7 +15,7 @@
     "ko": "Radio WOW",
     "ar": "Radio WOW"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "Movistar TV Chile",
     "ar": "Movistar TV Chile"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

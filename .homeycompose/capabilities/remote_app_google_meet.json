@@ -15,7 +15,7 @@
     "ko": "Google Meet",
     "ar": "Google Meet"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

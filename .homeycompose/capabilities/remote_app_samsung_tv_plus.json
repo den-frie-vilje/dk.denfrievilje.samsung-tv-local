@@ -15,7 +15,7 @@
     "ko": "Samsung TV Plus",
     "ar": "Samsung TV Plus"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

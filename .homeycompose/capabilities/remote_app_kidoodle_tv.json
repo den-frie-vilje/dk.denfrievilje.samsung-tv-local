@@ -15,7 +15,7 @@
     "ko": "Kidoodle.TV",
     "ar": "Kidoodle.TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

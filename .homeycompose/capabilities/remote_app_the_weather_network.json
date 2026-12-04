@@ -15,7 +15,7 @@
     "ko": "The Weather Network",
     "ar": "The Weather Network"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "HBO GO",
     "ar": "HBO GO"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

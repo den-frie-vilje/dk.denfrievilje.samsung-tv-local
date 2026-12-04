@@ -15,7 +15,7 @@
     "ko": "앱",
     "ar": "التطبيق"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

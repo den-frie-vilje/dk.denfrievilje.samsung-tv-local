@@ -15,7 +15,7 @@
     "ko": "Nifty Gateway",
     "ar": "Nifty Gateway"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

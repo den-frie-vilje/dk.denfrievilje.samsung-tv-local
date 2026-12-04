@@ -15,7 +15,7 @@
     "ko": "Telecine",
     "ar": "Telecine"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

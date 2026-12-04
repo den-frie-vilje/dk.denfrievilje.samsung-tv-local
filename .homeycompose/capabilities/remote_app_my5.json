@@ -15,7 +15,7 @@
     "ko": "My5",
     "ar": "My5"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

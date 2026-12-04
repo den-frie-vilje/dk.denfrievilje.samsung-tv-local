@@ -15,7 +15,7 @@
     "ko": "Amazon Alexa",
     "ar": "Amazon Alexa"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

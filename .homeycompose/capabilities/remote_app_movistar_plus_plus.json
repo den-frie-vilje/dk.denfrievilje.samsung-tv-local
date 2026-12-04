@@ -15,7 +15,7 @@
     "ko": "Movistar Plus+",
     "ar": "Movistar Plus+"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

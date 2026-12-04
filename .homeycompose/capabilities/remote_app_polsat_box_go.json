@@ -15,7 +15,7 @@
     "ko": "Polsat Box Go",
     "ar": "Polsat Box Go"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

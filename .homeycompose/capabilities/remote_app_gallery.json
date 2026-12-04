@@ -15,7 +15,7 @@
     "ko": "Gallery",
     "ar": "Gallery"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "TF1+",
     "ar": "TF1+"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

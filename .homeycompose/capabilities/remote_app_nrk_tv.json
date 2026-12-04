@@ -15,7 +15,7 @@
     "ko": "NRK TV",
     "ar": "NRK TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

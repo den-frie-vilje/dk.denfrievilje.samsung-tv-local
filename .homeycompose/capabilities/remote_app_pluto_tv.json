@@ -15,7 +15,7 @@
     "ko": "Pluto TV",
     "ar": "Pluto TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

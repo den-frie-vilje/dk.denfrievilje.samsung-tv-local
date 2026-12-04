@@ -15,7 +15,7 @@
     "ko": "TuneIn",
     "ar": "TuneIn"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

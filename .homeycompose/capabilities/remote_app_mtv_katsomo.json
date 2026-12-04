@@ -15,7 +15,7 @@
     "ko": "MTV Katsomo",
     "ar": "MTV Katsomo"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "Facebook Watch",
     "ar": "Facebook Watch"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

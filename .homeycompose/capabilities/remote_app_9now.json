@@ -15,7 +15,7 @@
     "ko": "9Now",
     "ar": "9Now"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

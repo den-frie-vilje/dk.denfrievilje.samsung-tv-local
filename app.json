@@ -4807,7 +4807,7 @@
         "ko": "앱",
         "ar": "التطبيق"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4830,7 +4830,7 @@
         "ko": "10 play",
         "ar": "10 play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4853,7 +4853,7 @@
         "ko": "13 Now",
         "ar": "13 Now"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4876,7 +4876,7 @@
         "ko": "7plus",
         "ar": "7plus"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4899,7 +4899,7 @@
         "ko": "9Now",
         "ar": "9Now"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4922,7 +4922,7 @@
         "ko": "ABC iview",
         "ar": "ABC iview"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4945,7 +4945,7 @@
         "ko": "All 4",
         "ar": "All 4"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4968,7 +4968,7 @@
         "ko": "Allente",
         "ar": "Allente"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -4991,7 +4991,7 @@
         "ko": "Amazon Alexa",
         "ar": "Amazon Alexa"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5014,7 +5014,7 @@
         "ko": "Amazon Luna",
         "ar": "Amazon Luna"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5037,7 +5037,7 @@
         "ko": "Amazon Music",
         "ar": "Amazon Music"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5060,7 +5060,7 @@
         "ko": "AMC",
         "ar": "AMC"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5083,7 +5083,7 @@
         "ko": "AntenaPlay.ro",
         "ar": "AntenaPlay.ro"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5106,7 +5106,7 @@
         "ko": "Apple Music",
         "ar": "Apple Music"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5129,7 +5129,7 @@
         "ko": "Apple TV",
         "ar": "Apple TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5152,7 +5152,7 @@
         "ko": "ARD Mediathek",
         "ar": "ARD Mediathek"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5175,7 +5175,7 @@
         "ko": "ARTE",
         "ar": "ARTE"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5198,7 +5198,7 @@
         "ko": "Atresplayer",
         "ar": "Atresplayer"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5221,7 +5221,7 @@
         "ko": "B.tv",
         "ar": "B.tv"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5244,7 +5244,7 @@
         "ko": "BBC iPlayer",
         "ar": "BBC iPlayer"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5267,7 +5267,7 @@
         "ko": "BBC News",
         "ar": "BBC News"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5290,7 +5290,7 @@
         "ko": "BBC Sounds",
         "ar": "BBC Sounds"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5313,7 +5313,7 @@
         "ko": "Benshi",
         "ar": "Benshi"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5336,7 +5336,7 @@
         "ko": "BINGE",
         "ar": "BINGE"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5359,7 +5359,7 @@
         "ko": "Blackdove Video Art",
         "ar": "Blackdove Video Art"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5382,7 +5382,7 @@
         "ko": "Blockbuster",
         "ar": "Blockbuster"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5405,7 +5405,7 @@
         "ko": "Bloomberg",
         "ar": "Bloomberg"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5428,7 +5428,7 @@
         "ko": "BritBox",
         "ar": "BritBox"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5451,7 +5451,7 @@
         "ko": "CANAL+",
         "ar": "CANAL+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5474,7 +5474,7 @@
         "ko": "Canaal Digitaal",
         "ar": "Canaal Digitaal"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5497,7 +5497,7 @@
         "ko": "Copilot",
         "ar": "Copilot"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5520,7 +5520,7 @@
         "ko": "Coupang Play",
         "ar": "Coupang Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5543,7 +5543,7 @@
         "ko": "Crave",
         "ar": "Crave"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5566,7 +5566,7 @@
         "ko": "CTV",
         "ar": "CTV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5589,7 +5589,7 @@
         "ko": "DAZN",
         "ar": "DAZN"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5612,7 +5612,7 @@
         "ko": "Deezer",
         "ar": "Deezer"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5635,7 +5635,7 @@
         "ko": "DigiOnline",
         "ar": "DigiOnline"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5658,7 +5658,7 @@
         "ko": "DIRECTV GO",
         "ar": "DIRECTV GO"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5681,7 +5681,7 @@
         "ko": "Discovery+",
         "ar": "Discovery+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5704,7 +5704,7 @@
         "ko": "Disney+",
         "ar": "Disney+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5727,7 +5727,7 @@
         "ko": "DRTV",
         "ar": "DRTV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5750,7 +5750,7 @@
         "ko": "DStv",
         "ar": "DStv"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5773,7 +5773,7 @@
         "ko": "EduPedia",
         "ar": "EduPedia"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5796,7 +5796,7 @@
         "ko": "Emby",
         "ar": "Emby"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5819,7 +5819,7 @@
         "ko": "ESPN",
         "ar": "ESPN"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5842,7 +5842,7 @@
         "ko": "Estadio TNT Sports",
         "ar": "Estadio TNT Sports"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5865,7 +5865,7 @@
         "ko": "Eurosport Player",
         "ar": "Eurosport Player"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5888,7 +5888,7 @@
         "ko": "Explore Google Assistant",
         "ar": "Explore Google Assistant"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5911,7 +5911,7 @@
         "ko": "Facebook Watch",
         "ar": "Facebook Watch"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5934,7 +5934,7 @@
         "ko": "Focus Sat",
         "ar": "Focus Sat"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5957,7 +5957,7 @@
         "ko": "Foxtel",
         "ar": "Foxtel"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -5980,7 +5980,7 @@
         "ko": "france.tv",
         "ar": "france.tv"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6003,7 +6003,7 @@
         "ko": "Gallery",
         "ar": "Gallery"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6026,7 +6026,7 @@
         "ko": "globoplay",
         "ar": "globoplay"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6049,7 +6049,7 @@
         "ko": "Google Meet",
         "ar": "Google Meet"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6072,7 +6072,7 @@
         "ko": "hayu",
         "ar": "hayu"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6095,7 +6095,7 @@
         "ko": "HBO GO",
         "ar": "HBO GO"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6118,7 +6118,7 @@
         "ko": "HBO GO Asia",
         "ar": "HBO GO Asia"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6141,7 +6141,7 @@
         "ko": "HBO Max",
         "ar": "HBO Max"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6164,7 +6164,7 @@
         "ko": "HD+",
         "ar": "HD+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6187,7 +6187,7 @@
         "ko": "Hulu",
         "ar": "Hulu"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6210,7 +6210,7 @@
         "ko": "Internet",
         "ar": "Internet"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6233,7 +6233,7 @@
         "ko": "IPTV Smarters",
         "ar": "IPTV Smarters"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6256,7 +6256,7 @@
         "ko": "IPTV Smarters Pro",
         "ar": "IPTV Smarters Pro"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6279,7 +6279,7 @@
         "ko": "iQIYI",
         "ar": "iQIYI"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6302,7 +6302,7 @@
         "ko": "ITV Hub",
         "ar": "ITV Hub"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6325,7 +6325,7 @@
         "ko": "iWantTFC",
         "ar": "iWantTFC"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6348,7 +6348,7 @@
         "ko": "Joyn",
         "ar": "Joyn"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6371,7 +6371,7 @@
         "ko": "Kan11",
         "ar": "Kan11"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6394,7 +6394,7 @@
         "ko": "Kayo Sports",
         "ar": "Kayo Sports"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6417,7 +6417,7 @@
         "ko": "Kidoodle.TV",
         "ar": "Kidoodle.TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6440,7 +6440,7 @@
         "ko": "Kijk",
         "ar": "Kijk"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6463,7 +6463,7 @@
         "ko": "KPN iTV",
         "ar": "KPN iTV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6486,7 +6486,7 @@
         "ko": "La7Play",
         "ar": "La7Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6509,7 +6509,7 @@
         "ko": "Love Nature 4K",
         "ar": "Love Nature 4K"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6532,7 +6532,7 @@
         "ko": "M6+",
         "ar": "M6+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6555,7 +6555,7 @@
         "ko": "MagentaTV",
         "ar": "MagentaTV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6578,7 +6578,7 @@
         "ko": "Mako",
         "ar": "Mako"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6601,7 +6601,7 @@
         "ko": "Max",
         "ar": "Max"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6624,7 +6624,7 @@
         "ko": "McAfee Security",
         "ar": "McAfee Security"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6647,7 +6647,7 @@
         "ko": "Mediaset Infinity",
         "ar": "Mediaset Infinity"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6670,7 +6670,7 @@
         "ko": "Mi Perro Chocolo",
         "ar": "Mi Perro Chocolo"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6693,7 +6693,7 @@
         "ko": "MLB",
         "ar": "MLB"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6716,7 +6716,7 @@
         "ko": "Molotov",
         "ar": "Molotov"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6739,7 +6739,7 @@
         "ko": "Movistar Plus+",
         "ar": "Movistar Plus+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6762,7 +6762,7 @@
         "ko": "Movistar TV Chile",
         "ar": "Movistar TV Chile"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6785,7 +6785,7 @@
         "ko": "MTV Katsomo",
         "ar": "MTV Katsomo"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6808,7 +6808,7 @@
         "ko": "My5",
         "ar": "My5"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6831,7 +6831,7 @@
         "ko": "Netflix",
         "ar": "Netflix"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6854,7 +6854,7 @@
         "ko": "Nifty Gateway",
         "ar": "Nifty Gateway"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6877,7 +6877,7 @@
         "ko": "NL Ziet",
         "ar": "NL Ziet"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6900,7 +6900,7 @@
         "ko": "Nordisk Film+",
         "ar": "Nordisk Film+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6923,7 +6923,7 @@
         "ko": "Norlys Play",
         "ar": "Norlys Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6946,7 +6946,7 @@
         "ko": "NOW PlayTV",
         "ar": "NOW PlayTV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6969,7 +6969,7 @@
         "ko": "NOW TV",
         "ar": "NOW TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -6992,7 +6992,7 @@
         "ko": "NPO Start",
         "ar": "NPO Start"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7015,7 +7015,7 @@
         "ko": "NRK TV",
         "ar": "NRK TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7038,7 +7038,7 @@
         "ko": "OCS",
         "ar": "OCS"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7061,7 +7061,7 @@
         "ko": "OQEE by Free",
         "ar": "OQEE by Free"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7084,7 +7084,7 @@
         "ko": "Orange TV",
         "ar": "Orange TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7107,7 +7107,7 @@
         "ko": "Orange TV Go",
         "ar": "Orange TV Go"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7130,7 +7130,7 @@
         "ko": "OSN+",
         "ar": "OSN+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7153,7 +7153,7 @@
         "ko": "Paramount+",
         "ar": "Paramount+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7176,7 +7176,7 @@
         "ko": "Pathe Home",
         "ar": "Pathe Home"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7199,7 +7199,7 @@
         "ko": "Pathe Thuis",
         "ar": "Pathe Thuis"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7222,7 +7222,7 @@
         "ko": "Peacock TV",
         "ar": "Peacock TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7245,7 +7245,7 @@
         "ko": "Playzer",
         "ar": "Playzer"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7268,7 +7268,7 @@
         "ko": "Plex",
         "ar": "Plex"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7291,7 +7291,7 @@
         "ko": "Pluto TV",
         "ar": "Pluto TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7314,7 +7314,7 @@
         "ko": "Polsat Box Go",
         "ar": "Polsat Box Go"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7337,7 +7337,7 @@
         "ko": "Prime Video",
         "ar": "Prime Video"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7360,7 +7360,7 @@
         "ko": "PrivacyChoices",
         "ar": "PrivacyChoices"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7383,7 +7383,7 @@
         "ko": "Radio UK",
         "ar": "Radio UK"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7406,7 +7406,7 @@
         "ko": "Radio WOW",
         "ar": "Radio WOW"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7429,7 +7429,7 @@
         "ko": "RaiPlay",
         "ar": "RaiPlay"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7452,7 +7452,7 @@
         "ko": "Rakuten TV",
         "ar": "Rakuten TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7475,7 +7475,7 @@
         "ko": "Red Bull TV",
         "ar": "Red Bull TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7498,7 +7498,7 @@
         "ko": "Reshet13",
         "ar": "Reshet13"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7521,7 +7521,7 @@
         "ko": "RMC BFM Play",
         "ar": "RMC BFM Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7544,7 +7544,7 @@
         "ko": "RMC Sport",
         "ar": "RMC Sport"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7567,7 +7567,7 @@
         "ko": "RTL+",
         "ar": "RTL+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7590,7 +7590,7 @@
         "ko": "RTL XL (nieuw)",
         "ar": "RTL XL (nieuw)"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7613,7 +7613,7 @@
         "ko": "RTVE Play",
         "ar": "RTVE Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7636,7 +7636,7 @@
         "ko": "Ruutu",
         "ar": "Ruutu"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7659,7 +7659,7 @@
         "ko": "Samsung TV Plus",
         "ar": "Samsung TV Plus"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7682,7 +7682,7 @@
         "ko": "SBS On Demand",
         "ar": "SBS On Demand"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7705,7 +7705,7 @@
         "ko": "Security Center",
         "ar": "Security Center"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7728,7 +7728,7 @@
         "ko": "Shahid",
         "ar": "Shahid"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7751,7 +7751,7 @@
         "ko": "Showmax",
         "ar": "Showmax"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7774,7 +7774,7 @@
         "ko": "Shudder",
         "ar": "Shudder"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7797,7 +7797,7 @@
         "ko": "SiriusXM",
         "ar": "SiriusXM"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7820,7 +7820,7 @@
         "ko": "SkyShowtime",
         "ar": "SkyShowtime"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7843,7 +7843,7 @@
         "ko": "SmartOne IPTV",
         "ar": "SmartOne IPTV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7866,7 +7866,7 @@
         "ko": "SmartThings",
         "ar": "SmartThings"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7889,7 +7889,7 @@
         "ko": "Spotify",
         "ar": "Spotify"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7912,7 +7912,7 @@
         "ko": "Stan",
         "ar": "Stan"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7935,7 +7935,7 @@
         "ko": "STARZPLAY",
         "ar": "STARZPLAY"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7958,7 +7958,7 @@
         "ko": "Steam Link",
         "ar": "Steam Link"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -7981,7 +7981,7 @@
         "ko": "SVT Play",
         "ar": "SVT Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8004,7 +8004,7 @@
         "ko": "Tele2 Play",
         "ar": "Tele2 Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8027,7 +8027,7 @@
         "ko": "Telecine",
         "ar": "Telecine"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8050,7 +8050,7 @@
         "ko": "Telefoot",
         "ar": "Telefoot"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8073,7 +8073,7 @@
         "ko": "Telstra TV Box Office",
         "ar": "Telstra TV Box Office"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8096,7 +8096,7 @@
         "ko": "TF1+",
         "ar": "TF1+"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8119,7 +8119,7 @@
         "ko": "The Austria Channel",
         "ar": "The Austria Channel"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8142,7 +8142,7 @@
         "ko": "The Weather Network",
         "ar": "The Weather Network"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8165,7 +8165,7 @@
         "ko": "TIDAL",
         "ar": "TIDAL"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8188,7 +8188,7 @@
         "ko": "TikTok",
         "ar": "TikTok"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8211,7 +8211,7 @@
         "ko": "TMobile TV",
         "ar": "TMobile TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8234,7 +8234,7 @@
         "ko": "Tubi Free Movies ＆ TV",
         "ar": "Tubi Free Movies ＆ TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8257,7 +8257,7 @@
         "ko": "TuneIn",
         "ar": "TuneIn"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8280,7 +8280,7 @@
         "ko": "TV 2 Play",
         "ar": "TV 2 Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8303,7 +8303,7 @@
         "ko": "TV4 Play",
         "ar": "TV4 Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8326,7 +8326,7 @@
         "ko": "TVING",
         "ar": "TVING"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8349,7 +8349,7 @@
         "ko": "TVP VOD",
         "ar": "TVP VOD"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8372,7 +8372,7 @@
         "ko": "Twitch",
         "ar": "Twitch"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8395,7 +8395,7 @@
         "ko": "UKTV Play",
         "ar": "UKTV Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8418,7 +8418,7 @@
         "ko": "Universal Guide",
         "ar": "Universal Guide"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8441,7 +8441,7 @@
         "ko": "Viaplay",
         "ar": "Viaplay"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8464,7 +8464,7 @@
         "ko": "Videoland",
         "ar": "Videoland"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8487,7 +8487,7 @@
         "ko": "Viu",
         "ar": "Viu"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8510,7 +8510,7 @@
         "ko": "VOYO.RO",
         "ar": "VOYO.RO"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8533,7 +8533,7 @@
         "ko": "VUDU",
         "ar": "VUDU"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8556,7 +8556,7 @@
         "ko": "waipu.tv",
         "ar": "waipu.tv"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8579,7 +8579,7 @@
         "ko": "Waoo",
         "ar": "Waoo"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8602,7 +8602,7 @@
         "ko": "wavve",
         "ar": "wavve"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8625,7 +8625,7 @@
         "ko": "Xbox",
         "ar": "Xbox"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8648,7 +8648,7 @@
         "ko": "Yle Areena",
         "ar": "Yle Areena"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8671,7 +8671,7 @@
         "ko": "YouSee Play",
         "ar": "YouSee Play"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8694,7 +8694,7 @@
         "ko": "YouTube",
         "ar": "YouTube"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8717,7 +8717,7 @@
         "ko": "YouTube Kids",
         "ar": "YouTube Kids"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8740,7 +8740,7 @@
         "ko": "YouTube TV",
         "ar": "YouTube TV"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8763,7 +8763,7 @@
         "ko": "Zattoo",
         "ar": "Zattoo"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8786,7 +8786,7 @@
         "ko": "ZDF Mediathek",
         "ar": "ZDF Mediathek"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,
@@ -8809,7 +8809,7 @@
         "ko": "Ziggo GO",
         "ar": "Ziggo GO"
       },
-      "getable": false,
+      "getable": true,
       "setable": true,
       "uiComponent": "button",
       "uiQuickAction": false,

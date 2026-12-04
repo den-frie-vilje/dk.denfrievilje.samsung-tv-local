@@ -15,7 +15,7 @@
     "ko": "YouTube TV",
     "ar": "YouTube TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

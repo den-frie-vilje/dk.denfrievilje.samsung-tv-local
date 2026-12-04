@@ -320,6 +320,15 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
+  /** Whether the app is on screen; an app can run in the background without being visible. */
+  async appVisible(appId: string): Promise<boolean> {
+    try {
+      return (await this.appRequest(appId, 'GET', PROBE_TIMEOUT))['visible'] === true;
+    } catch {
+      return false;
+    }
+  }
+
   async closeApp(appId: string): Promise<void> {
     await this.appRequest(appId, 'DELETE');
   }

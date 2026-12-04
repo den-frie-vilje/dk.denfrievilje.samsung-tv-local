@@ -15,7 +15,7 @@
     "ko": "RTL+",
     "ar": "RTL+"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "EduPedia",
     "ar": "EduPedia"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

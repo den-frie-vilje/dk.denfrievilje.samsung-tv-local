@@ -15,7 +15,7 @@
     "ko": "7plus",
     "ar": "7plus"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

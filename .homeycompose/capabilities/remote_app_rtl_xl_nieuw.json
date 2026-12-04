@@ -15,7 +15,7 @@
     "ko": "RTL XL (nieuw)",
     "ar": "RTL XL (nieuw)"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

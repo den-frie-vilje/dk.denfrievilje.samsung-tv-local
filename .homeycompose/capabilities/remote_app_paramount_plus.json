@@ -15,7 +15,7 @@
     "ko": "Paramount+",
     "ar": "Paramount+"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -342,6 +342,24 @@ describe('app buttons', () => {
       [before, apps[0], { id: '3201907018807', name: 'Netflix', type: 2 }]);
   });
 
+  it('light up while their app is on screen, and only then', async () => {
+    const { controller, host, fake } = setup(['onoff', 'remote_app_youtube', 'remote_app_internet']);
+    host.store.set('remoteApps', apps);
+    const httpReply = fake.httpReply;
+    fake.httpReply = (url, request) => (url.includes('/applications/')
+      ? { body: JSON.stringify(url.endsWith('/111299001912') ? { running: true, visible: true } : { running: true, visible: false }) }
+      : httpReply(url, request));
+    await controller.poll();
+    assert.deepEqual([host.capabilities.get('remote_app_youtube'), host.capabilities.get('remote_app_internet')], [true, false]);
+  });
+
+  it('close their app when pressed while lit', async () => {
+    const { controller, host, fake } = setup(['onoff', 'remote_app_youtube']);
+    host.store.set('remoteApps', apps);
+    await controller.press('remote_app_youtube', false);
+    assert.ok(fake.httpRequests.some((call) => call.request.method === 'DELETE' && call.url.endsWith('/applications/111299001912')));
+  });
+
   it('open their app', async () => {
     const { controller, host, fake } = setup(['onoff']);
     host.store.set('remoteApps', apps);
@@ -639,16 +657,16 @@ describe('messages', () => {
   const mediaUrl = (fake: FakeTransports) => fake.httpRequests
     .find((call) => call.request.headers?.['SOAPAction']?.includes('SetAVTransportURI'))?.request.body ?? '';
 
-  it('leaves a TV that is off alone, drawing nothing', async () => {
+  it('leaves a TV that is off alone, drawing nothing, and says so', async () => {
     const { controller, published, fake } = setup(['onoff'], { power: 'standby' });
-    await controller.showMessage('Godnat', 10);
+    assert.equal(await controller.showMessage('Godnat', 10), false);
     assert.equal(published.length, 0);
     assert.equal(mediaUrl(fake), '');
   });
 
   it('shows the message as a picture on a TV that shows television, for as long as asked', async () => {
     const { controller, published, pending, fake } = setup(FRAME);
-    await controller.showMessage('Godnat', 10);
+    assert.equal(await controller.showMessage('Godnat', 10), true);
     assert.equal(published[0]?.type, 'image/png');
     assert.ok((published[0]?.lifetime ?? 0) >= 10_000);
     assert.match(mediaUrl(fake), /http:\/\/10\.0\.0\.4:40000\/media\/0\.png/);

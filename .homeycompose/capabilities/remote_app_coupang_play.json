@@ -15,7 +15,7 @@
     "ko": "Coupang Play",
     "ar": "Coupang Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

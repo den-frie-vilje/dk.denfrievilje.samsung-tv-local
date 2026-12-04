@@ -15,7 +15,7 @@
     "ko": "SmartThings",
     "ar": "SmartThings"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

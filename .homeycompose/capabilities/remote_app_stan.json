@@ -15,7 +15,7 @@
     "ko": "Stan",
     "ar": "Stan"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

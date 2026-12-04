@@ -15,7 +15,7 @@
     "ko": "TMobile TV",
     "ar": "TMobile TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

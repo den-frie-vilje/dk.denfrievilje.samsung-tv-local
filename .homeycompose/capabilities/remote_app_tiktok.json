@@ -15,7 +15,7 @@
     "ko": "TikTok",
     "ar": "TikTok"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

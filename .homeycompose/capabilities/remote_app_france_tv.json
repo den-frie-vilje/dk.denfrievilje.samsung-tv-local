@@ -15,7 +15,7 @@
     "ko": "france.tv",
     "ar": "france.tv"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

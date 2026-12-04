@@ -15,7 +15,7 @@
     "ko": "Universal Guide",
     "ar": "Universal Guide"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "Apple Music",
     "ar": "Apple Music"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

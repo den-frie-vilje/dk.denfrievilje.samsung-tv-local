@@ -15,7 +15,7 @@
     "ko": "All 4",
     "ar": "All 4"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

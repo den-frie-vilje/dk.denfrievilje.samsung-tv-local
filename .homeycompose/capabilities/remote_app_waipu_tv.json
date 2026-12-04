@@ -15,7 +15,7 @@
     "ko": "waipu.tv",
     "ar": "waipu.tv"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

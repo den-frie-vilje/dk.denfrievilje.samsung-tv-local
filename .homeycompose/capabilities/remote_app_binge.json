@@ -15,7 +15,7 @@
     "ko": "BINGE",
     "ar": "BINGE"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

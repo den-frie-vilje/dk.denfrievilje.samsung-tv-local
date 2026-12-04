@@ -212,7 +212,7 @@ describe('message card', () => {
   it('shows the message for the seconds asked, within sensible bounds', async () => {
     const { context, controller } = setup();
     const shown: [string, number][] = [];
-    controller.showMessage = async (text: string, seconds: number) => { shown.push([text, seconds]); };
+    controller.showMessage = async (text: string, seconds: number) => { shown.push([text, seconds]); return true; };
     await run('show_message', context, { text: 'Godnat', seconds: 10 });
     await run('show_message', context, { text: 'Kort', seconds: 0 });
     await run('show_message', context, { text: 'Lang', seconds: 99999 });

@@ -15,7 +15,7 @@
     "ko": "Steam Link",
     "ar": "Steam Link"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

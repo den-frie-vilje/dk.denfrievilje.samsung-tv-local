@@ -15,7 +15,7 @@
     "ko": "Allente",
     "ar": "Allente"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

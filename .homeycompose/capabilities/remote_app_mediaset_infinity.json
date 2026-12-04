@@ -15,7 +15,7 @@
     "ko": "Mediaset Infinity",
     "ar": "Mediaset Infinity"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "TV4 Play",
     "ar": "TV4 Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

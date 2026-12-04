@@ -15,7 +15,7 @@
     "ko": "Orange TV Go",
     "ar": "Orange TV Go"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

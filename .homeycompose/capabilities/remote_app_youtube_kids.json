@@ -15,7 +15,7 @@
     "ko": "YouTube Kids",
     "ar": "YouTube Kids"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

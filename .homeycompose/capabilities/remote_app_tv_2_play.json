@@ -15,7 +15,7 @@
     "ko": "TV 2 Play",
     "ar": "TV 2 Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

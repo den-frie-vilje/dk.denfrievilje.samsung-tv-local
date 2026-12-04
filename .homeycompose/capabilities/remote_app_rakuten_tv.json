@@ -15,7 +15,7 @@
     "ko": "Rakuten TV",
     "ar": "Rakuten TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "Norlys Play",
     "ar": "Norlys Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

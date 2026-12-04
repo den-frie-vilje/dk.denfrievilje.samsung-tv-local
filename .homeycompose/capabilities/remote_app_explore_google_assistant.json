@@ -15,7 +15,7 @@
     "ko": "Explore Google Assistant",
     "ar": "Explore Google Assistant"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "Pathe Home",
     "ar": "Pathe Home"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

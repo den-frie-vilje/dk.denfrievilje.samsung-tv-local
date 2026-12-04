@@ -15,7 +15,7 @@
     "ko": "NL Ziet",
     "ar": "NL Ziet"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

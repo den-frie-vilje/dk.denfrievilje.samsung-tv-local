@@ -15,7 +15,7 @@
     "ko": "ITV Hub",
     "ar": "ITV Hub"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "Love Nature 4K",
     "ar": "Love Nature 4K"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

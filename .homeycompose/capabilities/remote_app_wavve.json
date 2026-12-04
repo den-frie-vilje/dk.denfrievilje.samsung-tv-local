@@ -15,7 +15,7 @@
     "ko": "wavve",
     "ar": "wavve"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

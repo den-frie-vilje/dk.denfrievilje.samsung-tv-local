@@ -15,7 +15,7 @@
     "ko": "Estadio TNT Sports",
     "ar": "Estadio TNT Sports"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

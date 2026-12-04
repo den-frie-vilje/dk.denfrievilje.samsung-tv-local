@@ -15,7 +15,7 @@
     "ko": "Mako",
     "ar": "Mako"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

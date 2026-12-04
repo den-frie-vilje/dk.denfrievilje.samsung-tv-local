@@ -15,7 +15,7 @@
     "ko": "ABC iview",
     "ar": "ABC iview"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

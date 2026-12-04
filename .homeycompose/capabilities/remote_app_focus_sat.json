@@ -15,7 +15,7 @@
     "ko": "Focus Sat",
     "ar": "Focus Sat"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

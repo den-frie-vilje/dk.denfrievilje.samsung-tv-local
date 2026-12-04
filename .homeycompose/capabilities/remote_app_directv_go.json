@@ -15,7 +15,7 @@
     "ko": "DIRECTV GO",
     "ar": "DIRECTV GO"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

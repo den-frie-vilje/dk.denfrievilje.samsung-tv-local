@@ -15,7 +15,7 @@
     "ko": "Nordisk Film+",
     "ar": "Nordisk Film+"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

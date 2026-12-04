@@ -15,7 +15,7 @@
     "ko": "La7Play",
     "ar": "La7Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

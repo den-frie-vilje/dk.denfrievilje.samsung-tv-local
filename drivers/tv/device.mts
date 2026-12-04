@@ -80,7 +80,7 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       media_input: (input: string) => controller.setInput(input),
     };
     const listener = isAppButton(capability)
-      ? () => controller.press(capability, true)
+      ? (value: boolean) => controller.press(capability, value)
       : listeners[capability];
     if (listener) this.registerCapabilityListener(capability, listener);
   }

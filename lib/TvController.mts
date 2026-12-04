@@ -252,7 +252,8 @@ export class TvController {
     if (isAppButton(button)) {
       const apps = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
       const app = apps.find((candidate) => remoteAppButtons([candidate]).capabilities[0] === button);
-      if (app) await this.tv.launch(app);
+      // an app button is lit while its app is on screen; pressing it lit closes the app
+      if (app) await (value ? this.tv.launch(app) : this.tv.closeApp(app.id));
       return;
     }
     const key = REMOTE_KEYS[button];
@@ -328,6 +329,7 @@ export class TvController {
     this.set('remote_art', this.state === 'art');
     if (!powered) {
       this.swept = false;
+      await this.refreshApps();
       return;
     }
 
@@ -335,6 +337,7 @@ export class TvController {
     await Promise.all([
       this.refreshVolume(),
       this.state === 'tv' ? this.refreshInput() : undefined,
+      this.refreshApps(),
       this.state === 'art' && (previous !== 'art' || !this.artwork) ? this.refreshArt() : undefined,
       this.has('art_mode') && !this.swept ? this.sweepMessages().catch(() => undefined) : undefined,
     ]);
@@ -349,6 +352,16 @@ export class TvController {
     } catch {
       // the UPnP renderer is not always up; the next poll tries again
     }
+  }
+
+  /** Lights the button of the chosen app on screen, and only that one. */
+  private async refreshApps(): Promise<void> {
+    const apps = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
+    const shown = this.state === 'tv';
+    await Promise.all(apps.map(async (app) => {
+      const button = remoteAppButtons([app]).capabilities[0];
+      if (button && this.has(button)) this.set(button, shown && await this.tv.appVisible(app.id));
+    }));
   }
 
   private async refreshInput(): Promise<void> {
@@ -527,17 +540,22 @@ export class TvController {
   // --- Messages: a TV has no overlay, so a message replaces the picture for a while ---
 
   /** Shows the message for `seconds`, on a TV that is on; a TV that is off stays off, as nobody would see it. */
-  async showMessage(text: string, seconds: number): Promise<void> {
-    if (!(await this.powered())) return;
+  /** Shows the message, and says whether it went up: a TV that is off is left alone. */
+  async showMessage(text: string, seconds: number): Promise<boolean> {
+    if (!(await this.powered())) return false;
     const artMode = this.has('art_mode') && await this.tv.artMode().catch(() => false);
     const png = await this.options.drawMessage(text);
-    if (artMode) return this.showMessageAsArt(png, seconds);
+    if (artMode) {
+      await this.showMessageAsArt(png, seconds);
+      return true;
+    }
     const url = await this.options.publish(png, 'image/png', 'png', seconds * 1000 + MESSAGE_GRACE);
     await this.tv.playUrl(url, { mimeType: 'image/png', title: text });
     this.options.later(seconds * 1000, async () => {
       // only if the message is still up: by now the TV may play something else
       if (await this.tv.currentMediaUrl().catch(() => null) === url) await this.tv.stopPlayback();
     });
+    return true;
   }
 
   /** A Frame in art mode shows the message as an artwork, and the artwork before it afterwards. */

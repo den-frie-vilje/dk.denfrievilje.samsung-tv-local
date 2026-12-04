@@ -15,7 +15,7 @@
     "ko": "Tubi Free Movies ＆ TV",
     "ar": "Tubi Free Movies ＆ TV"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

@@ -15,7 +15,7 @@
     "ko": "AntenaPlay.ro",
     "ar": "AntenaPlay.ro"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

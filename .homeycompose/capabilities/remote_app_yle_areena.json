@@ -15,7 +15,7 @@
     "ko": "Yle Areena",
     "ar": "Yle Areena"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

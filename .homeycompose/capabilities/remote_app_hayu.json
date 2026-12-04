@@ -15,7 +15,7 @@
     "ko": "hayu",
     "ar": "hayu"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

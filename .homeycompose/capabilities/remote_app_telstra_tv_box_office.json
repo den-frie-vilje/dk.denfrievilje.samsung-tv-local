@@ -15,7 +15,7 @@
     "ko": "Telstra TV Box Office",
     "ar": "Telstra TV Box Office"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

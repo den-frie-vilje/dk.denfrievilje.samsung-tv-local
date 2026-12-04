@@ -15,7 +15,7 @@
     "ko": "Tele2 Play",
     "ar": "Tele2 Play"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

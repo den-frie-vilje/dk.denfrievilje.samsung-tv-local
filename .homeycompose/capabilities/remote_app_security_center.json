@@ -15,7 +15,7 @@
     "ko": "Security Center",
     "ar": "Security Center"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

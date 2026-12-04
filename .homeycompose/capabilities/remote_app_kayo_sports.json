@@ -15,7 +15,7 @@
     "ko": "Kayo Sports",
     "ar": "Kayo Sports"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

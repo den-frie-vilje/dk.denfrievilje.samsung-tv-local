@@ -15,7 +15,7 @@
     "ko": "Emby",
     "ar": "Emby"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,

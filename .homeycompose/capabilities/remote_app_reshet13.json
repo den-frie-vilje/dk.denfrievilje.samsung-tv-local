@@ -15,7 +15,7 @@
     "ko": "Reshet13",
     "ar": "Reshet13"
   },
-  "getable": false,
+  "getable": true,
   "setable": true,
   "uiComponent": "button",
   "uiQuickAction": false,
