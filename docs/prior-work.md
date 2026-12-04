@@ -84,3 +84,28 @@ card needs a SmartThings token. No Homey app with Frame art control was found.
   reset. This app switches art mode on the art channel only.
 - TVs can forget a token after a long power-off, and IP Control keeps a single token per TV.
 - One report has a 2024 set refusing the websocket ports altogether while port 1516 stays open.
+
+## Hospitality features and on-screen text
+
+Researched on 2026-12-03 for a 2022 consumer Frame (Tizen 6.5). No documented route puts text over the
+picture on a consumer set.
+
+- **Samsung's hotel platform** (Hotel Option menu on HTV models, LYNK Cloud, LYNK REACH with its ticker
+  and welcome channel) runs only on hospitality hardware or through Samsung's cloud and on-site servers;
+  no third-party LAN API is published. Sources: the 2022 HBU8000 installation guide, pp. 25-32
+  (https://inquirecontent2.ingrammicro.com/User-Manual/1079377920.pdf), the LYNK Cloud brochure
+  (https://images.samsung.com/is/content/samsung/assets/ch/business/samsung_lynk_cloud_solution_web.pdf)
+  and the HTV sell sheet
+  (https://images.samsung.com/is/content/samsung/p5/ca/business/hospitality-solutions/HTV_SellSheet.pdf).
+- **The hidden hotel mode on consumer sets** is reached through the service menu. Samsung's own
+  moderators warn it can void the warranty, owners report sets stuck in it with settings greyed out, and
+  it offers nothing reachable over the LAN. Not pursued.
+- **IP Control** has hospitality methods (`showHTVNotification` and others) that answer only on hotel
+  TVs; a 2025 consumer Frame returned -32601 (TheFab21/ha-samsungtv-smart,
+  `notes/QN55LS03FAFXZA/IPCONTROL_DECOMPILED.md`). Samsung's IP Command List 2023 names no on-screen
+  text command; it does name picture, sound and source settings.
+- **Samsung's native pop-up** can be raised only by an app on the TV: Samstream sideloads a notifier
+  that calls the platform's notification manager (Mrslimon/samstream). It needs Developer Mode, a
+  Samsung certificate and a reopen after each restart, and is tested on 2023 and 2024 sets only.
+- **What this app does instead**, verified on the 2022 Frame: a message drawn as a picture, shown through
+  the TV's media renderer, or as an artwork in art mode.
