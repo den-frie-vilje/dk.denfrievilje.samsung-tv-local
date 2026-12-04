@@ -37,7 +37,8 @@
     "volume_not_applied": "La TV a conservé son volume. Si le son passe par une barre de son ou un récepteur, augmentez et baissez plutôt le volume avec les touches.",
     "no_artworks": "Il n'y a aucune œuvre dans cette collection.",
     "no_image": "Le Flow n'a fourni aucune image à cette carte.",
-    "url_not_playable": "Le lecteur multimédia de la TV ne récupère que les adresses http et https. Le flux RTSP d'une caméra nécessite un relais comme go2rtc, qui le diffuse en http."
+    "url_not_playable": "Le lecteur multimédia de la TV ne récupère que les adresses http et https. Le flux RTSP d'une caméra nécessite un relais comme go2rtc, qui le diffuse en http.",
+    "app_not_opened": "La TV n'a pas ouvert l'app."
   },
   "art": {
     "add_photo": "Ajouter une photo",

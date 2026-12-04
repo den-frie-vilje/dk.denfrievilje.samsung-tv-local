@@ -37,7 +37,8 @@
     "volume_not_applied": "TV-en beholdt volumet sitt. Når lyden går til en lydplanke eller receiver, skru volumet opp og ned med knappene i stedet.",
     "no_artworks": "Det finnes ingen kunstverk i den samlingen.",
     "no_image": "Dette kortet fikk ikke noe bilde fra Flow.",
-    "url_not_playable": "TV-ens mediespiller henter bare http- og https-adresser. En kameras RTSP-strøm krever et mellomledd, for eksempel go2rtc, som leverer den over http."
+    "url_not_playable": "TV-ens mediespiller henter bare http- og https-adresser. En kameras RTSP-strøm krever et mellomledd, for eksempel go2rtc, som leverer den over http.",
+    "app_not_opened": "TV-en åpnet ikke appen."
   },
   "art": {
     "add_photo": "Legg til bilde",

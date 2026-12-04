@@ -37,7 +37,8 @@
     "volume_not_applied": "La TV ha mantenido su volumen. Cuando el sonido sale por una barra de sonido o un receptor, sube y baja el volumen con los botones en su lugar.",
     "no_artworks": "No hay obras de arte en esa colección.",
     "no_image": "El Flow no ha dado ninguna imagen a esta tarjeta.",
-    "url_not_playable": "El reproductor multimedia de la TV solo admite direcciones http y https. La transmisión RTSP de una cámara necesita un intermediario, como go2rtc, que la sirva por http."
+    "url_not_playable": "El reproductor multimedia de la TV solo admite direcciones http y https. La transmisión RTSP de una cámara necesita un intermediario, como go2rtc, que la sirva por http.",
+    "app_not_opened": "La TV no ha abierto la app."
   },
   "art": {
     "add_photo": "Añadir foto",

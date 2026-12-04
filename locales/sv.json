@@ -37,7 +37,8 @@
     "volume_not_applied": "TV:n behöll sin volym. När ljudet går till en soundbar eller receiver, höj och sänk volymen med knapparna i stället.",
     "no_artworks": "Det finns inga konstverk i den samlingen.",
     "no_image": "Det här kortet fick ingen bild från Flow.",
-    "url_not_playable": "TV:ns mediaspelare hämtar bara http- och https-adresser. En kameras RTSP-ström kräver ett mellanled, till exempel go2rtc, som levererar den via http."
+    "url_not_playable": "TV:ns mediaspelare hämtar bara http- och https-adresser. En kameras RTSP-ström kräver ett mellanled, till exempel go2rtc, som levererar den via http.",
+    "app_not_opened": "TV:n öppnade inte appen."
   },
   "art": {
     "add_photo": "Lägg till foto",

@@ -10,6 +10,8 @@ import { MOUNTS } from './mounts.mts';
 import type { Mount } from './mounts.mts';
 import { KNOWN_APPS } from './knownApps.mts';
 import type { Artwork, Features, SamsungTv, Slideshow, TvApp, TvError } from './SamsungTv.mts';
+import { nextStep } from './states.mts';
+import type { Goal, Step, TvState } from './states.mts';
 
 /** The part of a Homey device the controller uses; a `Homey.Device` satisfies it as it is. */
 export type TvHost = Pick<Homey.Device,
@@ -39,8 +41,11 @@ const HOLD_TO_POWER_OFF = 3500;
 const TURN_ON_WITHIN = 30_000;
 /** Rounds of a second between the wake-ups that are safe to repeat: IP Control power on and Wake-on-LAN. */
 const WAKE_EVERY = 5;
-const ART_MODE_ATTEMPTS = 5;
-const SECONDS_TO_SETTLE = 4;
+/** Steps a transition may take before it gives up; the longest way is three. */
+const TRANSITION_ROUNDS = 8;
+/** How long the TV takes to show a step, and a press, after which a Frame may also drop to standby. */
+const SETTLE = 2000;
+const PRESS_SETTLE = 4000;
 const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
@@ -186,6 +191,9 @@ export class TvController {
   private readonly host: TvHost;
   private readonly options: TvControllerOptions;
   private polling: Promise<void> | null = null;
+  /** The transition under way, which the next one waits for; and whether one is moving the TV now. */
+  private transition: Promise<void> = Promise.resolve();
+  private driving = false;
   /** The apps the TV listed last, for naming the apps chosen from that list. */
   private listedApps: TvApp[] = [];
   /** The last look at the TV's apps, shared by requests within a minute of it, as a look takes seconds. */
@@ -297,6 +305,8 @@ export class TvController {
 
   /** Reads the TV and updates the capabilities. Calls that overlap share one round. */
   poll(): Promise<void> {
+    // a transition reads the TV itself, and polls when it is done
+    if (this.driving) return Promise.resolve();
     this.polling ??= this.refresh().finally(() => {
       this.polling = null;
     });
@@ -438,16 +448,95 @@ export class TvController {
   }
 
   async setOn(on: boolean): Promise<void> {
-    // a TV that is off already stays off: the power key toggles
-    if (!on && !(await this.powered())) return this.poll();
-    return on ? this.turnOn(null) : this.turnOff();
+    // a TV that is off already stays off, as the table says: the power key toggles
+    return this.reach(on ? { to: 'on' } : { to: 'standby' });
   }
 
   /** Turns the TV on from standby or from powered down, then into the screen mode asked for. */
   async turnOn(mode: ScreenMode | null): Promise<void> {
-    await this.powerOn();
-    if (mode && this.has('art_mode')) await this.reachArtMode(mode === 'art');
-    await this.poll();
+    return this.reach(mode && this.has('art_mode') ? { to: mode } : { to: 'on' });
+  }
+
+  /** Opens an app from any state; a TV in standby is woken first. */
+  async launchApp(app: Pick<TvApp, 'id' | 'type'>): Promise<void> {
+    return this.reach({ to: 'app', app });
+  }
+
+  async turnOff(): Promise<void> {
+    return this.reach({ to: 'standby' });
+  }
+
+  async setArtMode(on: boolean): Promise<void> {
+    if (!on && !(await this.powered())) {
+      // the one art request sent to a TV in standby: 2025 Frames report standby while showing art
+      await this.tv.setArtMode(false).catch(() => undefined);
+      return this.poll();
+    }
+    return this.reach(on ? { to: 'art' } : { to: 'tv' });
+  }
+
+  /**
+   * Moves the TV to a goal one step at a time (lib/states.mts): it reads the state, takes the next step,
+   * lets the TV settle and reads again, until it arrives. One transition runs at a time, so a widget and a
+   * Flow at once never interleave their steps; the poll waits for it.
+   */
+  reach(goal: Goal): Promise<void> {
+    const run = this.transition.then(() => this.drive(goal));
+    this.transition = run.catch(() => undefined);
+    return run.finally(() => this.poll());
+  }
+
+  private async drive(goal: Goal): Promise<void> {
+    this.driving = true;
+    try {
+      let pressedAt = -Infinity;
+      for (let round = 0; round < TRANSITION_ROUNDS; round++) {
+        const state = await this.readState(goal);
+        const step = state && nextStep(state, goal);
+        if (state && !step) return;
+        // the art channel could not say whether a Frame shows art, or a press may not have shown yet: the
+        // press toggles, so it never goes twice within its settle
+        if (!step || (step === 'press power' && this.options.now() - pressedAt < 2 * PRESS_SETTLE)) {
+          await this.options.sleep(PRESS_SETTLE);
+          continue;
+        }
+        await this.take(step, goal);
+        // a power off, and a native app's launch, cannot be read back: they go once
+        if (step === 'power off' || (step === 'launch' && goal.to === 'app' && goal.app.type !== 2)) return;
+        if (step === 'press power') pressedAt = this.options.now();
+        await this.options.sleep(step === 'press power' ? PRESS_SETTLE : SETTLE);
+      }
+      throw new Error(this.options.translate(goal.to === 'app' ? 'error.app_not_opened' : 'error.art_mode_not_reached'));
+    } finally {
+      this.driving = false;
+    }
+  }
+
+  /** The state as far as the goal needs it; null while the art channel cannot say whether a Frame shows art. */
+  private async readState(goal: Goal): Promise<TvState | null> {
+    const power = derivePowerState(await this.tv.info(), null);
+    if (power !== 'tv') return { power, app: null };
+    if (goal.to === 'app') return { power: 'tv', app: await this.tv.appVisible(goal.app.id) ? goal.app.id : null };
+    if ((goal.to === 'art' || goal.to === 'tv') && this.has('art_mode')) {
+      const artMode = await this.tv.artMode().catch(() => null);
+      if (artMode === null) return null;
+      return { power: artMode ? 'art' : 'tv', app: null };
+    }
+    return { power: 'tv', app: null };
+  }
+
+  private async take(step: Step, goal: Goal): Promise<void> {
+    switch (step) {
+      // a TV that will not wake is the answer, so its error ends the transition
+      case 'wake': return this.powerOn();
+      case 'art on': return void await this.tv.setArtMode(true).catch(() => undefined);
+      case 'press power': return this.tv.key('KEY_POWER');
+      case 'launch': return goal.to === 'app' ? this.tv.launch(goal.app).catch(() => undefined) : undefined;
+      case 'power off':
+        if (await this.ipControlPower('powerOff')) return;
+        // a short press only toggles art mode on a Frame
+        return this.has('art_mode') ? this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF) : this.tv.key('KEY_POWER');
+    }
   }
 
   /**
@@ -474,21 +563,6 @@ export class TvController {
     throw new Error(this.options.translate('error.did_not_turn_on'));
   }
 
-  /** Opens an app from any state; a TV in standby is woken first, as an app opens only on a TV that is on. */
-  async launchApp(app: Pick<TvApp, 'id' | 'type'>): Promise<void> {
-    if (!(await this.powered())) await this.powerOn();
-    await this.tv.launch(app);
-    await this.poll();
-  }
-
-  async turnOff(): Promise<void> {
-    if (!(await this.ipControlPower('powerOff'))) {
-      // a short press only toggles art mode on a Frame
-      await (this.has('art_mode') ? this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF) : this.tv.key('KEY_POWER'));
-    }
-    await this.poll();
-  }
-
   /** False when IP Control is not paired, switched off on the TV, or holds a token the TV no longer knows. */
   private async ipControlPower(power: 'powerOn' | 'powerOff'): Promise<boolean> {
     if (!this.tv.ipControlToken) return false;
@@ -500,64 +574,9 @@ export class TvController {
     }
   }
 
-  // --- Art mode ---
-
-  async setArtMode(on: boolean): Promise<void> {
-    if (await this.powered()) {
-      await this.reachArtMode(on);
-    } else if (on) {
-      return this.turnOn('art');
-    } else {
-      // a TV that reports standby may still show art, as 2025 Frames do: pass the request on
-      await this.tv.setArtMode(false).catch(() => undefined);
-    }
-    await this.poll();
-  }
-
-  /**
-   * Brings a TV that is on into art mode or out of it, and checks that it got there. Art comes by request;
-   * television comes by a short press of the power key, as leaving art by request lands on home
-   * (docs/protocol.md, States as seen on screen). A Frame that is still starting ignores the request, and
-   * one that leaves art mode can drop to standby instead of showing television; both are retried.
-   */
-  private async reachArtMode(on: boolean): Promise<void> {
-    for (let attempt = 0; attempt < ART_MODE_ATTEMPTS; attempt++) {
-      let asked = true;
-      if (on) {
-        try {
-          asked = await this.tv.setArtMode(true);
-        } catch {
-          // still starting, or the request went unanswered: the checks below tell
-        }
-      } else {
-        // the press toggles, so it goes only to a TV the art channel says shows art
-        asked = await this.tv.artMode().catch(() => null) === true;
-        if (asked) await this.tv.key('KEY_POWER');
-      }
-      if (!on && asked && !(await this.staysOn())) {
-        // a TV that will not wake is the answer, so its error is not retried
-        await this.powerOn();
-        continue;
-      }
-      if (await this.tv.artMode().catch(() => null) === on) return;
-      await this.options.sleep(2000);
-    }
-    throw new Error(this.options.translate('error.art_mode_not_reached'));
-  }
-
-  /** Watches the power state for a few seconds after leaving art mode. */
-  private async staysOn(): Promise<boolean> {
-    for (let second = 0; second < SECONDS_TO_SETTLE; second++) {
-      await this.options.sleep(1000);
-      if (!(await this.powered())) return false;
-    }
-    return true;
-  }
-
   // --- Messages: a TV has no overlay, so a message replaces the picture for a while ---
 
-  /** Shows the message for `seconds`, on a TV that is on; a TV that is off stays off, as nobody would see it. */
-  /** Shows the message, and says whether it went up: a TV that is off is left alone. */
+  /** Shows the message, and says whether it went up: a TV that is off is left alone, as nobody would see it. */
   async showMessage(text: string, seconds: number): Promise<boolean> {
     if (!(await this.powered())) return false;
     const artMode = this.has('art_mode') && await this.tv.artMode().catch(() => false);

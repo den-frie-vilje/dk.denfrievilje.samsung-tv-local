@@ -37,7 +37,8 @@
     "volume_not_applied": "Der TV hat seine Lautstärke behalten. Wenn sein Ton über eine Soundbar oder einen Receiver läuft, drehen Sie die Lautstärke stattdessen mit den Tasten hoch und runter.",
     "no_artworks": "In dieser Sammlung gibt es keine Kunstwerke.",
     "no_image": "Der Flow hat dieser Karte kein Bild übergeben.",
-    "url_not_playable": "Der Media Player des TVs ruft nur http- und https-Adressen ab. Der RTSP-Stream einer Kamera braucht eine Zwischenstation wie go2rtc, die ihn über http bereitstellt."
+    "url_not_playable": "Der Media Player des TVs ruft nur http- und https-Adressen ab. Der RTSP-Stream einer Kamera braucht eine Zwischenstation wie go2rtc, die ihn über http bereitstellt.",
+    "app_not_opened": "Der TV hat die App nicht geöffnet."
   },
   "art": {
     "add_photo": "Foto hinzufügen",

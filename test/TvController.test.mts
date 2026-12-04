@@ -415,6 +415,14 @@ describe('app buttons', () => {
     assert.equal(world.screen, '111299001912');
   });
 
+  it('say so when the TV does not open their app', async () => {
+    const { controller, host, fake } = setup(['onoff', 'remote_app_youtube']);
+    host.store.set('remoteApps', apps);
+    const httpReply = fake.httpReply;
+    fake.httpReply = (url, request) => (url.includes('/applications/') ? { body: JSON.stringify({ visible: false }) } : httpReply(url, request));
+    await assert.rejects(controller.press('remote_app_youtube', true), /error.app_not_opened/);
+  });
+
   it('close their app when pressed while lit', async () => {
     const { controller, host, fake } = setup(['onoff', 'remote_app_youtube']);
     host.store.set('remoteApps', apps);
@@ -660,6 +668,34 @@ describe('art mode', () => {
     assert.equal(world.power, 'on');
     assert.equal(world.artMode, true);
     assert.equal(world.artRequestsInStandby, 0);
+  });
+
+  it('presses once when the art status still reads art just after the press, as a second press would toggle back', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true });
+    const artReply = fake.artReply;
+    let stale = 0;
+    const onKey = fake.onKey;
+    fake.onKey = (command, key) => {
+      onKey(command, key);
+      stale = 1;
+    };
+    fake.artReply = (request) => {
+      if (request['request'] === 'get_artmode_status' && stale > 0) {
+        stale -= 1;
+        return { value: 'on' };
+      }
+      return artReply(request);
+    };
+    await controller.setArtMode(false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+    assert.equal(world.artMode, false);
+  });
+
+  it('runs one transition at a time, so two presses of the lit Art button at once press the power key once', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true });
+    await Promise.all([controller.press('remote_art', false), controller.press('remote_art', false)]);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+    assert.equal(world.artMode, false);
   });
 
   it('does not ask for the art mode the TV is already in, which the TV would not answer', async () => {

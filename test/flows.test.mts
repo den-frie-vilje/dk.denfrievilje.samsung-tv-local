@@ -129,6 +129,12 @@ describe('remote and app cards', () => {
 
   it('opens the app chosen from autocomplete, as the app buttons do', async () => {
     const { context, fake } = setup();
+    let opened = false;
+    fake.httpReply = (url, request) => {
+      if (!url.includes('/applications/')) return { body: '{"device":{"PowerState":"on"}}' };
+      if (request.method === 'POST') opened = true;
+      return { body: JSON.stringify({ visible: opened }) };
+    };
     await run('launch_app', context, { app: { id: '111299001912', name: 'YouTube', type: 2 } });
     assert.ok(fake.httpRequests.some(({ url, request }) => request.method === 'POST' && url.endsWith('/api/v2/applications/111299001912')));
   });

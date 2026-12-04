@@ -37,7 +37,8 @@
     "volume_not_applied": "TV'et beholdt sin lydstyrke. Når lyden går til en soundbar eller receiver, så skru op og ned for lyden med tasterne i stedet.",
     "no_artworks": "Der er ingen kunstværker i den samling.",
     "no_image": "Flowet gav ikke dette kort noget billede.",
-    "url_not_playable": "TV'ets medieafspiller henter kun http- og https-adresser. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http."
+    "url_not_playable": "TV'ets medieafspiller henter kun http- og https-adresser. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http.",
+    "app_not_opened": "TV'et åbnede ikke appen."
   },
   "art": {
     "add_photo": "Tilføj foto",

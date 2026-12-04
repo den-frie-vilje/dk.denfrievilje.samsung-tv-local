@@ -37,7 +37,8 @@
     "volume_not_applied": "De tv heeft zijn volume niet veranderd. Als het geluid naar een soundbar of receiver gaat, zet het geluid dan met de toetsen harder en zachter.",
     "no_artworks": "Er staan geen kunstwerken in die collectie.",
     "no_image": "De Flow heeft deze kaart geen afbeelding gegeven.",
-    "url_not_playable": "De mediaspeler van de tv haalt alleen http- en https-adressen op. De RTSP-stream van een camera heeft een tussenschakel zoals go2rtc nodig, die hem via http aanbiedt."
+    "url_not_playable": "De mediaspeler van de tv haalt alleen http- en https-adressen op. De RTSP-stream van een camera heeft een tussenschakel zoals go2rtc nodig, die hem via http aanbiedt.",
+    "app_not_opened": "De tv heeft de app niet geopend."
   },
   "art": {
     "add_photo": "Foto toevoegen",

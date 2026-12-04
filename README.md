@@ -52,7 +52,11 @@ npx homey app run   # on the Homey selected with `npx homey select`
 
 The code is in three layers. `lib/protocol.mts` holds the wire formats as pure functions,
 `lib/SamsungTv.mts` the client for one TV with its network edges injected, and
-`lib/TvController.mts` and `lib/flows.mts` what the Homey device and its Flow cards do. The classes
+`lib/TvController.mts` and `lib/flows.mts` what the Homey device and its Flow cards do.
+`lib/states.mts` is the TV's state machine: its states, and the next step from each toward each goal,
+as a 2022 Frame showed them with its owner watching (`docs/protocol.md`, States as seen on screen).
+Every transition goes through it, and `node tools/states.mts <address> <command>` walks a TV through
+them one step at a time. The classes
 under `drivers/tv` connect those to Homey and hold no logic of their own.
 
 `tools/icons.py` draws both icons from `art/sources`: Samsung's wordmark as samsung.com serves it,

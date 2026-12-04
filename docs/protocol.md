@@ -109,17 +109,17 @@ on its Art tab: Samsung's art menus and store.
 
 | From | Command | Screen | What the TV reports |
 |---|---|---|---|
-| Art | `set_artmode_status` off | Home, on its Art tab, every time; `KEY_HOME` does not leave it | REST `on`, art `off`, picture mode `Gen_327705` |
+| Art | `set_artmode_status` off | Home, on its Art tab, every time; `KEY_HOME` does not leave it | REST `on`, art `off` |
 | Art | Short press of `KEY_POWER` | Television, on the input it last showed | REST `on`, art `off` |
 | An app | Short press of `KEY_POWER` | The artwork | Art `on` |
-| Television | `KEY_HOME` | Home, on its Art tab | Picture mode `Gen_327705` |
+| Television | `KEY_HOME` | Home, on its Art tab | Art `off` |
 | Home or an app | IP Control `inputSourceControl` | That input | The app no longer `visible` |
-| Home, an app, or television | `set_artmode_status` on | The artwork | REST `on`, art `on`, picture mode `Ambient` |
+| Home, an app, or television | `set_artmode_status` on | The artwork | REST `on`, art `on` |
 | Art | `set_artmode_status` on again | No change, and no reply | |
 | Anything | IP Control `powerOff` | Dark | REST `standby`; the art status keeps its last value |
 | Art | `KEY_POWER` held 3.5 s | Dark: standby, not fully off | REST `standby`; IP Control answers |
 | Standby | IP Control `powerOn` | Art if it showed art before standby; otherwise the input it last showed, as home and apps do not survive standby | REST `on` |
-| Standby | `set_artmode_status` on | Dark; the TV refuses, yet the next wake into art leaves the screen dark | REST `standby`, picture mode turns `Ambient` |
+| Standby | `set_artmode_status` on | Dark; the TV refuses, yet the next wake into art leaves the screen dark | REST `standby` |
 | Dark art | `select_image` with `show: true` | The artwork | Unchanged: dark art and lit art read the same |
 | Standby | Wake-on-LAN | Dark; it does not wake | REST `standby` |
 | Home | `ed.apps.launch` (deep link) of the Browser | No change | The Browser `running`, not `visible` |
@@ -127,9 +127,11 @@ on its Art tab: Samsung's art menus and store.
 | Television | `POST /api/v2/applications/<id>` of Netflix | Netflix's profile screen, silent | Netflix `visible: true` |
 | An app | `set_artmode_status` on | The artwork | The app no longer `visible` |
 
-- The art status tells art from the rest, and an app's `visible` tells that app; nothing tells dark
-  art from lit art. The picture mode is `Ambient` in art and `Gen_327705` on home, but on an input
-  or in an app it shows a video mode (`FilmmakerMode`, `Movie`) that can lag behind the screen.
+- The app reads three things: the REST power state, the art status, and an app's `visible`. Nothing
+  tells dark art from lit art, or home from an input. Picture modes are the owner's own settings and
+  are not read as a sign of the screen.
+- `lib/states.mts` holds these states and the next step from each toward each goal; every transition
+  the app makes goes through it, one step at a time, reading the TV after each.
 - With the TV showing anything but art, its sound goes to the external speaker
   (`speakerSelect: external`), where UPnP mute changes nothing.
 

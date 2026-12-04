@@ -37,7 +37,8 @@
     "volume_not_applied": "TV 볼륨이 바뀌지 않았어요. 소리가 사운드바나 리시버로 출력될 때는 대신 버튼으로 볼륨을 높이거나 낮추세요.",
     "no_artworks": "해당 컬렉션에 작품이 없어요.",
     "no_image": "Flow에서 이 카드에 이미지를 전달하지 않았어요.",
-    "url_not_playable": "TV의 미디어 플레이어는 http 및 https 주소만 가져와요. 카메라의 RTSP 스트림은 go2rtc처럼 http로 전달해 주는 중계 서버가 필요해요."
+    "url_not_playable": "TV의 미디어 플레이어는 http 및 https 주소만 가져와요. 카메라의 RTSP 스트림은 go2rtc처럼 http로 전달해 주는 중계 서버가 필요해요.",
+    "app_not_opened": "TV에서 앱이 열리지 않았어요."
   },
   "art": {
     "add_photo": "사진 추가",

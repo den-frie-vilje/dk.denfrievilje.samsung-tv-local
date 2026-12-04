@@ -37,7 +37,8 @@
     "volume_not_applied": "Telewizor zachował poziom głośności. Gdy dźwięk trafia do soundbara lub amplitunera, zwiększaj i zmniejszaj głośność zamiast tego za pomocą przycisków.",
     "no_artworks": "W tej kolekcji nie ma dzieł sztuki.",
     "no_image": "Flow nie przekazał tej karcie żadnego obrazu.",
-    "url_not_playable": "Odtwarzacz multimedialny telewizora obsługuje tylko adresy http i https. Strumień RTSP z kamery wymaga pośrednika, takiego jak go2rtc, który udostępni go przez http."
+    "url_not_playable": "Odtwarzacz multimedialny telewizora obsługuje tylko adresy http i https. Strumień RTSP z kamery wymaga pośrednika, takiego jak go2rtc, który udostępni go przez http.",
+    "app_not_opened": "Telewizor nie otworzył aplikacji."
   },
   "art": {
     "add_photo": "Dodaj zdjęcie",
