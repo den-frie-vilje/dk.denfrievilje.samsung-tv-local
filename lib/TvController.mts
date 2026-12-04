@@ -201,6 +201,8 @@ const INSTALLED_APPS_LIFETIME = 60 * 60_000;
 export class TvController {
 
   state: PowerState = 'off';
+  /** Whether the TV has been read since the controller started; until then `state` says nothing. */
+  private seen = false;
   /** The known app on screen while the TV shows television; null when it is not a known app or unknown. */
   app: TvApp | null = null;
   artwork: Artwork | null = null;
@@ -390,6 +392,7 @@ export class TvController {
     if (!this.refused && this.pairing.paired && !this.host.getAvailable()) await this.host.setAvailable();
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
+    this.seen = true;
     this.set('art_mode', this.state === 'art');
     // one step of the ladder each: On and Power for television, Art for art
     this.set('onoff', this.state === 'tv');
@@ -592,7 +595,7 @@ export class TvController {
    */
   private reachThen(goal: Goal): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.transitions.send({ type: 'goal', goal, watched: this.state === 'tv', waiter: { resolve, reject } });
+      this.transitions.send({ type: 'goal', goal, watched: this.seen ? this.state === 'tv' : null, waiter: { resolve, reject } });
     });
   }
 

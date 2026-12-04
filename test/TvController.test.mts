@@ -843,6 +843,13 @@ describe('art mode', () => {
     assert.equal(world.artMode, true);
   });
 
+  it('does not restart a Frame it has not seen yet when its art channel is silent from the start, as someone may be watching', async () => {
+    const { controller, world, fake } = setup(FRAME, { artSilent: true }, { ipControlToken: 'abc' });
+    await assert.rejects(controller.setArtMode(true), /art.art_silent/);
+    assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'reboot'));
+    assert.equal(world.power, 'on');
+  });
+
   it('does not restart a Frame showing television when its art service has hung, and says so at once', async () => {
     const { controller, world, fake } = setup(FRAME, { artSilent: true }, { ipControlToken: 'abc' });
     controller.state = 'tv';

@@ -84,16 +84,20 @@ export interface TransitionIo {
   translate(key: string): string;
 }
 
-export type TransitionEvent = { type: 'goal'; goal: Goal; watched: boolean; waiter: Waiter };
+/** `watched`: whether the TV showed television when last read, or null when it has not been read yet. */
+export type TransitionEvent = { type: 'goal'; goal: Goal; watched: boolean | null; waiter: Waiter };
 
 interface TransitionContext {
   /** The goal under way, and the presses waiting for it. */
   goal: Goal | null;
   waiters: Waiter[];
-  /** Someone may be watching: the TV showed television when the goal was asked. */
-  watched: boolean;
+  /**
+   * Whether someone may be watching: the goal's first reading decides, television yes, dark or art no; until a reading
+   * answers, what the TV showed when last read, and a TV not read yet counts as watched.
+   */
+  watched: boolean | null;
   /** The newest goal asked while another is under way; it takes over between steps, never within one. */
-  next: { goal: Goal; watched: boolean; waiters: Waiter[] } | null;
+  next: { goal: Goal; watched: boolean | null; waiters: Waiter[] } | null;
   reading: TvState | null;
   step: Step | null;
   /** Readings that answered, readings in a row that the art channel left unanswered, and what was tried. */
@@ -145,7 +149,7 @@ export function transitionMachine(io: TransitionIo) {
       retried: ({ context }) => context.retried,
       // the art channel does not answer a Frame that is on: when that lasts, its art service has hung, which only a
       // restart has cleared (docs/protocol.md, Art service); only a Frame nobody watches is restarted, and once
-      silenceFinal: ({ context }) => context.silent >= 2 && (context.watched || context.restarted),
+      silenceFinal: ({ context }) => context.silent >= 2 && (context.watched !== false || context.restarted),
       // a Frame just woken is given half a minute first
       restartDue: ({ context }) => context.silent >= 2 && io.now() - context.wokeAt >= ART_START_WITHIN,
     },
@@ -155,13 +159,14 @@ export function transitionMachine(io: TransitionIo) {
       }),
       // the presses of a goal that was replaced are answered when the newer one is
       takeOver: assign(({ context }) => ({
-        goal: context.next?.goal ?? null, watched: context.next?.watched ?? false,
+        goal: context.next?.goal ?? null, watched: context.next?.watched ?? null,
         waiters: [...context.waiters, ...context.next?.waiters ?? []], next: null,
         reading: null, step: null, rounds: 0, silent: 0, restarted: false, retried: false, wokeAt: io.now(), error: null,
       })),
       // art off leaves a TV that was dark when asked dark; one that drops to standby on leaving art is woken again
       counted: assign(({ context }) => ({
         silent: 0, rounds: context.rounds + 1,
+        watched: context.rounds === 0 && context.reading ? context.reading.power === 'tv' : context.watched,
         goal: context.goal?.to === 'tv' && context.reading && context.reading.power !== 'off' && context.reading.power !== 'standby'
           ? { to: 'tv' } as const : context.goal,
       })),
@@ -186,7 +191,7 @@ export function transitionMachine(io: TransitionIo) {
   }).createMachine({
     id: 'transition',
     context: {
-      goal: null, waiters: [], watched: false, next: null, reading: null, step: null,
+      goal: null, waiters: [], watched: null, next: null, reading: null, step: null,
       rounds: 0, silent: 0, restarted: false, retried: false, wokeAt: 0, pressedAt: -Infinity, looked: 0, error: null,
     },
     // a goal only waits here, whatever state the transition is in: no step under way is ever stopped
