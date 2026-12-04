@@ -82,9 +82,16 @@ const commands: Record<string, () => Promise<unknown>> = {
   'app-off': () => controller(mac).setOn(false),
   'app-launch': () => controller(mac).launchApp({ id: app(argument), type: 2 }),
   'app-message': async () => {
+    // app-message <seconds>[,<take down after seconds>]
+    const [seconds, takeDown] = (argument ?? '10').split(',').map(Number);
     const started = Date.now();
-    const shown = await controller(mac).showMessage('Test fra Homey', Number(argument ?? 10), true);
+    const messenger = controller(mac);
+    const shown = await messenger.showMessage('Test fra Homey', seconds ?? 10, true);
     const up = Date.now() - started;
+    if (takeDown !== undefined) {
+      await sleep(takeDown * 1000);
+      return { shown, upAfterMilliseconds: up, takenDown: await messenger.dismissMessage() };
+    }
     await Promise.all(afterwards);
     return { shown, upAfterMilliseconds: up };
   },
