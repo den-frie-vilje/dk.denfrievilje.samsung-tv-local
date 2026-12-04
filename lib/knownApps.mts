@@ -4,7 +4,8 @@
 import type { TvApp } from './SamsungTv.mts';
 
 /**
- *
+ * The apps the app knows by id, for naming what the TV runs and for their buttons; an app can have
+ * more than one id.
  */
 export const KNOWN_APPS: readonly TvApp[] = [
   { id: '3201907018807', name: 'Netflix', type: 2 },

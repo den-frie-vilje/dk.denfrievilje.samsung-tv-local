@@ -2,13 +2,12 @@
 // Sources and captured examples: docs/protocol.md.
 
 /**
- *
+ * Where the TV is on the ladder: off the network, in standby, showing art, or on, showing
+ * television.
  */
 export type PowerState = 'off' | 'standby' | 'art' | 'tv';
 
-/**
- *
- */
+/** How a key goes: a click, or a press and a release with a hold between them. */
 export type KeyCommand = 'Click' | 'Press' | 'Release';
 
 /** The `device` object of `GET http://<tv>:8001/api/v2/`. Every field is optional: models differ. */
@@ -22,9 +21,7 @@ export interface DeviceInfo {
   readonly id?: string;
 }
 
-/**
- *
- */
+/** The JSON header of a file on the art side socket; `fileLength` bytes of the file follow it. */
 export interface TransferHeader {
   readonly fileLength: number;
   readonly fileType?: string;
@@ -33,24 +30,21 @@ export interface TransferHeader {
   readonly [field: string]: unknown;
 }
 
-/**
- *
- */
+/** One file read off the art side socket. */
 export interface TransferFile {
   readonly header: TransferHeader;
   readonly data: Buffer;
 }
 
-/**
- *
- */
+/** A message on one of the TV's websocket channels. */
 export interface ChannelMessage {
   readonly event?: string;
   readonly data?: unknown;
 }
 
 /**
- *
+ * A message from the art channel, with its JSON body read, and the request it answers when it
+ * answers one.
  */
 export interface ArtMessage {
   readonly event: string;
@@ -58,9 +52,7 @@ export interface ArtMessage {
   readonly body: Readonly<Record<string, unknown>>;
 }
 
-/**
- *
- */
+/** Where a websocket channel is, and the name and token Homey connects with. */
 export interface ChannelAddress {
   readonly address: string;
   readonly secure: boolean;
@@ -88,9 +80,7 @@ export function parseNested(value: unknown): unknown {
   }
 }
 
-/**
- *
- */
+/** The Wake-on-LAN packet for a network card: 6 bytes of 0xff, then its MAC address 16 times. */
 export function magicPacket(mac: string): Buffer {
   const bytes = Buffer.from(mac.replace(/[^0-9a-f]/gi, ''), 'hex');
   if (bytes.length !== 6) throw new Error(`Invalid MAC address: ${mac}`);
@@ -106,7 +96,8 @@ export function encodeTransfer(header: TransferHeader, body: Buffer): Buffer {
 }
 
 /**
- *
+ * The files in a stream from the art side socket, framed as `encodeTransfer` frames them; a file
+ * cut short is left out.
  */
 export function decodeTransfer(stream: Buffer): TransferFile[] {
   const files: TransferFile[] = [];
@@ -115,7 +106,9 @@ export function decodeTransfer(stream: Buffer): TransferFile[] {
     const start = offset + 4 + stream.readUInt32BE(offset);
     if (start > stream.length) break;
     const header = JSON.parse(stream.subarray(offset + 4, start).toString()) as TransferHeader;
-    const end = start + Number(header.fileLength);
+    // the length is the TV's JSON, which may carry it as text
+    const length: unknown = header.fileLength;
+    const end = start + Number(length);
     if (end > stream.length) break; // the TV closed the socket early
     files.push({ header, data: stream.subarray(start, end) });
     offset = end;
@@ -139,9 +132,7 @@ export function parseKeySequence(text: string): string[] {
     });
 }
 
-/**
- *
- */
+/** The address of one of the TV's websocket channels, with the name Homey shows and its token. */
 export function channelUrl({ address, secure, channel, name, token }: ChannelAddress): string {
   // TVs without token authentication (2016 models) only speak plain websocket on port 8001
   const origin = secure ? `wss://${address}:8002` : `ws://${address}:8001`;
@@ -149,9 +140,7 @@ export function channelUrl({ address, secure, channel, name, token }: ChannelAdd
   return `${origin}/api/v2/channels/${channel}?${query}`;
 }
 
-/**
- *
- */
+/** The remote channel's message for one key. */
 export function keyMessage(key: string, command: KeyCommand) {
   return {
     method: 'ms.remote.control',
@@ -175,9 +164,7 @@ export function artRequestMessage(
   } as const;
 }
 
-/**
- *
- */
+/** Reads a message from the art channel; null for anything else the channel carries. */
 export function parseArtMessage(message: ChannelMessage): ArtMessage | null {
   if (message.event !== 'd2d_service_message' || typeof message.data !== 'string') return null;
   let body: Record<string, unknown>;
@@ -194,9 +181,7 @@ export function parseArtMessage(message: ChannelMessage): ArtMessage | null {
   };
 }
 
-/**
- *
- */
+/** A request to the RenderingControl service of the TV's UPnP media renderer. */
 export function soapRequest(action: string, argumentsXml = '') {
   return {
     headers: {
@@ -216,9 +201,7 @@ const AV_TRANSPORT = 'urn:schemas-upnp-org:service:AVTransport:1';
 const escapeXml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/**
- *
- */
+/** A media address for the TV's renderer to play, with its type and the title the TV shows. */
 export interface Media {
   readonly url: string;
   readonly mimeType: string;
@@ -267,9 +250,7 @@ export function upnpFault(xml: string): string | null {
   return description ? `${code} ${description}` : code;
 }
 
-/**
- *
- */
+/** The text of one element of a SOAP reply; it throws when the reply has none. */
 export function soapValue(xml: string, tag: string): string {
   const value = new RegExp(`<${tag}>([^<]*)<`).exec(xml)?.[1];
   if (value === undefined) throw new Error(`The TV's reply has no ${tag}.`);
@@ -277,7 +258,8 @@ export function soapValue(xml: string, tag: string): string {
 }
 
 /**
- *
+ * The TV's state from its REST device info and, when known, whether the art channel says art mode
+ * is on.
  */
 export function derivePowerState(info: DeviceInfo | null, artMode: boolean | null): PowerState {
   if (!info) return 'off';
@@ -286,9 +268,7 @@ export function derivePowerState(info: DeviceInfo | null, artMode: boolean | nul
   return artMode ? 'art' : 'tv';
 }
 
-/**
- *
- */
+/** A date in the form the TV records image dates in: `YYYY:MM:DD HH:MM:SS`. */
 export function imageDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return (

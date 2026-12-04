@@ -198,7 +198,7 @@ describe('art messages', () => {
 
   it('adds the extra fields of a request', () => {
     const message = artRequestMessage('set_artmode_status', 'abc', { value: 'on' });
-    assert.equal(JSON.parse(message.params.data).value, 'on');
+    assert.equal((JSON.parse(message.params.data) as { value: unknown }).value, 'on');
   });
 
   it('unwraps a reply and finds its request id under either name', () => {
@@ -212,8 +212,8 @@ describe('art messages', () => {
     });
     assert.equal(newApi?.requestId, 'abc');
     assert.equal(oldApi?.requestId, 'abc');
-    assert.equal(newApi?.event, 'artmode_status');
-    assert.equal(newApi?.body['value'], 'on');
+    assert.equal(newApi.event, 'artmode_status');
+    assert.equal(newApi.body['value'], 'on');
   });
 
   it('ignores other channel events and unreadable data', () => {

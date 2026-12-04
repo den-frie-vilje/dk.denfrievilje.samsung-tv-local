@@ -9,9 +9,7 @@
  *
  */
 
-/**
- *
- */
+/** One mount: how the picture fills it, and where its windows sit. */
 export interface Mount {
   readonly picture: 'cover' | 'fill' | 'under';
   readonly windows: readonly (readonly [number, number, number, number])[];
@@ -22,9 +20,7 @@ const H = 2160;
 const fraction = (x0: number, y0: number, x1: number, y1: number) =>
   [x0 / W, y0 / H, x1 / W, y1 / H] as const;
 
-/**
- *
- */
+/** Each mount's geometry, by the TV's matte type. */
 export const MOUNTS: Readonly<Record<string, Mount>> = {
   modernthin: { picture: 'cover', windows: [fraction(156, 178, 3684, 1982)] },
   modern: { picture: 'cover', windows: [fraction(315, 324, 3525, 1836)] },

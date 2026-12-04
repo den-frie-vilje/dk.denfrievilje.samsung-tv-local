@@ -375,10 +375,7 @@ describe('apps', () => {
     assert.equal(await tv.appRunning('111299001912'), true);
     await tv.closeApp('111299001912');
     assert.equal(fake.httpRequests[1]?.request.method, 'DELETE');
-    assert.equal(
-      fake.httpRequests[1]?.url,
-      'http://10.0.0.2:8001/api/v2/applications/111299001912',
-    );
+    assert.equal(fake.httpRequests[1].url, 'http://10.0.0.2:8001/api/v2/applications/111299001912');
   });
 
   it('reports an app that is not installed as not running', async () => {
@@ -394,7 +391,7 @@ describe('art requests', () => {
     fake.artReply = () => ({ event: 'artmode_status', value: 'on' });
     assert.equal(await tv.artMode(), true);
     assert.equal(fake.artRequests[0]?.['request'], 'get_artmode_status');
-    assert.equal(fake.artRequests[0]?.['id'], fake.artRequests[0]?.['request_id']);
+    assert.equal(fake.artRequests[0]['id'], fake.artRequests[0]['request_id']);
     assert.match(fake.sockets[0]?.url ?? '', /com\.samsung\.art-app/);
   });
 
@@ -626,7 +623,7 @@ describe('art requests', () => {
     fake.artReply = () => ({});
     await tv.setSlideshow({ minutes: 0, category: 'MY-C0002', shuffle: false });
     assert.equal(fake.artRequests[0]?.['value'], 'off');
-    assert.equal(fake.artRequests[0]?.['type'], 'slideshow');
+    assert.equal(fake.artRequests[0]['type'], 'slideshow');
   });
 });
 
@@ -657,9 +654,9 @@ describe('art file transfer', () => {
       key: 'secret',
       secured: true,
     });
-    const [file] = decodeTransfer(sent?.frame ?? Buffer.alloc(0));
+    const [file] = decodeTransfer(sent.frame);
     assert.equal(file?.header['secKey'], 'secret');
-    assert.equal(file?.data.toString(), 'jpeg bytes');
+    assert.equal(file.data.toString(), 'jpeg bytes');
   });
 
   it('waits a second before opening a secured socket, which a 2022 Frame resets otherwise', async () => {
@@ -684,7 +681,7 @@ describe('art file transfer', () => {
     assert.equal(thumbnail.data.toString(), 'thumb');
     assert.equal(thumbnail.header.fileType, 'jpg');
     assert.equal(fake.artRequests[0]?.['request'], 'get_thumbnail_list');
-    assert.deepEqual(fake.artRequests[0]?.['content_id_list'], [{ content_id: 'MY-F0001' }]);
+    assert.deepEqual(fake.artRequests[0]['content_id_list'], [{ content_id: 'MY-F0001' }]);
   });
 
   it('sends one file at a time, as the TV reports a new image without saying which upload it was', async () => {
@@ -914,7 +911,7 @@ describe('Wake-on-LAN', () => {
     await tv.wake('80:8a:bd:c8:83:3d');
     assert.equal(fake.datagrams.length, 3);
     assert.equal(fake.datagrams[0]?.port, 9);
-    assert.equal(fake.datagrams[0]?.packet.length, 102);
-    assert.deepEqual(fake.datagrams[0]?.addresses, ['255.255.255.255', '10.0.0.255', '10.0.0.2']);
+    assert.equal(fake.datagrams[0].packet.length, 102);
+    assert.deepEqual(fake.datagrams[0].addresses, ['255.255.255.255', '10.0.0.255', '10.0.0.2']);
   });
 });

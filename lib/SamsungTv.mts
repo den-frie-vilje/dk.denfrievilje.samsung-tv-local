@@ -33,9 +33,7 @@ import { KNOWN_APPS } from './knownApps.mts';
 import { networkTransports } from './transports.mts';
 import type { TransferConnection, Transports, TvSocket } from './transports.mts';
 
-/**
- *
- */
+/** How to reach one TV, and the permissions Homey holds for it. */
 export interface SamsungTvOptions {
   address: string;
   token: string | null;
@@ -55,9 +53,7 @@ export interface Features {
   readonly ipControl: boolean;
 }
 
-/**
- *
- */
+/** An app on the TV, by the id the TV knows it by and the name it shows. */
 export interface TvApp {
   readonly id: string;
   readonly name: string;
@@ -65,9 +61,7 @@ export interface TvApp {
   readonly type: number;
 }
 
-/**
- *
- */
+/** An artwork as the art channel lists it, in the TV's own field names. */
 export interface Artwork {
   readonly content_id: string;
   readonly category_id?: string;
@@ -79,9 +73,7 @@ export interface Artwork {
   readonly content_type?: string;
 }
 
-/**
- *
- */
+/** How a photo goes up to the TV: its file type, its mounts and its date. */
 export interface UploadOptions {
   readonly fileType?: string;
   readonly matte?: string;
@@ -90,9 +82,7 @@ export interface UploadOptions {
   readonly date?: string;
 }
 
-/**
- *
- */
+/** The TV's slideshow: how often the artwork changes, from which category, and in what order. */
 export interface Slideshow {
   /** Zero turns the slideshow off. */
   readonly minutes: number;
@@ -100,9 +90,7 @@ export interface Slideshow {
   readonly shuffle: boolean;
 }
 
-/**
- *
- */
+/** The art mode settings the art channel reads and changes, by the TV's own names. */
 export type ArtSetting =
   | 'brightness'
   | 'color_temperature'
@@ -111,7 +99,7 @@ export type ArtSetting =
   | 'brightness_sensor_setting';
 
 /**
- *
+ * An error from the TV, with the HTTP status or IP Control code it answered, when it answered one.
  */
 export type TvError = Error & { code?: string | number };
 
@@ -181,8 +169,12 @@ function timeout<Value>(
   message: string,
 ): Promise<Value> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { reject(new Error(message)); }, milliseconds);
-    promise.then(resolve, reject).finally(() => { clearTimeout(timer); });
+    const timer = setTimeout(() => {
+      reject(new Error(message));
+    }, milliseconds);
+    promise.then(resolve, reject).finally(() => {
+      clearTimeout(timer);
+    });
   });
 }
 
@@ -286,7 +278,8 @@ class Channel {
 }
 
 /**
- *
+ * One TV on the LAN, over each of its interfaces. It tells of a new token, and of the messages the
+ * TV pushes on its channels.
  */
 export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   address: string;
@@ -309,7 +302,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private rpcQueue: Promise<unknown> = Promise.resolve();
 
   /**
-   *
+   * A client for the TV at the address given; the tests give it a scripted TV in place of the
+   * network.
    */
   constructor(options: SamsungTvOptions, transports: Transports = networkTransports) {
     super();
@@ -326,8 +320,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       'ms.channel.connect',
       (message) => this.emit('remote', message),
     );
-    this.artChannel = new Channel(this, transports, ART_CHANNEL, 'ms.channel.ready', (message) => { this.onArtMessage(message); },
-    );
+    this.artChannel = new Channel(this, transports, ART_CHANNEL, 'ms.channel.ready', (message) => {
+      this.onArtMessage(message);
+    });
     this.tilesChannel = new Channel(
       this,
       transports,
@@ -347,14 +342,13 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   /** The TV hands out its token on connect, sometimes as a number, sometimes a new one. */
   adoptToken(data: unknown): void {
     const token = (data as { token?: unknown } | undefined)?.token;
-    if (token === undefined || token === null || String(token) === this.token) return;
+    if ((typeof token !== 'string' && typeof token !== 'number') || String(token) === this.token)
+      return;
     this.token = String(token);
     this.emit('token', this.token);
   }
 
-  /**
-   *
-   */
+  /** Closes the remote, art and app tile channels. */
   close(): void {
     this.remoteChannel.close();
     this.artChannel.close();
@@ -408,9 +402,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return body ? (JSON.parse(body) as Reply) : {};
   }
 
-  /**
-   *
-   */
+  /** Whether the app runs, on screen or in the background; false when the TV does not answer. */
   async appRunning(appId: string): Promise<boolean> {
     try {
       const status = await this.appRequest(appId, 'GET');
@@ -444,9 +436,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
-  /**
-   *
-   */
+  /** Closes an app the TV runs. */
   async closeApp(appId: string): Promise<void> {
     await this.appRequest(appId, 'DELETE');
   }
@@ -469,16 +459,12 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return sent;
   }
 
-  /**
-   *
-   */
+  /** Presses the keys of a key sequence in turn, repeats included. */
   async keys(sequence: string): Promise<void> {
     for (const key of parseKeySequence(sequence)) await this.key(key);
   }
 
-  /**
-   *
-   */
+  /** Holds a key down for a while, as a long press on the remote does. */
   async hold(key: string, milliseconds: number): Promise<void> {
     await this.key(key, 'Press');
     await this.transports.sleep(milliseconds);
@@ -572,7 +558,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       const response = await timeout(listed, 5000, 'The TV listed no app tiles.');
       if (!Array.isArray(response)) return [];
       return response.flatMap((tile: { appId?: unknown; title?: unknown }) => {
-        const id = /^d\/webapp@(.+)$/.exec(String(tile.appId ?? ''))?.[1];
+        const id = /^d\/webapp@(.+)$/.exec(typeof tile.appId === 'string' ? tile.appId : '')?.[1];
         return id
           ? [{ id, name: typeof tile.title === 'string' && tile.title ? tile.title : id, type: 2 }]
           : [];
@@ -647,9 +633,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     });
   }
 
-  /**
-   *
-   */
+  /** Opens a web page in the TV's browser. */
   openUrl(url: string): Promise<void> {
     return this.launch({ id: 'org.tizen.browser', type: 4 }, url);
   }
@@ -701,9 +685,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     );
   }
 
-  /**
-   *
-   */
+  /** Whether the TV shows art, as the art channel says; only a Frame has one. */
   async artMode(): Promise<boolean> {
     const reply = await this.art('get_artmode_status');
     return (reply['value'] ?? reply['status']) === 'on';
@@ -740,37 +722,30 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return category ? artworks.filter((artwork) => artwork.category_id === category) : artworks;
   }
 
-  /**
-   *
-   */
+  /** The artwork the TV shows in art mode. */
   async currentArtwork(): Promise<Artwork> {
     return (await this.art('get_current_artwork')) as unknown as Artwork;
   }
 
   /**
-   *
+   * Chooses the artwork the TV shows in art mode; with `show` false, a TV showing television stays
+   * on television.
    */
   async selectArtwork(contentId: string, show = true): Promise<void> {
     await this.art('select_image', { category_id: null, content_id: contentId, show });
   }
 
-  /**
-   *
-   */
+  /** Deletes an artwork from the TV. */
   async deleteArtwork(contentId: string): Promise<void> {
     await this.art('delete_image_list', { content_id_list: [{ content_id: contentId }] });
   }
 
-  /**
-   *
-   */
+  /** Gives the artwork a mount, by its matte id: `<type>_<colour>`, or `none`. */
   async setMatte(contentId: string, matte: string): Promise<void> {
     await this.art('change_matte', { content_id: contentId, matte_id: matte });
   }
 
-  /**
-   *
-   */
+  /** Gives the photo one of the TV's filters, by the filter's id. */
   async setPhotoFilter(contentId: string, filter: string): Promise<void> {
     await this.art('set_photo_filter', { content_id: contentId, filter_id: filter });
   }
@@ -806,9 +781,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     };
   }
 
-  /**
-   *
-   */
+  /** The ids of the filters the TV offers for photos. */
   async photoFilters(): Promise<string[]> {
     return (
       parseNested((await this.art('get_photo_filter_list'))['filter_list']) as {
@@ -831,9 +804,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     };
   }
 
-  /**
-   *
-   */
+  /** Marks the artwork as a favourite, or no longer. */
   async setFavourite(contentId: string, favourite: boolean): Promise<void> {
     await this.art('change_favorite', { content_id: contentId, status: favourite ? 'on' : 'off' });
   }
@@ -842,7 +813,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   async artSettings(): Promise<Partial<Record<ArtSetting, string>>> {
     try {
       const reply = await this.art('get_artmode_settings');
-      const settings = parseNested(reply['data']) as { item: string; value: string }[];
+      // a setting's value may come as a number
+      const settings = parseNested(reply['data']) as { item: string; value: string | number }[];
       return Object.fromEntries(settings.map((setting) => [setting.item, String(setting.value)]));
     } catch {
       // art APIs before 4.x have one getter per setting
@@ -850,9 +822,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
-  /**
-   *
-   */
+  /** Changes one art mode setting. */
   async setArtSetting(setting: ArtSetting, value: string | number): Promise<void> {
     await this.art(`set_${setting}`, { value: String(value) });
   }
@@ -1053,37 +1023,27 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       .replace(/&amp;/g, '&');
   }
 
-  /**
-   *
-   */
+  /** Stops what the TV's media renderer plays. */
   async stopPlayback(): Promise<void> {
     await this.transport('Stop');
   }
 
-  /**
-   *
-   */
+  /** The TV's volume, from 0 to 100, as its media renderer reports it. */
   async volume(): Promise<number> {
     return Number(soapValue(await this.rendering('GetVolume'), 'CurrentVolume'));
   }
 
-  /**
-   *
-   */
+  /** Sets the TV's volume, from 0 to 100. */
   async setVolume(volume: number): Promise<void> {
     await this.rendering('SetVolume', `<DesiredVolume>${Math.round(volume)}</DesiredVolume>`);
   }
 
-  /**
-   *
-   */
+  /** Whether the TV is muted. */
   async muted(): Promise<boolean> {
     return soapValue(await this.rendering('GetMute'), 'CurrentMute') === '1';
   }
 
-  /**
-   *
-   */
+  /** Mutes the TV, or turns its sound back on. */
   async setMuted(muted: boolean): Promise<void> {
     await this.rendering('SetMute', `<DesiredMute>${muted ? 1 : 0}</DesiredMute>`);
   }
@@ -1111,9 +1071,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return reply.result ?? {};
   }
 
-  /**
-   *
-   */
+  /** Calls an IP Control method with the token Homey holds; fails at once when Homey holds none. */
   ipControl(method: string, params: Reply = {}): Promise<Reply> {
     // a call without a token would be taken for a pairing attempt
     if (!this.ipControlToken)
@@ -1134,7 +1092,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   // --- Wake-on-LAN ---
 
   /**
-   *
+   * Sends Wake-on-LAN packets to the TV's network card, a few times over, to the broadcast
+   * addresses and to the TV.
    */
   async wake(mac: string): Promise<void> {
     const packet = magicPacket(mac);

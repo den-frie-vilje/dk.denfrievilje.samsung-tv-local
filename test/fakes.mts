@@ -44,26 +44,28 @@ export class FakeSocket implements TvSocket {
   private readonly fake: FakeTransports;
 
   /**
-   *
+   * A socket to the channel in the address; it connects, or fails for a channel the TV refuses, on
+   * the next turn.
    */
   constructor(url: string, fake: FakeTransports) {
     this.url = url;
     this.fake = fake;
     if (fake.refuses(this.channel))
-      setImmediate(() => { this.fail(new Error('The TV did not accept the connection in time.')); });
-    else if (fake.acceptSockets) setImmediate(() => { this.accept(); });
+      setImmediate(() => {
+        this.fail(new Error('The TV did not accept the connection in time.'));
+      });
+    else if (fake.acceptSockets)
+      setImmediate(() => {
+        this.accept();
+      });
   }
 
-  /**
-   *
-   */
+  /** The name of the channel the socket connects to. */
   get channel(): string {
     return /channels\/([^?]+)/.exec(this.url)?.[1] ?? '';
   }
 
-  /**
-   *
-   */
+  /** Listens for messages, errors and the close, as a websocket does. */
   on(event: string, listener: (value: never) => void): void {
     this.listeners.set(event, [...(this.listeners.get(event) ?? []), listener]);
   }
@@ -73,7 +75,8 @@ export class FakeSocket implements TvSocket {
   }
 
   /**
-   *
+   * Takes a message as the TV would: keys, events and art requests are recorded and answered as the
+   * test scripts it.
    */
   send(data: string): void {
     const message = JSON.parse(data) as Json;
@@ -83,18 +86,22 @@ export class FakeSocket implements TvSocket {
       this.fake.onKey(String(params['Cmd']), String(params['DataOfCmd']));
     if (params?.['to'] === 'host' && typeof params['event'] === 'string') {
       const reply = this.fake.onEmit(params['event'], params['data']);
-      if (reply) setImmediate(() => { this.receive(reply); });
+      if (reply)
+        setImmediate(() => {
+          this.receive(reply);
+        });
     }
     if (params?.['event'] !== 'art_app_request') return;
     const request = JSON.parse(String(params['data'])) as Json;
     this.fake.artRequests.push(request);
     const reply = this.fake.artReply(request);
-    if (reply) setImmediate(() => { this.receiveArt({ request_id: request['request_id'], ...reply }); });
+    if (reply)
+      setImmediate(() => {
+        this.receiveArt({ request_id: request['request_id'], ...reply });
+      });
   }
 
-  /**
-   *
-   */
+  /** Closes the socket, once. */
   close(): void {
     if (this.closed) return;
     this.closed = true;
@@ -115,23 +122,17 @@ export class FakeSocket implements TvSocket {
     }
   }
 
-  /**
-   *
-   */
+  /** A message from the TV on this channel. */
   receive(message: Json): void {
     this.emit('message', JSON.stringify(message));
   }
 
-  /**
-   *
-   */
+  /** A message from the art channel, wrapped as the TV wraps it. */
   receiveArt(body: Json): void {
     this.receive({ event: 'd2d_service_message', data: JSON.stringify(body) });
   }
 
-  /**
-   *
-   */
+  /** The connection fails. */
   fail(error: Error): void {
     this.emit('error', error);
   }
@@ -164,9 +165,7 @@ export class FakeTransports implements Transports {
   onEmit: (event: string, data?: unknown) => Json | undefined = (event, data) =>
     event === '/sec/tv/appdata/mobilebff' ? tiles(data, []) : undefined;
 
-  /**
-   *
-   */
+  /** A socket that plays the TV, recorded for the test. */
   openSocket(url: string): TvSocket {
     const socket = new FakeSocket(url, this);
     this.sockets.push(socket);
@@ -174,7 +173,8 @@ export class FakeTransports implements Transports {
   }
 
   /**
-   *
+   * Records the request and answers with the test's reply; an error is thrown, as a dropped
+   * connection is.
    */
   async http(url: string, request: HttpRequest = {}): Promise<HttpResponse> {
     this.httpRequests.push({ url, request });
@@ -189,9 +189,7 @@ export class FakeTransports implements Transports {
   mostRpcsAtOnce = 0;
   private rpcsInFlight = 0;
 
-  /**
-   *
-   */
+  /** Records an IP Control call and answers it on the next turn, as the test scripts it. */
   async rpc(_address: string, body: string): Promise<string> {
     const request = JSON.parse(body) as Json;
     this.rpcRequests.push(request);
@@ -207,30 +205,22 @@ export class FakeTransports implements Transports {
     }
   }
 
-  /**
-   *
-   */
+  /** Records a file sent to the TV. */
   async sendFile(connection: TransferConnection, frame: Buffer): Promise<void> {
     this.sentFiles.push({ connection, frame });
   }
 
-  /**
-   *
-   */
+  /** The file the test has the TV send. */
   async receiveFile(): Promise<Buffer> {
     return this.receivedFile;
   }
 
-  /**
-   *
-   */
+  /** Records a datagram, such as a Wake-on-LAN packet. */
   async sendDatagram(packet: Buffer, port: number, addresses: readonly string[]): Promise<void> {
     this.datagrams.push({ packet, port, addresses });
   }
 
-  /**
-   *
-   */
+  /** Whether the test opened the port. */
   async portOpen(_address: string, port: number): Promise<boolean> {
     return this.openPorts.has(port);
   }

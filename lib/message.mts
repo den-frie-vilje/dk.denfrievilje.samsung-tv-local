@@ -20,18 +20,18 @@ const FONTS = ['Inter-Medium.ttf', 'NotoSansArabic-Medium.ttf', 'NotoSansKR-Medi
 const isWide = (character: string) =>
   /[\u1100-\u11FF\u2E80-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF\uFF00-\uFF60]/u.test(character);
 const width = (text: string) =>
-  [...text].reduce((total, character) => total + (isWide(character) ? WIDE : NARROW), 0);
+  Array.from(text).reduce((total, character) => total + (isWide(character) ? WIDE : NARROW), 0);
 
 const escapeXml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** A run of wide characters may break anywhere; a long word in a spaced script keeps its own line, whole. */
 function pieces(word: string, perLine: number): string[] {
-  if (width(word) <= perLine || ![...word].some(isWide)) return [word];
+  if (width(word) <= perLine || !Array.from(word).some(isWide)) return [word];
   const out = [''];
   for (const character of word) {
     if (width(`${out.at(-1)}${character}`) > perLine) out.push('');
-    out[out.length - 1] += character;
+    out.push(`${out.pop() ?? ''}${character}`);
   }
   return out;
 }
@@ -114,9 +114,7 @@ async function draw<T>(svg: string, take: (image: Rendered) => T): Promise<T> {
   }
 }
 
-/**
- *
- */
+/** The picture as a PNG file. */
 export function drawPng(svg: string): Promise<Buffer> {
   return draw(svg, (image) => Buffer.from(image.asPng()));
 }

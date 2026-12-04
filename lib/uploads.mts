@@ -17,16 +17,15 @@ interface Part {
 }
 
 /**
- *
+ * Puts each photo sent in parts back together; an upload left unfinished is forgotten after a
+ * while.
  */
 export class Uploads {
   private readonly pending = new Map<string, { at: number; parts: (Buffer | undefined)[] }>();
   private readonly now: () => number;
   private readonly limit: number;
 
-  /**
-   *
-   */
+  /** The `limit` is the largest photo, in bytes, that is put together. */
   constructor(now: () => number, limit = 25 * 1024 * 1024) {
     this.now = now;
     this.limit = limit;

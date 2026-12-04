@@ -9,9 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import WebSocket from 'ws';
 
-/**
- *
- */
+/** A websocket to one of the TV's channels. */
 export interface TvSocket {
   send(data: string): void;
   close(): void;
@@ -20,9 +18,7 @@ export interface TvSocket {
   on(event: 'error', listener: (error: Error) => void): void;
 }
 
-/**
- *
- */
+/** An HTTP request to the TV; `timeout` is in milliseconds. */
 export interface HttpRequest {
   readonly method?: string;
   readonly headers?: Readonly<Record<string, string>>;
@@ -30,9 +26,7 @@ export interface HttpRequest {
   readonly timeout?: number;
 }
 
-/**
- *
- */
+/** The TV's answer to an HTTP request. */
 export interface HttpResponse {
   readonly ok: boolean;
   readonly status: number;
@@ -49,7 +43,8 @@ export interface TransferConnection {
 }
 
 /**
- *
+ * Everything the TV client sends and receives on the network; the tests put a scripted TV in its
+ * place.
  */
 export interface Transports {
   openSocket(url: string): TvSocket;
@@ -80,18 +75,23 @@ function transferSocket(connection: TransferConnection): net.Socket {
   return socket;
 }
 
-/**
- *
- */
+/** The transports over the real network. */
 export const networkTransports: Transports = {
   openSocket(url) {
     const socket = new WebSocket(url, { ...SELF_SIGNED, handshakeTimeout: 5000 });
     return {
-      send: (data) => { socket.send(data); },
-      close: () => { socket.terminate(); },
+      send: (data) => {
+        socket.send(data);
+      },
+      close: () => {
+        socket.terminate();
+      },
       on(event: string, listener: (value: never) => void) {
         if (event === 'message')
-          socket.on('message', (data) => { (listener as (text: string) => void)(data.toString()); });
+          // ws hands every frame over as a Buffer, its default binary type
+          socket.on('message', (data) => {
+            (listener as (text: string) => void)((data as Buffer).toString());
+          });
         else socket.on(event, listener as (...values: unknown[]) => void);
       },
     };
@@ -120,7 +120,9 @@ export const networkTransports: Transports = {
         (response) => {
           const chunks: Buffer[] = [];
           response.on('data', (chunk: Buffer) => chunks.push(chunk));
-          response.on('end', () => { resolve(Buffer.concat(chunks).toString()); });
+          response.on('end', () => {
+            resolve(Buffer.concat(chunks).toString());
+          });
         },
       );
       request.on('timeout', () =>
@@ -145,7 +147,9 @@ export const networkTransports: Transports = {
       const socket = transferSocket(connection);
       socket.on('data', (chunk: Buffer) => chunks.push(chunk));
       socket.once('error', reject);
-      socket.once('close', () => { resolve(Buffer.concat(chunks)); });
+      socket.once('close', () => {
+        resolve(Buffer.concat(chunks));
+      });
     });
   },
 
@@ -159,7 +163,10 @@ export const networkTransports: Transports = {
         for (const address of addresses) {
           socket.send(packet, port, address, () => {
             left -= 1;
-            if (left === 0) socket.close(() => { resolve(); });
+            if (left === 0)
+              socket.close(() => {
+                resolve();
+              });
           });
         }
       });
