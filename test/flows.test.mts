@@ -150,7 +150,9 @@ describe('remote and app cards', () => {
     const { context, fake } = setup();
     fake.acceptSockets = false;
     const offered = autocompletes['app']?.(context, 'you');
-    const socket = await fake.socket(0);
+    // the quick-settings service lists no tiles here, so the app list is asked for on the remote channel
+    (await fake.channel('com.samsung.tv.mobilebff')).accept();
+    const socket = await fake.channel('samsung.remote.control');
     socket.accept();
     await until(() => socket.sent.length !== 0);
     socket.receive({
@@ -163,9 +165,9 @@ describe('remote and app cards', () => {
   it('asks the TV again after it listed no apps, instead of keeping the empty list', async () => {
     const { context, fake } = setup();
     const offer = async (apps: Json[]) => {
-      const sent = fake.sockets[0]?.sent.length ?? 0;
+      const sent = fake.sockets.find((one) => one.channel === 'samsung.remote.control')?.sent.length ?? 0;
       const offered = autocompletes['app']?.(context, '');
-      const socket = await fake.socket(0);
+      const socket = await fake.channel('samsung.remote.control');
       await until(() => socket.sent.length !== sent);
       socket.receive({ event: 'ed.installedApp.get', data: { data: apps } });
       return offered;

@@ -86,6 +86,7 @@ interface SamsungTvEvents {
   token: [token: string];
   art: [message: ArtMessage];
   remote: [message: ChannelMessage];
+  tiles: [message: ChannelMessage];
 }
 
 type Reply = Readonly<Record<string, unknown>>;
@@ -98,6 +99,9 @@ interface PendingRequest {
 
 const REMOTE_CHANNEL = 'samsung.remote.control';
 const ART_CHANNEL = 'com.samsung.art-app';
+/** The quick-settings service (MobileBFF) of the TV's phone companion, which lists the home screen's app tiles. */
+const TILES_CHANNEL = 'com.samsung.tv.mobilebff';
+const TILES_EVENT = '/sec/tv/appdata/mobilebff';
 const KEY_PACE = 300;
 const ART_TIMEOUT = 5000;
 const WAKE_ROUNDS = 3;
@@ -243,6 +247,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private readonly transports: Transports;
   private readonly remoteChannel: Channel;
   private readonly artChannel: Channel;
+  private readonly tilesChannel: Channel;
+  /** Whether the quick-settings service said it is ready since its channel opened; it ignores requests before. */
+  private tilesReady = false;
   private readonly pending = new Map<string, PendingRequest>();
   private transfers: Promise<unknown> = Promise.resolve();
   /** Whether the TV answers the app list request; null until it has been asked. */
@@ -260,6 +267,10 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     this.transports = transports;
     this.remoteChannel = new Channel(this, transports, REMOTE_CHANNEL, 'ms.channel.connect', (message) => this.emit('remote', message));
     this.artChannel = new Channel(this, transports, ART_CHANNEL, 'ms.channel.ready', (message) => this.onArtMessage(message));
+    this.tilesChannel = new Channel(this, transports, TILES_CHANNEL, 'ms.channel.ready', (message) => {
+      if (message.event === TILES_EVENT && String(message.data).includes('"notify.service.status"')) this.tilesReady = true;
+      this.emit('tiles', message);
+    });
   }
 
   /** The TV hands out its token on connect, sometimes as a number, sometimes a new one. */
@@ -273,6 +284,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   close(): void {
     this.remoteChannel.close();
     this.artChannel.close();
+    this.tilesChannel.close();
+    this.tilesReady = false;
   }
 
   // --- REST, port 8001 ---
@@ -385,10 +398,12 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   }
 
   /**
-   * Installed apps. Newer firmware no longer answers the list request, so known ids are probed over REST
-   * meanwhile; a TV that left the request unanswered once is only probed from then on.
+   * Installed apps: the home screen's app tiles where the TV lists them (a 2022 Frame does), else the older list
+   * request, else known ids probed over REST; a TV that left the list request unanswered once is only probed.
    */
   async apps(): Promise<TvApp[]> {
+    const tiles = await this.appTiles().catch(() => []);
+    if (tiles.length > 0) return tiles;
     if (this.answersAppList === false) return this.probeApps();
     const probe = { stopped: false };
     const probed = this.probeApps(probe);
@@ -401,6 +416,45 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     } catch {
       this.answersAppList = false;
       return probed;
+    }
+  }
+
+  /**
+   * The apps on the home screen, as the quick-settings service lists its tiles (`get.apptiles`, tile ids
+   * `d/webapp@<app id>`); inputs among the tiles are left out. The service takes requests once it says it is ready.
+   */
+  async appTiles(): Promise<TvApp[]> {
+    let listener: (message: ChannelMessage) => void = () => undefined;
+    const body = (message: ChannelMessage) => {
+      try {
+        return message.event === TILES_EVENT ? JSON.parse(String(message.data)) as { id?: string; response?: unknown } : null;
+      } catch {
+        return null;
+      }
+    };
+    try {
+      let ready: () => void = () => undefined;
+      const serviceReady = new Promise<void>((resolve) => { ready = resolve; });
+      const listed = new Promise<unknown>((resolve) => {
+        listener = (message) => {
+          const reply = body(message);
+          if (reply?.id === 'notify.service.status') ready();
+          if (reply?.id === 'get.apptiles') resolve(reply.response);
+        };
+        this.on('tiles', listener);
+      });
+      await this.tilesChannel.open(3000);
+      if (!this.tilesReady) await timeout(serviceReady, 3000, 'The TV\u2019s quick-settings service did not get ready.');
+      await this.tilesChannel.send({ method: 'ms.channel.emit', params: { event: TILES_EVENT, to: 'host',
+        data: JSON.stringify({ version: '0.2', id: 'get.apptiles', seqId: '1', params: {} }) } });
+      const response = await timeout(listed, 5000, 'The TV listed no app tiles.');
+      if (!Array.isArray(response)) return [];
+      return response.flatMap((tile: { appId?: unknown; title?: unknown }) => {
+        const id = /^d\/webapp@(.+)$/.exec(String(tile.appId ?? ''))?.[1];
+        return id ? [{ id, name: typeof tile.title === 'string' && tile.title ? tile.title : id, type: 2 }] : [];
+      });
+    } finally {
+      this.off('tiles', listener);
     }
   }
 

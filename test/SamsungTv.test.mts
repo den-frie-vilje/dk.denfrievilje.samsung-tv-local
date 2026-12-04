@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { decodeTransfer, encodeTransfer } from '../lib/protocol.mts';
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { SamsungTvOptions } from '../lib/SamsungTv.mts';
-import { FakeTransports, until } from './fakes.mts';
+import { FakeTransports, tiles, until } from './fakes.mts';
 
 type Json = Record<string, unknown>;
 
@@ -195,7 +195,7 @@ describe('apps', () => {
   it('lists the installed apps the TV reports on the remote channel', async () => {
     const { tv, fake } = setup();
     const listed = tv.apps();
-    const socket = await fake.socket(0);
+    const socket = await fake.channel('samsung.remote.control');
     await new Promise(setImmediate);
     await new Promise(setImmediate);
     socket.receive({
@@ -210,7 +210,7 @@ describe('apps', () => {
     const { tv, fake } = setup();
     fake.httpReply = (url) => (url.endsWith('/3201907018807') ? { body: '{"name":"Netflix"}' } : { status: 404 });
     const listed = tv.apps();
-    await fake.socket(0);
+    await fake.channel('samsung.remote.control');
     await new Promise(setImmediate);
     await new Promise(setImmediate);
     test.mock.timers.tick(3000);
@@ -223,7 +223,7 @@ describe('apps', () => {
     fake.httpReply = () => ({ status: 404 });
     for (let round = 0; round < 2; round++) {
       const listed = tv.apps();
-      await fake.socket(0);
+      await fake.channel('samsung.remote.control');
       for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
       test.mock.timers.tick(3000);
       await listed;
@@ -236,7 +236,7 @@ describe('apps', () => {
     const { tv, fake } = setup();
     fake.httpReply = (url) => (url.endsWith('/org.tizen.browser') ? { body: '{"name":"Internet"}' } : { status: 404 });
     const listed = tv.apps();
-    await fake.socket(0);
+    await fake.channel('samsung.remote.control');
     for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
     test.mock.timers.tick(3000);
     assert.deepEqual(await listed, [{ id: 'org.tizen.browser', name: 'Internet', type: 4 }]);
@@ -248,7 +248,7 @@ describe('apps', () => {
     const installed = new Set(['11101200001', '111299001912', '3201606009684']);   // an older Netflix id, YouTube, Spotify
     fake.httpReply = (url) => (installed.has(url.split('/').pop() ?? '') ? { body: '{}' } : { status: 404 });
     const listed = tv.apps();
-    await fake.socket(0);
+    await fake.channel('samsung.remote.control');
     for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
     test.mock.timers.tick(3000);
     assert.deepEqual((await listed).map((app) => `${app.name} ${app.id}`).sort(),
@@ -260,7 +260,7 @@ describe('apps', () => {
     const { tv, fake } = setup();
     fake.httpReply = (url) => (url.endsWith('/111299001912') ? { body: '{"name":"YouTube"}' } : { status: 404 });
     const first = tv.apps();
-    await fake.socket(0);
+    await fake.channel('samsung.remote.control');
     for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
     test.mock.timers.tick(3000);
     await first;
@@ -288,6 +288,21 @@ describe('apps', () => {
     for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
     test.mock.timers.tick(3000);
     assert.deepEqual(await listed, [{ id: '111299001912', name: 'YouTube', type: 2 }]);
+  });
+
+  it('lists the apps on the home screen from its quick-settings service, leaving inputs out', async () => {
+    const { tv, fake } = setup();
+    fake.onEmit = (event, data) => (event === '/sec/tv/appdata/mobilebff' ? tiles(data, [
+      { appId: 'd/webapp@3201901017732', title: 'DRTV' },
+      { appId: 'd/webapp@3202205027312', title: 'Hue Sync' },
+      { appId: 's/source.layer.hdmi@HDMI1', title: 'PC' },
+    ]) : undefined);
+    assert.deepEqual(await tv.apps(), [
+      { id: '3201901017732', name: 'DRTV', type: 2 },
+      { id: '3202205027312', name: 'Hue Sync', type: 2 },
+    ]);
+    assert.ok(fake.sockets.some((socket) => socket.url.includes('/channels/com.samsung.tv.mobilebff?')));
+    assert.ok(!fake.httpRequests.some(({ url }) => url.includes('/applications/')), 'no known id was probed');
   });
 
   it('opens an app by REST POST, which a 2022 Frame obeys where it ignores the deep link', async () => {

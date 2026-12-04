@@ -5,7 +5,7 @@ import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { Artwork } from '../lib/SamsungTv.mts';
 import { appIdFrom, capabilitiesFor, memoryHost, MESSAGE_IMAGE_DATE, remoteAppButtons, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
-import { FakeTransports, until } from './fakes.mts';
+import { FakeTransports, tiles, until } from './fakes.mts';
 
 type Json = Record<string, unknown>;
 
@@ -77,7 +77,11 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
   const fake = new FakeTransports();
   const world: Required<Scene> = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false,
     sleepsOnLeavingArtMode: 0, wakesInArtMode: false, current: 'MY-F0001', photos: [], screen: 'input', artRequestsInStandby: 0, installed: [], ...scene };
-  fake.onEmit = (event) => (event === 'ed.installedApp.get' ? { event, data: { data: world.installed } } : undefined);
+  fake.onEmit = (event, data) => {
+    if (event === 'ed.installedApp.get') return { event, data: { data: world.installed } };
+    if (event === '/sec/tv/appdata/mobilebff') return tiles(data, world.installed.map((app) => ({ appId: `d/webapp@${app.appId}`, title: app.name })));
+    return undefined;
+  };
   // as the 2022 Frame behaved with its owner watching (docs/protocol.md, States as seen on screen)
   const leaveArt = (screen: string) => {
     world.artMode = false;

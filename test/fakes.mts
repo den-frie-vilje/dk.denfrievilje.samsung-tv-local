@@ -13,6 +13,12 @@ export async function until(condition: () => boolean, what = 'the condition'): P
   throw new Error(`Gave up waiting for ${what}.`);
 }
 
+/** The quick-settings service's answer to a request (MobileBFF), listing these app tiles. */
+export function tiles(request: unknown, appTiles: { appId: string; title: string }[]): Json {
+  const { id, seqId } = JSON.parse(String(request)) as { id: string; seqId: string };
+  return { event: '/sec/tv/appdata/mobilebff', data: JSON.stringify({ version: '0.2', id, seqId, statusCode: '100', response: id === 'get.apptiles' ? appTiles : [] }) };
+}
+
 /** A websocket that plays the TV's side of a channel. */
 export class FakeSocket implements TvSocket {
 
@@ -47,7 +53,7 @@ export class FakeSocket implements TvSocket {
     const params = message['params'] as Json | undefined;
     if (params?.['TypeOfRemote'] === 'SendRemoteKey') this.fake.onKey(String(params['Cmd']), String(params['DataOfCmd']));
     if (params?.['to'] === 'host' && typeof params['event'] === 'string') {
-      const reply = this.fake.onEmit(params['event']);
+      const reply = this.fake.onEmit(params['event'], params['data']);
       if (reply) setImmediate(() => this.receive(reply));
     }
     if (params?.['event'] !== 'art_app_request') return;
@@ -66,7 +72,11 @@ export class FakeSocket implements TvSocket {
   /** The TV accepts the connection: connect, then ready on the art channel. */
   accept(data: Json = {}): void {
     this.receive({ event: 'ms.channel.connect', data });
-    if (this.channel === 'com.samsung.art-app') this.receive({ event: 'ms.channel.ready', data: {} });
+    if (this.channel === 'com.samsung.art-app' || this.channel === 'com.samsung.tv.mobilebff') this.receive({ event: 'ms.channel.ready', data: {} });
+    // the quick-settings service says it is ready once the channel is, as a 2022 Frame does
+    if (this.channel === 'com.samsung.tv.mobilebff') {
+      this.receive({ event: '/sec/tv/appdata/mobilebff', data: '{"version":"0.1","id":"notify.service.status","seqId":null,"response":{"status":"ready"}}' });
+    }
   }
 
   receive(message: Json): void {
@@ -103,7 +113,7 @@ export class FakeTransports implements Transports {
   /** A key the TV received on the remote channel, for a test's scripted TV to act on. */
   onKey: (command: string, key: string) => void = () => undefined;
   /** What the TV answers to an event sent to it on the remote channel, such as the app list; nothing by default. */
-  onEmit: (event: string) => Json | undefined = () => undefined;
+  onEmit: (event: string, data?: unknown) => Json | undefined = (event, data) => (event === '/sec/tv/appdata/mobilebff' ? tiles(data, []) : undefined);
 
   openSocket(url: string): TvSocket {
     const socket = new FakeSocket(url, this);
@@ -174,6 +184,16 @@ export class FakeTransports implements Transports {
       await nextTurn();
     }
     throw new Error(`The client never opened socket ${index}.`);
+  }
+
+  /** Waits until the client has opened a socket on the named channel, such as samsung.remote.control. */
+  async channel(name: string): Promise<FakeSocket> {
+    for (let turn = 0; turn < 200; turn++) {
+      const socket = this.sockets.find((candidate) => candidate.channel === name);
+      if (socket) return socket;
+      await nextTurn();
+    }
+    throw new Error(`The client never opened the ${name} channel.`);
   }
 
   /** The key names sent on the remote channel, in order, as "Command KEY". */
