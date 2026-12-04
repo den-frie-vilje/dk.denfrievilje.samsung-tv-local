@@ -80,7 +80,8 @@ const commands: Record<string, () => Promise<unknown>> = {
 const run = commands[command];
 if (!run) throw new Error(`Unknown command ${command}. Known: ${Object.keys(commands).join(', ')}`);
 
-const sent = await attempt(run);
+// a command runs to its end, as the app's transitions take longer than a reading may
+const sent = await run().catch((error: unknown) => `error: ${(error as Error).message}`);
 if (command !== 'read') await sleep(SETTLE);
 
 const device = await rest();
