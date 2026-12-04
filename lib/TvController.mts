@@ -567,9 +567,9 @@ export class TvController {
 
   async setArtMode(on: boolean): Promise<void> {
     // a dark TV has no art to leave, and an art request sent in standby changes what a 2022 Frame wakes into (the Art
-    // Store after "off", a dark screen after "on"; docs/protocol.md), so none is sent
-    if (!on && !(await this.powered())) return this.poll();
-    return this.reach(on ? { to: 'art' } : { to: 'tv' });
+    // Store after "off", a dark screen after "on"; docs/protocol.md), so art off leaves it dark; the goal is queued at
+    // once, so quick presses keep their order
+    return this.reach(on ? { to: 'art' } : { to: 'tv', wake: false });
   }
 
   /**
@@ -615,7 +615,8 @@ export class TvController {
     void this.poll();
   }
 
-  private async drive(goal: Goal): Promise<void> {
+  private async drive(asked: Goal): Promise<void> {
+    let goal = asked;
     this.driving = true;
     let pressedAt = this.pressedAt;
     // nobody watches a TV that was off, in standby or showing art: only then may a hung art service be restarted
@@ -648,8 +649,12 @@ export class TvController {
         }
         silent = 0;
         round += 1;
+        // art off leaves a TV that was dark when asked dark; one that drops to standby on leaving art is woken again
+        if (goal.to === 'tv' && goal.wake === false && state.power !== 'off' && state.power !== 'standby') goal = { to: 'tv' };
         const step = nextStep(state, goal);
         if (!step) return;
+        // a newer goal that arrived while the TV was read takes over before any step is taken
+        if (this.waiting()) return;
         // a press may not have shown yet: the press toggles, so it never goes twice within its settle
         if (step === 'press power' && this.options.now() - pressedAt < 2 * PRESS_SETTLE) {
           await this.options.sleep(PRESS_SETTLE);

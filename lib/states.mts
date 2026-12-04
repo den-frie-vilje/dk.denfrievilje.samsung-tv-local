@@ -21,7 +21,8 @@ export type Goal =
   /** Whatever the TV wakes into, art or television: only for showing the Allow prompt. */
   | { readonly to: 'awake' }
   | { readonly to: 'art' }
-  | { readonly to: 'tv' }
+  /** Television; with `wake: false`, a TV that is off or in standby is left dark, as art off asks. */
+  | { readonly to: 'tv'; readonly wake?: false }
   | { readonly to: 'standby' }
   | { readonly to: 'app'; readonly app: Pick<TvApp, 'id' | 'type'> };
 
@@ -39,7 +40,7 @@ export type Step = 'wake' | 'art on' | 'press power' | 'launch' | 'power off';
 /** The next step from a state toward a goal, or null when the TV is there. */
 export function nextStep(state: TvState, goal: Goal): Step | null {
   if (goal.to === 'standby') return state.power === 'art' || state.power === 'tv' ? 'power off' : null;
-  if (state.power === 'off' || state.power === 'standby') return 'wake';
+  if (state.power === 'off' || state.power === 'standby') return goal.to === 'tv' && goal.wake === false ? null : 'wake';
   switch (goal.to) {
     case 'awake': return null;
     case 'art': return state.power === 'art' ? null : 'art on';

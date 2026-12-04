@@ -35,6 +35,11 @@ describe('the way between states', () => {
     });
   });
 
+  it('leaves a dark TV dark for a goal that does not wake it, as art off on a TV in standby', () => {
+    assert.equal(nextStep(STATES['standby'] as TvState, { to: 'tv', wake: false }), null);
+    assert.equal(nextStep(STATES['art'] as TvState, { to: 'tv', wake: false }), 'press power');
+  });
+
   it('presses the power key only from art, as the press toggles', () => {
     for (const state of Object.values(STATES)) {
       for (const goal of Object.values(GOALS)) {

@@ -851,6 +851,13 @@ describe('art mode', () => {
     assert.equal(world.power, 'on');
   });
 
+  it('keeps the order of quick presses: art off then art on, fired at once from art, ends in art without a press', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true });
+    await Promise.all([controller.setArtMode(false), controller.setArtMode(true)]);
+    assert.equal(world.artMode, true);
+    assert.deepEqual(fake.keys, []);
+  });
+
   it('runs the newest of quick presses, skipping the ones in between, and presses the power key once', async () => {
     const { controller, world, fake } = setup(FRAME, { artMode: true });
     const presses = [false, true, false, true, false].map((on) => controller.setArtMode(on));
