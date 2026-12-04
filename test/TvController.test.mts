@@ -206,11 +206,13 @@ describe('capabilitiesFor', () => {
     assert.ok(capabilities.includes('volume_set') && capabilities.includes('volume_mute'));
   });
 
-  it('adds art mode only on a Frame', () => {
+  it('gives a Frame the Screen picker (off, art, on) in place of the Power and Art buttons, and other TVs the Power button', () => {
     const frame = capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: false, ipControl: false });
-    assert.ok(['art_mode', 'art_brightness', 'remote_art'].every((capability) => frame.includes(capability)));
+    assert.ok(['screen', 'art_mode', 'art_brightness'].every((capability) => frame.includes(capability)));
+    assert.ok(!frame.some((capability) => ['remote_power', 'remote_art'].includes(capability)));
     const plain = capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: false });
-    assert.ok(!plain.some((capability) => ['art_mode', 'art_brightness', 'remote_art'].includes(capability)));
+    assert.ok(plain.includes('remote_power'));
+    assert.ok(!plain.some((capability) => ['screen', 'art_mode', 'art_brightness', 'remote_art'].includes(capability)));
   });
 
   it('adds input selection when IP Control is switched on', () => {
@@ -226,7 +228,7 @@ describe('capabilitiesFor', () => {
   it('gives a wired 2022 Frame with IP Control everything', () => {
     assert.deepEqual(
       capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true }),
-      ['onoff', 'remote_power', 'remote_art', 'remote_up', 'remote_down', 'remote_left', 'remote_right', 'remote_select', 'remote_back', 'remote_home', 'remote_source',
+      ['onoff', 'screen', 'remote_up', 'remote_down', 'remote_left', 'remote_right', 'remote_select', 'remote_back', 'remote_home', 'remote_source',
         'volume_up', 'volume_down', 'volume_mute', 'channel_up', 'channel_down', 'media_input', 'volume_set', 'art_brightness',
         'art_mode'],
     );
@@ -306,6 +308,25 @@ describe('polling', () => {
 });
 
 describe('what on and off mean', () => {
+  it('shows the step of the ladder on the Screen picker: off in standby and powered down, art, on', async () => {
+    const screen = ['screen', 'onoff', 'art_mode'];
+    for (const [scene, expected] of [[{ power: 'standby' }, 'off'], [{ power: null }, 'off'], [{ artMode: true }, 'art'], [{}, 'on']] as const) {
+      const { controller, host } = setup(screen, scene);
+      await controller.poll();
+      assert.equal(host.capabilities.get('screen'), expected, JSON.stringify(scene));
+    }
+  });
+
+  it('climbs and descends the ladder from the Screen picker', async () => {
+    const { controller, world } = setup(['screen', 'onoff', 'art_mode'], { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.setScreen('art');
+    assert.deepEqual([world.power, world.artMode], ['on', true]);
+    await controller.setScreen('on');
+    assert.deepEqual([world.power, world.artMode], ['on', false]);
+    await controller.setScreen('off');
+    assert.equal(world.power, 'standby');
+  });
+
   it('counts art as a step below on, so On is off while a Frame shows art', async () => {
     const { controller, host } = setup(FRAME, { artMode: true });
     await controller.poll();

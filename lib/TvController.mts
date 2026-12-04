@@ -106,8 +106,8 @@ export const REMOTE_KEYS: Readonly<Record<string, string>> = {
 export function capabilitiesFor(features: Features, apps: readonly TvApp[] = []): string[] {
   return [
     'onoff',
-    'remote_power',
-    ...(features.artMode ? ['remote_art'] : []),
+    // a Frame's ladder (off, standby, art, on) is one picker; other TVs have off and on, the Power button
+    ...(features.artMode ? ['screen'] : ['remote_power']),
     ...Object.keys(REMOTE_KEYS),
     ...remoteAppButtons(apps).capabilities,
     'volume_up',
@@ -391,6 +391,8 @@ export class TvController {
     this.set('onoff', this.state === 'tv');
     this.set('remote_power', this.state === 'tv');
     this.set('remote_art', this.state === 'art');
+    // standby and powered down are both off for a person: neither shows anything, and only standby can be chosen
+    this.set('screen', this.state === 'tv' ? 'on' : this.state === 'art' ? 'art' : 'off');
     if (!powered) {
       this.swept = false;
       await this.refreshApps();
@@ -529,6 +531,12 @@ export class TvController {
    */
   async setOn(on: boolean): Promise<void> {
     return this.reach(on ? { to: 'tv' } : { to: 'standby' });
+  }
+
+  /** The Screen picker: a step of the ladder, off (standby), art or on (television). */
+  async setScreen(step: string): Promise<void> {
+    if (step === 'art') return this.reach({ to: 'art' });
+    return this.reach(step === 'on' ? { to: 'tv' } : { to: 'standby' });
   }
 
   /** Turns the TV on from standby or from powered down, then into the screen mode asked for. */

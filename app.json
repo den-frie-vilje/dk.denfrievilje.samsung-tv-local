@@ -1927,6 +1927,136 @@
         ]
       },
       {
+        "id": "set_screen",
+        "title": {
+          "en": "Set the screen to...",
+          "nl": "Zet het scherm op...",
+          "de": "Bildschirm auf... stellen",
+          "fr": "Régler l'écran sur...",
+          "it": "Imposta lo schermo su...",
+          "sv": "Ställ skärmen på...",
+          "no": "Sett skjermen til...",
+          "es": "Poner la pantalla en...",
+          "da": "Sæt skærmen til...",
+          "ru": "Переключить экран на...",
+          "pl": "Ustaw ekran na...",
+          "ko": "화면 설정...",
+          "ar": "ضبط الشاشة على..."
+        },
+        "titleFormatted": {
+          "en": "Set the screen to [[screen]]",
+          "nl": "Zet het scherm op [[screen]]",
+          "de": "Bildschirm auf [[screen]] stellen",
+          "fr": "Régler l'écran sur [[screen]]",
+          "it": "Imposta lo schermo su [[screen]]",
+          "sv": "Ställ skärmen på [[screen]]",
+          "no": "Sett skjermen til [[screen]]",
+          "es": "Poner la pantalla en [[screen]]",
+          "da": "Sæt skærmen til [[screen]]",
+          "ru": "Переключить экран на [[screen]]",
+          "pl": "Ustaw ekran na [[screen]]",
+          "ko": "화면을 [[screen]](으)로 설정",
+          "ar": "ضبط الشاشة على [[screen]]"
+        },
+        "hint": {
+          "en": "A Frame’s steps, from the bottom: off (standby), art, on (television).",
+          "nl": "De standen van een Frame, van onder naar boven: uit (stand-by), kunst, aan (tv).",
+          "de": "Die Stufen eines Frame, von unten: aus (Standby), Kunst, an (TV).",
+          "fr": "Les états d'un Frame, du plus bas au plus haut : éteint (veille), art, allumé (TV).",
+          "it": "I livelli di un Frame, dal basso: spento (standby), arte, acceso (TV).",
+          "sv": "En Frames lägen, nerifrån: av (viloläge), konst, på (tv).",
+          "no": "Trinnene til en Frame, nedenfra: av (hvilemodus), kunst, på (TV).",
+          "es": "Los estados de un Frame, de abajo arriba: apagado (en espera), arte, encendido (TV).",
+          "da": "En Frames trin, nedefra: slukket (standby), kunst, tændt (TV).",
+          "ru": "Состояния Frame снизу вверх: выкл. (режим ожидания), искусство, вкл. (ТВ).",
+          "pl": "Stany Frame od dołu: wył. (czuwanie), sztuka, wł. (TV).",
+          "ko": "Frame의 단계(아래부터): 꺼짐(대기), 아트, 켜짐(TV).",
+          "ar": "مراحل Frame من الأسفل: إيقاف (استعداد)، فن، تشغيل (تلفزيون)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=tv&capabilities=art_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "screen",
+            "title": {
+              "en": "Screen",
+              "nl": "Scherm",
+              "de": "Bildschirm",
+              "fr": "Écran",
+              "it": "Schermo",
+              "sv": "Skärm",
+              "no": "Skjerm",
+              "es": "Pantalla",
+              "da": "Skærm",
+              "ru": "Экран",
+              "pl": "Ekran",
+              "ko": "화면",
+              "ar": "الشاشة"
+            },
+            "values": [
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Éteint",
+                  "it": "Spento",
+                  "sv": "Av",
+                  "no": "Av",
+                  "es": "Apagado",
+                  "da": "Slukket",
+                  "ru": "Выкл.",
+                  "pl": "Wył.",
+                  "ko": "꺼짐",
+                  "ar": "إيقاف"
+                }
+              },
+              {
+                "id": "art",
+                "title": {
+                  "en": "Art",
+                  "nl": "Kunst",
+                  "de": "Kunst",
+                  "fr": "Art",
+                  "it": "Arte",
+                  "sv": "Konst",
+                  "no": "Kunst",
+                  "es": "Arte",
+                  "da": "Kunst",
+                  "ru": "Искусство",
+                  "pl": "Sztuka",
+                  "ko": "아트",
+                  "ar": "الفن"
+                }
+              },
+              {
+                "id": "on",
+                "title": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "An",
+                  "fr": "Allumé",
+                  "it": "Acceso",
+                  "sv": "På",
+                  "no": "På",
+                  "es": "Encendido",
+                  "da": "Tændt",
+                  "ru": "Вкл.",
+                  "pl": "Wł.",
+                  "ko": "켜짐",
+                  "ar": "تشغيل"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "turn_on_in_mode",
         "title": {
           "en": "Turn on showing...",
@@ -9131,6 +9261,85 @@
       "uiComponent": "button",
       "uiQuickAction": false,
       "icon": "/assets/capabilities/up.svg"
+    },
+    "screen": {
+      "type": "enum",
+      "title": {
+        "en": "Screen",
+        "nl": "Scherm",
+        "de": "Bildschirm",
+        "fr": "Écran",
+        "it": "Schermo",
+        "sv": "Skärm",
+        "no": "Skjerm",
+        "es": "Pantalla",
+        "da": "Skærm",
+        "ru": "Экран",
+        "pl": "Ekran",
+        "ko": "화면",
+        "ar": "الشاشة"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "uiQuickAction": false,
+      "icon": "/assets/capabilities/power.svg",
+      "values": [
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Éteint",
+            "it": "Spento",
+            "sv": "Av",
+            "no": "Av",
+            "es": "Apagado",
+            "da": "Slukket",
+            "ru": "Выкл.",
+            "pl": "Wył.",
+            "ko": "꺼짐",
+            "ar": "إيقاف"
+          }
+        },
+        {
+          "id": "art",
+          "title": {
+            "en": "Art",
+            "nl": "Kunst",
+            "de": "Kunst",
+            "fr": "Art",
+            "it": "Arte",
+            "sv": "Konst",
+            "no": "Kunst",
+            "es": "Arte",
+            "da": "Kunst",
+            "ru": "Искусство",
+            "pl": "Sztuka",
+            "ko": "아트",
+            "ar": "الفن"
+          }
+        },
+        {
+          "id": "on",
+          "title": {
+            "en": "On",
+            "nl": "Aan",
+            "de": "An",
+            "fr": "Allumé",
+            "it": "Acceso",
+            "sv": "På",
+            "no": "På",
+            "es": "Encendido",
+            "da": "Tændt",
+            "ru": "Вкл.",
+            "pl": "Wł.",
+            "ko": "켜짐",
+            "ar": "تشغيل"
+          }
+        }
+      ]
     }
   },
   "discovery": {

@@ -108,6 +108,7 @@ export const actions: Readonly<Record<string, FlowAction>> = {
     await controller.dismissMessage();
   },
 
+  set_screen: ({ controller }, args) => controller.setScreen(text(args, 'screen')),
   turn_on_in_mode: ({ controller }, args) => controller.turnOn(text(args, 'mode') as ScreenMode),
   set_art_mode: ({ controller }, args) => controller.setArtMode(args['mode'] === 'on'),
   select_artwork: ({ tv }, args) => tv.selectArtwork(chosen(args, 'artwork').id),

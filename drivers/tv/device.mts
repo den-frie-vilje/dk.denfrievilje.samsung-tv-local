@@ -50,7 +50,12 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     for (const retired of ['off_shows_art', 'remote_tv']) {
       if (this.hasCapability(retired)) await this.removeCapability(retired);
     }
-    const buttons = ['remote_power', ...(this.hasCapability('art_mode') ? ['remote_art'] : []), ...Object.keys(REMOTE_KEYS)];
+    // a Frame's Power and Art buttons became the Screen picker, one step of the ladder (off, art, on) each
+    const frame = this.hasCapability('art_mode');
+    for (const button of frame ? ['remote_power', 'remote_art'] : []) {
+      if (this.hasCapability(button)) await this.removeCapability(button);
+    }
+    const buttons = [frame ? 'screen' : 'remote_power', ...Object.keys(REMOTE_KEYS)];
     for (const button of buttons) {
       if (!this.hasCapability(button)) await this.addCapability(button);
     }
@@ -78,11 +83,23 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       channel_up: () => tv.key('KEY_CHUP'),
       channel_down: () => tv.key('KEY_CHDOWN'),
       media_input: (input: string) => controller.setInput(input),
+      screen: (step: string) => controller.setScreen(step),
     };
     const listener = isAppButton(capability)
       ? (value: boolean) => controller.press(capability, value)
       : listeners[capability];
     if (listener) this.registerCapabilityListener(capability, listener);
+  }
+
+  /**
+   * The remote widget follows the TV: a value that changes is told to it, as homey-apple's Apple TV
+   * remote hears of its device (src/logic/airplay.ts, homey.api.realtime). The poll sets every value
+   * each time, so only a change is told.
+   */
+  override async setCapabilityValue(capability: string, value: unknown): Promise<void> {
+    const changed = this.getCapabilityValue(capability) !== value;
+    await super.setCapabilityValue(capability, value);
+    if (changed) this.homey.api.realtime('remote', { device: this.getId() }).catch(this.error);
   }
 
   /** The apps that get a button on the remote page: buttons for the others go, new ones come. */

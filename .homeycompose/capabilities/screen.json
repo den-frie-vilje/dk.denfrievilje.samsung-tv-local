@@ -1,0 +1,79 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Screen",
+    "nl": "Scherm",
+    "de": "Bildschirm",
+    "fr": "Écran",
+    "it": "Schermo",
+    "sv": "Skärm",
+    "no": "Skjerm",
+    "es": "Pantalla",
+    "da": "Skærm",
+    "ru": "Экран",
+    "pl": "Ekran",
+    "ko": "화면",
+    "ar": "الشاشة"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/power.svg",
+  "values": [
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Éteint",
+        "it": "Spento",
+        "sv": "Av",
+        "no": "Av",
+        "es": "Apagado",
+        "da": "Slukket",
+        "ru": "Выкл.",
+        "pl": "Wył.",
+        "ko": "꺼짐",
+        "ar": "إيقاف"
+      }
+    },
+    {
+      "id": "art",
+      "title": {
+        "en": "Art",
+        "nl": "Kunst",
+        "de": "Kunst",
+        "fr": "Art",
+        "it": "Arte",
+        "sv": "Konst",
+        "no": "Kunst",
+        "es": "Arte",
+        "da": "Kunst",
+        "ru": "Искусство",
+        "pl": "Sztuka",
+        "ko": "아트",
+        "ar": "الفن"
+      }
+    },
+    {
+      "id": "on",
+      "title": {
+        "en": "On",
+        "nl": "Aan",
+        "de": "An",
+        "fr": "Allumé",
+        "it": "Acceso",
+        "sv": "På",
+        "no": "På",
+        "es": "Encendido",
+        "da": "Tændt",
+        "ru": "Вкл.",
+        "pl": "Wł.",
+        "ko": "켜짐",
+        "ar": "تشغيل"
+      }
+    }
+  ]
+}
