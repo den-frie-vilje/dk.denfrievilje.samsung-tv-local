@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Left",
+    "nl": "Links",
+    "de": "Nach links",
+    "fr": "Gauche",
+    "it": "Sinistra",
+    "sv": "Vänster",
+    "no": "Venstre",
+    "es": "Izquierda",
+    "da": "Venstre",
+    "ru": "Влево",
+    "pl": "W lewo",
+    "ko": "왼쪽",
+    "ar": "يسار"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/left.svg"
+}

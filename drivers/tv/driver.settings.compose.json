@@ -1,0 +1,38 @@
+[
+  {
+    "$comment": "Points to the app's Configure page (settings/index.html), where the apps are chosen; its value lists the apps chosen, kept by the device.",
+    "id": "remote_apps",
+    "type": "label",
+    "label": {
+      "en": "Apps on the remote",
+      "nl": "Apps op de afstandsbediening",
+      "de": "Apps auf der Fernbedienung",
+      "fr": "Applications sur la télécommande",
+      "it": "App sul telecomando",
+      "sv": "Appar på fjärrkontrollen",
+      "no": "Apper på fjernkontrollen",
+      "es": "Apps en el mando a distancia",
+      "da": "Apps på fjernbetjeningen",
+      "ru": "Приложения на пульте",
+      "pl": "Aplikacje na pilocie",
+      "ko": "리모컨의 앱",
+      "ar": "التطبيقات على جهاز التحكم عن بعد"
+    },
+    "value": "",
+    "hint": {
+      "en": "Choose them under Configure, on this app's page in Homey.",
+      "nl": "Kies ze onder Configureren, op de pagina van deze app in Homey.",
+      "de": "Wählen Sie sie unter Konfigurieren, auf der Seite dieser App in Homey.",
+      "fr": "Choisissez-les sous Configurer, sur la page de cette application dans Homey.",
+      "it": "Sceglile in Configura, nella pagina di questa app in Homey.",
+      "sv": "Välj dem under Konfigurera, på den här appens sida i Homey.",
+      "no": "Velg dem under Konfigurer, på denne appens side i Homey.",
+      "es": "Elígelas en Configurar, en la página de esta app en Homey.",
+      "da": "Vælg dem under Konfigurer, på denne apps side i Homey.",
+      "ru": "Выберите их в разделе «Настроить» на странице этого приложения в Homey.",
+      "pl": "Wybierz je w sekcji Skonfiguruj, na stronie tej aplikacji w Homey.",
+      "ko": "Homey에서 이 앱 페이지의 구성에서 선택하세요.",
+      "ar": "اخترها من تكوين، في صفحة هذا التطبيق في Homey."
+    }
+  }
+]

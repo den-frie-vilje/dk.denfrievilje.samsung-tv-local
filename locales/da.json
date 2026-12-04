@@ -8,8 +8,19 @@
     "ip_intro": "Dette TV kan også lade Homey vælge medieindgang og slukke det helt, gennem IP Control. TV'et spørger en gang til, og kun mens det viser fjernsyn, ikke kunst. Det husker kun én sådan tilladelse, så en anden styring, der bruger IP Control, bliver logget af.",
     "ip_button": "Spørg TV'et om IP Control",
     "ip_waiting": "Vælg Tillad på TV'et nu.",
-    "ip_done": "TV'et tillader IP Control.",
-    "finish": "Færdig"
+    "ip_done": "TV'et tillader IP Control."
+  },
+  "apps": {
+    "title": "Apps på fjernbetjeningen",
+    "intro": "Vælg de apps, der får deres egen knap på fjernbetjeningssiden.",
+    "loading": "Leder efter TV'ets apps…",
+    "none": "TV'et viste ingen apps, som denne app kender.",
+    "tv_off": "TV'et er slukket, så kun de apps, der er valgt før, vises. Tænd det for at se alle dets apps.",
+    "no_tvs": "Tilføj først et TV; så kan dets apps vælges her."
+  },
+  "buttons": {
+    "next": "Næste",
+    "done": "Færdig"
   },
   "pair": {
     "repair_needed": "TV'et har ikke givet Homey tilladelse. Åbn enheden i Homey, og vælg Reparer.",
@@ -27,6 +38,5 @@
     "no_artworks": "Der er ingen kunstværker i den samling.",
     "no_image": "Flowet gav ikke dette kort noget billede.",
     "url_not_playable": "TV'ets medieafspiller henter kun http- og https-adresser. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http."
-  },
-  "artwork": "Kunstværk"
+  }
 }

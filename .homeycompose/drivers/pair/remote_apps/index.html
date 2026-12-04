@@ -1,0 +1,42 @@
+<!-- The apps that get a button on the remote page, chosen when adding a TV; the app's Configure page shows the same chooser. -->
+<style>
+  .status { min-height: 20px; margin: 0; font-size: var(--homey-font-size-small); color: var(--homey-color-text-light); }
+</style>
+
+<header class="homey-header">
+  <h1 class="homey-title" data-i18n="apps.title"></h1>
+  <p class="homey-subtitle" data-i18n="apps.intro"></p>
+</header>
+
+<form class="homey-form" id="apps" onsubmit="return false"></form>
+
+<button class="homey-button-primary-full" id="next" type="button" data-i18n="buttons.next"></button>
+
+<script type="application/javascript">
+  (function () {
+    var chooser = null;
+
+    // loaded here rather than by a script tag, so the step works however Homey inserts the view;
+    // should the chooser fail to load, Next still adds the TV, without app buttons
+    var script = document.createElement('script');
+    script.src = '{{assets}}/remote-apps.js';
+    script.onload = function () {
+      chooser = remoteAppChooser(
+        document.getElementById('apps'),
+        function () { return Homey.emit('remote_apps'); },
+        function (ids) { return Homey.emit('set_remote_apps', ids); },
+        function (key) { return Homey.__(key); }
+      );
+    };
+    document.head.appendChild(script);
+
+    document.getElementById('next').addEventListener('click', function () {
+      // the add_devices view adds what its view store holds: the TV with its permissions and app buttons
+      (chooser ? chooser.saved() : Promise.resolve())
+        .then(function () { return Homey.emit('permissions_status'); })
+        .then(function (state) { return Homey.setViewStoreValue('add_devices', 'devices', [state.device]); })
+        .then(function () { Homey.nextView(); })
+        .catch(function (error) { Homey.alert((error && error.message) || String(error), 'error'); });
+    });
+  })();
+</script>

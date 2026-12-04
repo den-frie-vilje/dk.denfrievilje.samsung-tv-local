@@ -27,13 +27,15 @@ brightness are custom.
 2. In Homey, add a device from this app and pick the TV.
 3. On the permission screen, ask the TV and choose Allow on it with its remote. Where the TV offers
    IP Control, ask for that too, while the TV shows television, and choose Allow again.
+4. Choose the apps that get a button of their own on the device's button page. The app's Configure
+   page in Homey changes them later, for each TV.
 
 A TV that later forgets the permission shows as unavailable and says so. The same permission
 screen opens from the device's settings under Repair, which also picks up IP Control once it has
 been switched on.
 
-On and off power the TV on and off. On The Frame, the switch Off shows art on the device page makes
-off switch to art mode instead, as the Frame's own remote does. A TV that is already off stays off.
+On and off, and the Power button on the button page, switch the TV on and off. On The Frame, the
+Art button switches art mode on and off. A TV that is already off stays off.
 
 ## Development
 
@@ -57,6 +59,11 @@ under `drivers/tv` connect those to Homey and hold no logic of their own.
 Lucide's cloud-off icon (ISC, its notice travels inside the app icon), and the front-face perspective
 of Homey's own TV icon. The store image was generated with Figma's image model and defocused; its
 source is `art/sources/generated`.
+
+`tools/app_icons.py` gives each app in `lib/knownApps.mts` a remote button of its own. Its icon is the
+app's logo from Simple Icons (CC0) where that set has one. Samsung's own Internet and Gallery take a
+Material Symbol. Every other app gets a short word from its name, set in Inter and drawn as outlines.
+The apps' names and logos belong to their owners and only identify the apps.
 
 [docs/protocol.md](docs/protocol.md) is the protocol reference and says what has been verified on
 a real set. [docs/prior-work.md](docs/prior-work.md) surveys other projects that control these TVs

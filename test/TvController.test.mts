@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { Artwork } from '../lib/SamsungTv.mts';
-import { capabilitiesFor, memoryHost, TvController } from '../lib/TvController.mts';
+import { capabilitiesFor, memoryHost, remoteAppButtons, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
 import { FakeTransports, until } from './fakes.mts';
 
@@ -47,7 +47,7 @@ const quietOptions = {
   later: () => undefined,
 };
 
-const FRAME = ['onoff', 'volume_set', 'volume_mute', 'art_mode', 'off_shows_art', 'art_brightness', 'media_input'];
+const FRAME = ['onoff', 'remote_power', 'remote_art', 'volume_set', 'volume_mute', 'art_mode', 'art_brightness', 'media_input'];
 
 interface Scene {
   power?: 'on' | 'standby' | null;
@@ -132,7 +132,7 @@ describe('capabilitiesFor', () => {
   it('gives every Tizen TV power, relative volume and channel keys', () => {
     assert.deepEqual(
       capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: false }),
-      ['onoff', 'volume_up', 'volume_down', 'channel_up', 'channel_down'],
+      ['onoff', 'remote_power', 'remote_up', 'remote_down', 'remote_left', 'remote_right', 'remote_select', 'remote_back', 'remote_home', 'remote_source', 'volume_up', 'volume_down', 'channel_up', 'channel_down'],
     );
   });
 
@@ -143,7 +143,9 @@ describe('capabilitiesFor', () => {
 
   it('adds art mode only on a Frame', () => {
     const frame = capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: false, ipControl: false });
-    assert.ok(frame.includes('art_mode') && frame.includes('art_brightness') && frame.includes('off_shows_art'));
+    assert.ok(['art_mode', 'art_brightness', 'remote_art'].every((capability) => frame.includes(capability)));
+    const plain = capabilitiesFor({ info, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: false });
+    assert.ok(!plain.some((capability) => ['art_mode', 'art_brightness', 'remote_art'].includes(capability)));
   });
 
   it('adds input selection when IP Control is switched on', () => {
@@ -159,8 +161,9 @@ describe('capabilitiesFor', () => {
   it('gives a wired 2022 Frame with IP Control everything', () => {
     assert.deepEqual(
       capabilitiesFor({ info, tokenAuthentication: true, artMode: true, upnpVolume: true, ipControl: true }),
-      ['onoff', 'art_mode', 'off_shows_art', 'volume_set', 'volume_mute', 'volume_up', 'volume_down', 'channel_up',
-        'channel_down', 'media_input', 'art_brightness'],
+      ['onoff', 'remote_power', 'remote_art', 'remote_up', 'remote_down', 'remote_left', 'remote_right', 'remote_select', 'remote_back', 'remote_home', 'remote_source',
+        'volume_up', 'volume_down', 'volume_mute', 'channel_up', 'channel_down', 'media_input', 'volume_set', 'art_brightness',
+        'art_mode'],
     );
   });
 });
@@ -251,39 +254,132 @@ describe('what on and off mean', () => {
     assert.equal(world.power, 'standby');
   });
 
-  it('counts art mode as off when the switch says off shows art', async () => {
-    const { controller, host } = setup(FRAME, { artMode: true });
-    host.capabilities.set('off_shows_art', true);
-    await controller.poll();
-    assert.equal(host.capabilities.get('onoff'), false);
+});
+
+describe('app buttons', () => {
+  const apps = [{ id: '111299001912', name: 'YouTube', type: 2 }, { id: 'org.tizen.browser', name: 'Internet', type: 4 }];
+
+  it('give a known app a button of its own, which carries its icon and name', () => {
+    assert.deepEqual(remoteAppButtons(apps), {
+      capabilities: ['remote_app_youtube', 'remote_app_internet'],
+      capabilitiesOptions: {},
+    });
   });
 
-  it('switches to art mode on off when the switch says off shows art', async () => {
-    const { controller, host, world } = setup(FRAME);
-    host.capabilities.set('off_shows_art', true);
-    await controller.poll();
-    await controller.setOn(false);
-    assert.equal(world.artMode, true);
+  it('give each id of an app the same button', () => {
+    const netflix = [{ id: '3201907018807', name: 'Netflix', type: 2 }, { id: '11101200001', name: 'Netflix', type: 2 }];
+    assert.deepEqual(netflix.map((app) => remoteAppButtons([app]).capabilities[0]), ['remote_app_netflix', 'remote_app_netflix']);
+  });
+
+  it('give an app the app does not know the shared app button, titled with its name', () => {
+    assert.deepEqual(remoteAppButtons([{ id: 'com.example.app', name: 'Example', type: 4 }]), {
+      capabilities: ['remote_app.com_example_app'],
+      capabilitiesOptions: { 'remote_app.com_example_app': { title: { en: 'Example' } } },
+    });
+  });
+
+  it('sit right after the remote keys', () => {
+    const capabilities = capabilitiesFor({ info: {}, tokenAuthentication: true, artMode: false, upnpVolume: false, ipControl: false }, apps);
+    const source = capabilities.indexOf('remote_source');
+    assert.deepEqual(capabilities.slice(source + 1, source + 3), ['remote_app_youtube', 'remote_app_internet']);
+  });
+
+  it('are offered from the TV and from earlier choices, each app once', async (test) => {
+    const { controller, host, tv } = setup(['onoff']);
+    const netflix = { id: '3201907018807', name: 'Netflix', type: 2 };
+    host.store.set('remoteApps', [apps[1], netflix]);
+    test.mock.method(tv, 'apps', async () => apps);
+    assert.deepEqual(await controller.remoteAppChoice(), {
+      apps: [...apps, netflix],
+      chosen: ['org.tizen.browser', '3201907018807'],
+      listed: true,
+    });
+  });
+
+  it('share one look at the TV between requests close together', async (test) => {
+    const { controller, tv, fake } = setup(['onoff']);
+    const asked = test.mock.method(tv, 'apps', async () => apps);
+    await Promise.all([controller.remoteAppChoice(), controller.remoteAppChoice()]);
+    await controller.remoteAppChoice();
+    assert.equal(asked.mock.callCount(), 1);
+    await fake.sleep(61_000);
+    await controller.remoteAppChoice();
+    assert.equal(asked.mock.callCount(), 2);
+  });
+
+  it('keep the earlier choices on offer while the TV is off, without asking it', async (test) => {
+    const { controller, host, tv } = setup(['onoff'], { power: 'standby' });
+    host.store.set('remoteApps', [apps[0]]);
+    const asked = test.mock.method(tv, 'apps', async () => apps);
+    assert.deepEqual(await controller.remoteAppChoice(), { apps: [apps[0]], chosen: ['111299001912'], listed: false });
+    assert.equal(asked.mock.callCount(), 0);
+  });
+
+  it('are chosen by id, named by the TV, an earlier choice or the known apps, never by the request', async (test) => {
+    const { controller, host, tv } = setup(['onoff']);
+    const before = { id: 'chosen.before', name: 'Before', type: 4 };
+    host.store.set('remoteApps', [before]);
+    test.mock.method(tv, 'apps', async () => [apps[0]]);
+    await controller.remoteAppChoice();
+    assert.deepEqual(controller.remoteAppsFor(['chosen.before', '111299001912', '3201907018807', 'made.up']),
+      [before, apps[0], { id: '3201907018807', name: 'Netflix', type: 2 }]);
+  });
+
+  it('open their app', async () => {
+    const { controller, host, fake } = setup(['onoff']);
+    host.store.set('remoteApps', apps);
+    await controller.press('remote_app_internet', true);
+    const params = fake.sockets[0]?.sent[0]?.['params'] as Json;
+    assert.deepEqual(params['data'], { action_type: 'NATIVE_LAUNCH', appId: 'org.tizen.browser', metaTag: '' });
+  });
+});
+
+describe('the remote buttons', () => {
+  it('sends each key to the TV', async () => {
+    const { controller, fake } = setup(['onoff']);
+    for (const button of ['remote_up', 'remote_down', 'remote_left', 'remote_right', 'remote_select', 'remote_back', 'remote_home', 'remote_source']) {
+      await controller.press(button, true);
+    }
+    assert.deepEqual(fake.keys, ['Click KEY_UP', 'Click KEY_DOWN', 'Click KEY_LEFT', 'Click KEY_RIGHT', 'Click KEY_ENTER',
+      'Click KEY_RETURN', 'Click KEY_HOME', 'Click KEY_SOURCE']);
+  });
+
+  it('lights Power while the TV is on, showing television or art, and Art only in art mode', async () => {
+    const tv = setup(FRAME);
+    await tv.controller.poll();
+    assert.deepEqual([tv.host.capabilities.get('remote_power'), tv.host.capabilities.get('remote_art')], [true, false]);
+    const art = setup(FRAME, { artMode: true });
+    await art.controller.poll();
+    assert.deepEqual([art.host.capabilities.get('remote_power'), art.host.capabilities.get('remote_art')], [true, true]);
+    const off = setup(FRAME, { power: 'standby' });
+    await off.controller.poll();
+    assert.deepEqual([off.host.capabilities.get('remote_power'), off.host.capabilities.get('remote_art')], [false, false]);
+  });
+
+  it('switches a TV in standby on with Power', async () => {
+    const { controller, world } = setup(['onoff', 'remote_power'], { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.press('remote_power', true);
     assert.equal(world.power, 'on');
-    assert.equal(host.capabilities.get('onoff'), false);
   });
 
-  it('leaves art mode for television on on, when the switch says off shows art', async () => {
-    const { controller, host, world } = setup(FRAME, { artMode: true });
-    host.capabilities.set('off_shows_art', true);
-    await controller.poll();
-    await controller.setOn(true);
+  it('switches the TV off with lit Power', async () => {
+    const { controller, world } = setup(FRAME, { artMode: true }, { ipControlToken: 'abc' });
+    await controller.press('remote_power', false);
+    assert.equal(world.power, 'standby');
+  });
+
+  it('shows art when Art is lit, also from standby', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
+    await controller.press('remote_art', true);
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, true);
+  });
+
+  it('goes back to television when lit Art is pressed again', async () => {
+    const { controller, world } = setup(FRAME, { artMode: true });
+    await controller.press('remote_art', false);
     assert.equal(world.artMode, false);
-    assert.equal(host.capabilities.get('onoff'), true);
-  });
-
-  it('updates on and off at once when the switch is flipped', async () => {
-    const { controller, host } = setup(FRAME, { artMode: true });
-    await controller.poll();
-    assert.equal(host.capabilities.get('onoff'), true);
-    await controller.setOffShowsArt(true);
-    assert.equal(host.capabilities.get('off_shows_art'), true);
-    assert.equal(host.capabilities.get('onoff'), false);
+    assert.equal(world.power, 'on');
   });
 });
 
@@ -301,9 +397,8 @@ describe('turning off a TV that is already off', () => {
     assert.equal(fake.sockets.length, 0);
   });
 
-  it('leaves a Frame in standby dark when off means art mode', async () => {
-    const { controller, fake, world, host } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
-    host.capabilities.set('off_shows_art', true);
+  it('leaves a Frame in standby dark', async () => {
+    const { controller, fake, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
     await controller.setOn(false);
     assert.equal(world.power, 'standby');
     assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'powerOn'));
@@ -458,10 +553,9 @@ describe('art mode', () => {
     assert.equal(world.artMode, false);
   });
 
-  it('reaches television from the on switch too, when leaving art mode drops the Frame to standby', async () => {
+  it('reaches television from the lit Art button too, when leaving art mode drops the Frame to standby', async () => {
     const { controller, world, host } = setup(FRAME, { artMode: true, sleepsOnLeavingArtMode: 1, wakesInArtMode: true }, { ipControlToken: 'abc' });
-    host.capabilities.set('off_shows_art', true);
-    await controller.setOn(true);
+    await controller.press('remote_art', false);
     assert.equal(world.power, 'on');
     assert.equal(world.artMode, false);
     assert.equal(host.capabilities.get('onoff'), true);

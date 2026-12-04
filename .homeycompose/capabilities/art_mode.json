@@ -2,19 +2,52 @@
   "type": "boolean",
   "title": {
     "en": "Art mode",
-    "da": "Kunsttilstand"
+    "nl": "Kunstmodus",
+    "de": "Kunstmodus",
+    "fr": "Mode Art",
+    "it": "Modalità arte",
+    "sv": "Konstläge",
+    "no": "Kunstmodus",
+    "es": "Modo arte",
+    "da": "Kunsttilstand",
+    "ru": "Режим «Искусство»",
+    "pl": "Tryb sztuki",
+    "ko": "아트 모드",
+    "ar": "وضع الفن"
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "toggle",
+  "uiComponent": null,
   "uiQuickAction": false,
   "uiState": false,
   "insightsTitleTrue": {
     "en": "Art mode turned on",
-    "da": "Kunsttilstand slået til"
+    "nl": "Kunstmodus aangezet",
+    "de": "Kunstmodus eingeschaltet",
+    "fr": "Mode Art activé",
+    "it": "Modalità arte attivata",
+    "sv": "Konstläge aktiverat",
+    "no": "Kunstmodus slått på",
+    "es": "Modo arte activado",
+    "da": "Kunsttilstand slået til",
+    "ru": "Режим «Искусство» включен",
+    "pl": "Tryb sztuki włączony",
+    "ko": "아트 모드 켜짐",
+    "ar": "تم تشغيل وضع الفن"
   },
   "insightsTitleFalse": {
     "en": "Art mode turned off",
-    "da": "Kunsttilstand slået fra"
+    "nl": "Kunstmodus uitgezet",
+    "de": "Kunstmodus ausgeschaltet",
+    "fr": "Mode Art désactivé",
+    "it": "Modalità arte disattivata",
+    "sv": "Konstläge inaktiverat",
+    "no": "Kunstmodus slått av",
+    "es": "Modo arte desactivado",
+    "da": "Kunsttilstand slået fra",
+    "ru": "Режим «Искусство» выключен",
+    "pl": "Tryb sztuki wyłączony",
+    "ko": "아트 모드 꺼짐",
+    "ar": "تم إيقاف وضع الفن"
   }
 }

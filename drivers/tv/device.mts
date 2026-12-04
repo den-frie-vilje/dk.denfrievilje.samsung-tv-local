@@ -4,9 +4,9 @@ import Homey from 'homey';
 
 import type { FlowContext } from '../../lib/flows.mts';
 import { SamsungTv } from '../../lib/SamsungTv.mts';
-import type { Artwork } from '../../lib/SamsungTv.mts';
+import type { Artwork, TvApp } from '../../lib/SamsungTv.mts';
 import { drawPng, messageSvg } from '../../lib/message.mts';
-import { capabilitiesFor, TvController } from '../../lib/TvController.mts';
+import { capabilitiesFor, isAppButton, REMOTE_KEYS, remoteAppButtons, TvController } from '../../lib/TvController.mts';
 import type SamsungTvApp from '../../app.mts';
 
 const POLL_INTERVAL = 10_000;
@@ -45,12 +45,18 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     for (const button of RETIRED_CAPABILITIES) {
       if (this.hasCapability(button)) await this.removeCapability(button);
     }
-    // a Frame paired before the switch existed gets it, set so that off powers the TV off
-    if (this.hasCapability('art_mode') && !this.hasCapability('off_shows_art')) await this.addCapability('off_shows_art');
-    if (this.hasCapability('off_shows_art') && this.getCapabilityValue('off_shows_art') === null) {
-      await this.setCapabilityValue('off_shows_art', false);
+    // the Off shows art switch made way for the button page, and the TV button for Power; they go first,
+    // as Homey checks a device's whole capability list on every change. Their definitions stay for this.
+    for (const retired of ['off_shows_art', 'remote_tv']) {
+      if (this.hasCapability(retired)) await this.removeCapability(retired);
+    }
+    const buttons = ['remote_power', ...(this.hasCapability('art_mode') ? ['remote_art'] : []), ...Object.keys(REMOTE_KEYS)];
+    for (const button of buttons) {
+      if (!this.hasCapability(button)) await this.addCapability(button);
     }
     for (const capability of this.getCapabilities()) this.listen(capability);
+    // apps chosen before they had buttons of their own move to them
+    await this.setRemoteApps((this.getStoreValue('remoteApps') ?? []) as TvApp[]);
 
     if (this.hasCapability('art_mode')) await this.showArtworkImage();
     this.pollTimer = this.homey.setInterval(() => this.poll(), POLL_INTERVAL);
@@ -63,7 +69,8 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       onoff: (on: boolean) => controller.setOn(on),
       art_mode: (on: boolean) => controller.setArtMode(on),
       art_brightness: (brightness: number) => controller.setArtBrightness(brightness),
-      off_shows_art: (showsArt: boolean) => controller.setOffShowsArt(showsArt),
+      ...Object.fromEntries(['remote_power', 'remote_art', ...Object.keys(REMOTE_KEYS)]
+        .map((button) => [button, (value: boolean) => controller.press(button, value)])),
       volume_set: (fraction: number) => controller.setVolume(fraction),
       volume_mute: (muted: boolean) => controller.setMuted(muted),
       volume_up: () => tv.key('KEY_VOLUP'),
@@ -72,8 +79,33 @@ export default class TvDevice extends Homey.Device implements FlowContext {
       channel_down: () => tv.key('KEY_CHDOWN'),
       media_input: (input: string) => controller.setInput(input),
     };
-    const listener = listeners[capability];
+    const listener = isAppButton(capability)
+      ? () => controller.press(capability, true)
+      : listeners[capability];
     if (listener) this.registerCapabilityListener(capability, listener);
+  }
+
+  /** The apps that get a button on the remote page: buttons for the others go, new ones come. */
+  async setRemoteApps(apps: TvApp[]): Promise<void> {
+    await this.setStoreValue('remoteApps', apps);
+    await this.showRemoteApps();
+    const { capabilities, capabilitiesOptions } = remoteAppButtons(apps);
+    for (const existing of this.getCapabilities()) {
+      if (isAppButton(existing) && !capabilities.includes(existing)) await this.removeCapability(existing);
+    }
+    for (const capability of capabilities) {
+      if (this.hasCapability(capability)) continue;
+      await this.addCapability(capability);
+      const options = capabilitiesOptions[capability];
+      if (options) await this.setCapabilityOptions(capability, options);
+      this.listen(capability);
+    }
+  }
+
+  /** Names the chosen apps in the device's settings, on the line that points to the app's Configure page. */
+  private async showRemoteApps(): Promise<void> {
+    const apps = (this.getStoreValue('remoteApps') ?? []) as TvApp[];
+    await this.setSettings({ remote_apps: apps.map((app) => app.name).join(', ') });
   }
 
   /**
@@ -95,14 +127,13 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     this.controller.poll().catch(this.error);
   }
 
-  /** The artwork on show, as the device's image in Homey and as the tag of the artwork trigger. */
+  /** The artwork on show, as the tag of the artwork trigger; not a camera view, which opened the device on it. */
   private async showArtworkImage(): Promise<void> {
     const image = await this.homey.images.createImage();
     image.setStream(async (stream) => {
       const artwork = this.controller.artwork ?? await this.tv.currentArtwork();
       stream.end((await this.tv.thumbnail(artwork.content_id)).data);
     });
-    await this.setCameraImage('artwork', this.homey.__('artwork'), image);
     this.artworkImage = image;
   }
 

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Source",
+    "nl": "Bron",
+    "de": "Quelle",
+    "fr": "Source",
+    "it": "Sorgente",
+    "sv": "Källa",
+    "no": "Kilde",
+    "es": "Fuente",
+    "da": "Kilde",
+    "ru": "Источник",
+    "pl": "Źródło",
+    "ko": "외부 입력",
+    "ar": "المصدر"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/source.svg"
+}

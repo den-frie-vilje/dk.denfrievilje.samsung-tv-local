@@ -8,11 +8,33 @@
   ],
   "name": {
     "en": "Samsung TV Local",
-    "da": "Samsung TV Local"
+    "nl": "Samsung TV Local",
+    "de": "Samsung TV Local",
+    "fr": "Samsung TV Local",
+    "it": "Samsung TV Local",
+    "sv": "Samsung TV Local",
+    "no": "Samsung TV Local",
+    "es": "Samsung TV Local",
+    "da": "Samsung TV Local",
+    "ru": "Samsung TV Local",
+    "pl": "Samsung TV Local",
+    "ko": "Samsung TV Local",
+    "ar": "Samsung TV Local"
   },
   "description": {
     "en": "Your TV and The Frame, on your own network",
-    "da": "Dit TV og The Frame, på dit eget netværk"
+    "nl": "Je tv en The Frame, op je eigen netwerk",
+    "de": "Ihr TV und The Frame, in Ihrem eigenen Netzwerk",
+    "fr": "Votre TV et The Frame, sur votre propre réseau",
+    "it": "La tua TV e The Frame, sulla tua rete",
+    "sv": "Din TV och The Frame, i ditt eget nätverk",
+    "no": "Din TV og The Frame, på ditt eget nettverk",
+    "es": "Tu TV y The Frame, en tu propia red",
+    "da": "Dit TV og The Frame, på dit eget netværk",
+    "ru": "Ваш телевизор и The Frame в вашей собственной сети",
+    "pl": "Telewizor i The Frame we własnej sieci",
+    "ko": "내 TV와 The Frame, 내 네트워크에서",
+    "ar": "تلفزيونك وThe Frame، على شبكتك الخاصة"
   },
   "category": [
     "video"
@@ -26,5 +48,19 @@
   },
   "author": {
     "name": "Ole Kristensen"
+  },
+  "api": {
+    "getTvs": {
+      "method": "GET",
+      "path": "/tvs"
+    },
+    "getRemoteApps": {
+      "method": "GET",
+      "path": "/tvs/:id/apps"
+    },
+    "setRemoteApps": {
+      "method": "PUT",
+      "path": "/tvs/:id/apps"
+    }
   }
 }

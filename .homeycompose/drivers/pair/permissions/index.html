@@ -1,28 +1,33 @@
-<!-- The TV's permissions, shown when adding a TV and under Repair. Copied into each driver by Homey compose. -->
+<!-- The TV's permissions, shown when adding a TV and under Repair. Copied into each driver by Homey compose.
+     Styled with Homey's style library: apps.developer.homey.app/advanced/custom-views/html-and-css-styling -->
 <style>
-  .permission { margin-bottom: 2em; }
-  .permission p { margin: 0 0 1em; }
-  .permission [role="status"] { min-height: 1.5em; margin-top: 1em; }
+  /* Homey's buttons set their own display, which the hidden attribute must still win over */
   [hidden] { display: none !important; }
+  .intro { margin: 0 0 var(--homey-su-2); }
+  .status { min-height: 20px; margin: var(--homey-su-1) 0 0; font-size: var(--homey-font-size-small); color: var(--homey-color-text-light); }
 </style>
 
 <header class="homey-header">
   <h1 class="homey-title" data-i18n="permissions.title"></h1>
 </header>
 
-<section class="permission" id="tv">
-  <p data-i18n="permissions.tv_intro"></p>
-  <button class="homey-button-primary-full" id="tv-button" type="button" data-i18n="permissions.tv_button"></button>
-  <p id="tv-status" role="status"></p>
-</section>
+<div class="homey-form-group">
+  <div id="tv-ask">
+    <p class="intro" data-i18n="permissions.tv_intro"></p>
+    <button class="homey-button-primary-full" id="tv-button" type="button" data-i18n="permissions.tv_button"></button>
+  </div>
+  <p class="status" id="tv-status" role="status"></p>
+</div>
 
-<section class="permission" id="ip" hidden>
-  <p data-i18n="permissions.ip_intro"></p>
-  <button class="homey-button-secondary-shadow" id="ip-button" type="button" data-i18n="permissions.ip_button"></button>
-  <p id="ip-status" role="status"></p>
-</section>
+<div class="homey-form-group" id="ip" hidden>
+  <div id="ip-ask">
+    <p class="intro" data-i18n="permissions.ip_intro"></p>
+    <button class="homey-button-secondary-shadow-full" id="ip-button" type="button" data-i18n="permissions.ip_button"></button>
+  </div>
+  <p class="status" id="ip-status" role="status"></p>
+</div>
 
-<button class="homey-button-primary-full" id="finish" type="button" data-i18n="permissions.finish" hidden></button>
+<button class="homey-button-primary-full" id="finish" type="button" hidden></button>
 
 <script type="application/javascript">
   (function () {
@@ -32,36 +37,36 @@
     function render(next) {
       state = next;
       var pairing = next.pairing;
+      element('tv-ask').hidden = pairing.paired;
       if (pairing.paired) element('tv-status').textContent = Homey.__('permissions.tv_done');
       element('ip').hidden = !pairing.paired || pairing.ipControl === 'unsupported';
+      element('ip-ask').hidden = pairing.ipControl === 'paired';
       if (pairing.ipControl === 'paired') element('ip-status').textContent = Homey.__('permissions.ip_done');
+      element('finish').textContent = next.mode === 'repair' ? Homey.__('buttons.done') : Homey.__('buttons.next');
       element('finish').hidden = !pairing.paired;
     }
 
-    function ask(button, status, waiting, request) {
-      button.classList.add('is-loading');
+    // `busy` is Homey's loading state on a primary button; a secondary one is white, where Homey's
+    // white spinner would not show, so it takes the disabled state instead
+    function ask(button, busy, status, waiting, request) {
+      if (button.classList.contains(busy)) return;
+      button.classList.add(busy);
       status.textContent = Homey.__(waiting);
       request()
         .then(render)
         .catch(function (error) { status.textContent = (error && error.message) || String(error); })
-        .then(function () { button.classList.remove('is-loading'); });
+        .then(function () { button.classList.remove(busy); });
     }
 
     element('tv-button').addEventListener('click', function () {
-      ask(element('tv-button'), element('tv-status'), 'permissions.tv_waiting', function () { return Homey.emit('allow_tv'); });
+      ask(element('tv-button'), 'is-loading', element('tv-status'), 'permissions.tv_waiting', function () { return Homey.emit('allow_tv'); });
     });
     element('ip-button').addEventListener('click', function () {
-      ask(element('ip-button'), element('ip-status'), 'permissions.ip_waiting', function () { return Homey.emit('allow_ip_control'); });
+      ask(element('ip-button'), 'is-disabled', element('ip-status'), 'permissions.ip_waiting', function () { return Homey.emit('allow_ip_control'); });
     });
     element('finish').addEventListener('click', function () {
-      if (state.mode === 'repair') {
-        Homey.done();
-        return;
-      }
-      // the add_devices view adds what its view store holds: the TV with its permissions
-      Homey.setViewStoreValue('add_devices', 'devices', [state.device])
-        .then(function () { Homey.nextView(); })
-        .catch(function (error) { Homey.alert((error && error.message) || String(error), 'error'); });
+      if (state.mode === 'repair') Homey.done();
+      else Homey.nextView();
     });
 
     Homey.emit('permissions_status')

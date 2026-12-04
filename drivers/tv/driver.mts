@@ -4,7 +4,8 @@ import Homey from 'homey';
 
 import { actions, autocompletes, conditions } from '../../lib/flows.mts';
 import { featuresFromInfo, SamsungTv } from '../../lib/SamsungTv.mts';
-import { capabilitiesFor, memoryHost, pairingDevice, TvController } from '../../lib/TvController.mts';
+import type { Features, TvApp } from '../../lib/SamsungTv.mts';
+import { capabilitiesFor, memoryHost, pairingDevice, remoteAppButtons, TvController } from '../../lib/TvController.mts';
 import type TvDevice from './device.mts';
 
 interface CardArguments {
@@ -72,12 +73,23 @@ export default class TvDriver extends Homey.Driver {
     });
     session.setHandler('disconnect', async () => controller?.close());
 
+    let features: Features | null = null;
     registerPermissionHandlers(session, 'adding', async () => {
       if (!candidate || !controller) throw new Error(translate('pair.no_tv_picked'));
       // read on the TV itself while it is on; kept in place, as the pairing controller reads the same list
-      const features = await controller.detectFeatures().catch(() => null);
-      if (features) candidate.capabilities.splice(0, Infinity, ...capabilitiesFor(features));
-      return { controller, device: candidate };
+      features = await controller.detectFeatures().catch(() => features);
+      const apps = (candidate.store as { remoteApps?: TvApp[] }).remoteApps ?? [];
+      if (features) candidate.capabilities.splice(0, Infinity, ...capabilitiesFor(features, apps));
+      return { controller, device: { ...candidate, capabilitiesOptions: remoteAppButtons(apps).capabilitiesOptions } };
+    });
+
+    // the apps that get a button on the remote page, the same chooser as on the app's Configure page
+    session.setHandler('remote_apps', async () => {
+      if (!controller) throw new Error(translate('pair.no_tv_picked'));
+      return controller.remoteAppChoice();
+    });
+    session.setHandler('set_remote_apps', async (ids: string[]) => {
+      if (candidate && controller) (candidate.store as { remoteApps?: TvApp[] }).remoteApps = controller.remoteAppsFor(ids);
     });
   }
 

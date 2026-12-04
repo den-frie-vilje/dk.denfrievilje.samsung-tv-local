@@ -18,5 +18,5 @@
     "erasableSyntaxOnly": true,
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["app.mts", "lib/**/*.mts", "drivers/**/*.mts"]
+  "include": ["app.mts", "api.mts", "lib/**/*.mts", "drivers/**/*.mts"]
 }

@@ -1,7 +1,18 @@
 {
   "name": {
     "en": "Samsung TV",
-    "da": "Samsung-TV"
+    "nl": "Samsung TV",
+    "de": "Samsung TV",
+    "fr": "TV Samsung",
+    "it": "TV Samsung",
+    "sv": "Samsung-TV",
+    "no": "Samsung-TV",
+    "es": "TV Samsung",
+    "da": "Samsung-TV",
+    "ru": "Телевизор Samsung",
+    "pl": "Telewizor Samsung",
+    "ko": "Samsung TV",
+    "ar": "تلفزيون Samsung"
   },
   "class": "tv",
   "platforms": [
@@ -13,16 +24,25 @@
   "discovery": "samsung-tv",
   "capabilities": [
     "onoff",
-    "art_mode",
-    "off_shows_art",
-    "volume_set",
-    "volume_mute",
+    "remote_power",
+    "remote_art",
+    "remote_up",
+    "remote_down",
+    "remote_left",
+    "remote_right",
+    "remote_select",
+    "remote_back",
+    "remote_home",
+    "remote_source",
     "volume_up",
     "volume_down",
+    "volume_mute",
     "channel_up",
     "channel_down",
     "media_input",
-    "art_brightness"
+    "volume_set",
+    "art_brightness",
+    "art_mode"
   ],
   "capabilitiesOptions": {
     "onoff": {
@@ -34,46 +54,99 @@
           "id": "TV",
           "title": {
             "en": "TV",
-            "da": "TV"
+            "nl": "TV",
+            "de": "TV",
+            "fr": "TV",
+            "it": "TV",
+            "sv": "TV",
+            "no": "TV",
+            "es": "TV",
+            "da": "TV",
+            "ru": "Телевизор",
+            "pl": "Telewizor",
+            "ko": "TV",
+            "ar": "تلفزيون"
           }
         },
         {
           "id": "HDMI1",
           "title": {
             "en": "HDMI 1",
-            "da": "HDMI 1"
+            "nl": "HDMI 1",
+            "de": "HDMI 1",
+            "fr": "HDMI 1",
+            "it": "HDMI 1",
+            "sv": "HDMI 1",
+            "no": "HDMI 1",
+            "es": "HDMI 1",
+            "da": "HDMI 1",
+            "ru": "HDMI 1",
+            "pl": "HDMI 1",
+            "ko": "HDMI 1",
+            "ar": "HDMI 1"
           }
         },
         {
           "id": "HDMI2",
           "title": {
             "en": "HDMI 2",
-            "da": "HDMI 2"
+            "nl": "HDMI 2",
+            "de": "HDMI 2",
+            "fr": "HDMI 2",
+            "it": "HDMI 2",
+            "sv": "HDMI 2",
+            "no": "HDMI 2",
+            "es": "HDMI 2",
+            "da": "HDMI 2",
+            "ru": "HDMI 2",
+            "pl": "HDMI 2",
+            "ko": "HDMI 2",
+            "ar": "HDMI 2"
           }
         },
         {
           "id": "HDMI3",
           "title": {
             "en": "HDMI 3",
-            "da": "HDMI 3"
+            "nl": "HDMI 3",
+            "de": "HDMI 3",
+            "fr": "HDMI 3",
+            "it": "HDMI 3",
+            "sv": "HDMI 3",
+            "no": "HDMI 3",
+            "es": "HDMI 3",
+            "da": "HDMI 3",
+            "ru": "HDMI 3",
+            "pl": "HDMI 3",
+            "ko": "HDMI 3",
+            "ar": "HDMI 3"
           }
         },
         {
           "id": "HDMI4",
           "title": {
             "en": "HDMI 4",
-            "da": "HDMI 4"
+            "nl": "HDMI 4",
+            "de": "HDMI 4",
+            "fr": "HDMI 4",
+            "it": "HDMI 4",
+            "sv": "HDMI 4",
+            "no": "HDMI 4",
+            "es": "HDMI 4",
+            "da": "HDMI 4",
+            "ru": "HDMI 4",
+            "pl": "HDMI 4",
+            "ko": "HDMI 4",
+            "ar": "HDMI 4"
           }
         }
       ]
-    },
-    "off_shows_art": {
-      "preventInsights": true
     }
   },
   "images": {
-    "small": "{{driverAssetsPath}}/images/small.png",
-    "large": "{{driverAssetsPath}}/images/large.png"
+    "small": "{{driverAssetsPath}}/images/small.jpg",
+    "large": "{{driverAssetsPath}}/images/large.jpg",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.jpg"
   },
   "pair": [
     {
@@ -89,6 +162,10 @@
     {
       "id": "permissions",
       "$template": "permissions"
+    },
+    {
+      "id": "remote_apps",
+      "$template": "remote_apps"
     },
     {
       "id": "add_devices",

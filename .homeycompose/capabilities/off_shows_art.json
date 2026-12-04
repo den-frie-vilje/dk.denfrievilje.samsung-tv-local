@@ -1,11 +1,54 @@
 {
   "type": "boolean",
-  "title": { "en": "Off shows art", "da": "Sluk viser kunst" },
+  "title": {
+    "en": "Off shows art",
+    "nl": "Uitzetten toont kunst",
+    "de": "Ausschalten zeigt Kunst",
+    "fr": "Éteindre passe en mode Art",
+    "it": "Spegnere mostra l'arte",
+    "sv": "Avstängning visar konst",
+    "no": "Av viser kunst",
+    "es": "Apagar muestra el arte",
+    "da": "Sluk viser kunst",
+    "ru": "При выключении показывать искусство",
+    "pl": "Wyłączenie pokazuje sztukę",
+    "ko": "끄면 아트 표시",
+    "ar": "الإيقاف يعرض الفن"
+  },
   "getable": true,
   "setable": true,
-  "uiComponent": "toggle",
+  "uiComponent": null,
   "uiQuickAction": false,
   "uiState": false,
-  "insightsTitleTrue": { "en": "Off shows art", "da": "Sluk viser kunst" },
-  "insightsTitleFalse": { "en": "Off turns the TV off", "da": "Sluk slukker TV'et" }
+  "insightsTitleTrue": {
+    "en": "Off shows art",
+    "nl": "Uitzetten toont kunst",
+    "de": "Ausschalten zeigt Kunst",
+    "fr": "Éteindre passe en mode Art",
+    "it": "Spegnere mostra l'arte",
+    "sv": "Avstängning visar konst",
+    "no": "Av viser kunst",
+    "es": "Apagar muestra el arte",
+    "da": "Sluk viser kunst",
+    "ru": "При выключении показывать искусство",
+    "pl": "Wyłączenie pokazuje sztukę",
+    "ko": "끄면 아트 표시",
+    "ar": "الإيقاف يعرض الفن"
+  },
+  "insightsTitleFalse": {
+    "en": "Off turns the TV off",
+    "nl": "Uitzetten zet de tv uit",
+    "de": "Ausschalten schaltet den TV aus",
+    "fr": "Éteindre éteint la TV",
+    "it": "Spegnere spegne la TV",
+    "sv": "Avstängning stänger av TV:n",
+    "no": "Av slår av TV-en",
+    "es": "Apagar apaga la TV",
+    "da": "Sluk slukker TV'et",
+    "ru": "При выключении выключать телевизор",
+    "pl": "Wyłączenie wyłącza telewizor",
+    "ko": "끄면 TV 꺼짐",
+    "ar": "الإيقاف يطفئ التلفزيون"
+  },
+  "$comment": "Retired: no driver lists it. The definition stays so devices that still carry it remain valid until onInit removes it, as the Breaking Changes guide asks."
 }

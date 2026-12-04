@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Up",
+    "nl": "Omhoog",
+    "de": "Nach oben",
+    "fr": "Haut",
+    "it": "Su",
+    "sv": "Upp",
+    "no": "Opp",
+    "es": "Arriba",
+    "da": "Op",
+    "ru": "Вверх",
+    "pl": "W górę",
+    "ko": "위",
+    "ar": "أعلى"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/up.svg"
+}

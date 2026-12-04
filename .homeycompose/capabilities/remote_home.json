@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Home",
+    "nl": "Home",
+    "de": "Home",
+    "fr": "Accueil",
+    "it": "Home",
+    "sv": "Hem",
+    "no": "Hjem",
+    "es": "Inicio",
+    "da": "Hjem",
+    "ru": "Главная",
+    "pl": "Ekran główny",
+    "ko": "홈",
+    "ar": "الرئيسية"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/home.svg"
+}

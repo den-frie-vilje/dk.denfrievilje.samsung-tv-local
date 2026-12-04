@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "App",
+    "nl": "App",
+    "de": "App",
+    "fr": "Application",
+    "it": "App",
+    "sv": "App",
+    "no": "App",
+    "es": "App",
+    "da": "App",
+    "ru": "Приложение",
+    "pl": "Aplikacja",
+    "ko": "앱",
+    "ar": "التطبيق"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/app.svg"
+}

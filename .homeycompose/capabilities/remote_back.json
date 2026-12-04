@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Back",
+    "nl": "Terug",
+    "de": "Zurück",
+    "fr": "Retour",
+    "it": "Indietro",
+    "sv": "Tillbaka",
+    "no": "Tilbake",
+    "es": "Atrás",
+    "da": "Tilbage",
+    "ru": "Назад",
+    "pl": "Wstecz",
+    "ko": "뒤로",
+    "ar": "رجوع"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/back.svg"
+}

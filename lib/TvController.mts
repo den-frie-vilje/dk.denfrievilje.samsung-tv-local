@@ -5,7 +5,9 @@ import type Homey from 'homey';
 
 import { derivePowerState } from './protocol.mts';
 import type { PowerState } from './protocol.mts';
-import type { Artwork, Features, SamsungTv, TvError } from './SamsungTv.mts';
+import { APP_BUTTONS } from './appButtons.mts';
+import { KNOWN_APPS } from './knownApps.mts';
+import type { Artwork, Features, SamsungTv, TvApp, TvError } from './SamsungTv.mts';
 
 /** The part of a Homey device the controller uses; a `Homey.Device` satisfies it as it is. */
 export type TvHost = Pick<Homey.Device,
@@ -40,18 +42,53 @@ const SECONDS_TO_SETTLE = 4;
 const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
-/** The capabilities a TV's Homey device gets, in the order Homey shows them. */
-export function capabilitiesFor(features: Features): string[] {
+/** A button per chosen app: its own, with its icon and name, or a sub-capability of remote_app titled with its name. */
+export function remoteAppButtons(apps: readonly TvApp[]) {
+  const capability = (app: TvApp) => APP_BUTTONS[app.id] ?? `remote_app.${app.id.replace(/[^A-Za-z0-9]/g, '_')}`;
+  const shared = apps.filter((app) => !APP_BUTTONS[app.id]);
+  return {
+    capabilities: [...new Set(apps.map(capability))],
+    capabilitiesOptions: Object.fromEntries(shared.map((app) => [capability(app), { title: { en: app.name } }])),
+  };
+}
+
+/** A button for an app: one of its own (tools/app_icons.py), or the shared one titled with its name. */
+export function isAppButton(capability: string): boolean {
+  return capability.startsWith('remote_app_') || capability.startsWith('remote_app.');
+}
+
+/** The remote's buttons and the key each sends; listed together, Homey shows them on one button page. */
+export const REMOTE_KEYS: Readonly<Record<string, string>> = {
+  remote_up: 'KEY_UP',
+  remote_down: 'KEY_DOWN',
+  remote_left: 'KEY_LEFT',
+  remote_right: 'KEY_RIGHT',
+  remote_select: 'KEY_ENTER',
+  remote_back: 'KEY_RETURN',
+  remote_home: 'KEY_HOME',
+  remote_source: 'KEY_SOURCE',
+};
+
+/**
+ * The capabilities a TV's Homey device gets, in the order Homey shows them: on and off, then one page
+ * of buttons led by Power (and Art on a Frame), then input, volume and art brightness. Art mode itself
+ * has no control of its own; the Art button is that control, and it stays for Flows.
+ */
+export function capabilitiesFor(features: Features, apps: readonly TvApp[] = []): string[] {
   return [
     'onoff',
-    ...(features.artMode ? ['art_mode', 'off_shows_art'] : []),
-    ...(features.upnpVolume ? ['volume_set', 'volume_mute'] : []),
+    'remote_power',
+    ...(features.artMode ? ['remote_art'] : []),
+    ...Object.keys(REMOTE_KEYS),
+    ...remoteAppButtons(apps).capabilities,
     'volume_up',
     'volume_down',
+    ...(features.upnpVolume ? ['volume_mute'] : []),
     'channel_up',
     'channel_down',
     ...(features.ipControl ? ['media_input'] : []),
-    ...(features.artMode ? ['art_brightness'] : []),
+    ...(features.upnpVolume ? ['volume_set'] : []),
+    ...(features.artMode ? ['art_brightness', 'art_mode'] : []),
   ];
 }
 
@@ -92,6 +129,9 @@ export interface Pairing {
   readonly ipControl: 'unsupported' | 'unpaired' | 'paired';
 }
 
+/** How long a look at the TV's apps is shared. */
+const APP_LISTING_LIFETIME = 60_000;
+
 export class TvController {
 
   state: PowerState = 'off';
@@ -101,6 +141,10 @@ export class TvController {
   private readonly host: TvHost;
   private readonly options: TvControllerOptions;
   private polling: Promise<void> | null = null;
+  /** The apps the TV listed last, for naming the apps chosen from that list. */
+  private listedApps: TvApp[] = [];
+  /** The last look at the TV's apps, shared by requests within a minute of it, as a look takes seconds. */
+  private appListing: { at: number; apps: Promise<TvApp[]> } | null = null;
 
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
     this.tv = tv;
@@ -141,15 +185,47 @@ export class TvController {
     this.host.setStoreValue(key, value).catch((error: unknown) => this.host.error(error));
   }
 
-  /** Off powers the TV off, unless the Frame's switch on the device page says off shows art. */
-  private get offMeansArtMode(): boolean {
-    return this.has('off_shows_art') && this.host.getCapabilityValue('off_shows_art') === true;
+  /**
+   * A button on the device's button page. Power and Art are stateful: Power is lit while the TV is on,
+   * Art while it shows art; pressing a lit one switches the TV off, or Art back to television.
+   */
+  async press(button: string, value: boolean): Promise<void> {
+    if (button === 'remote_art') return this.setArtMode(value);
+    if (button === 'remote_power') return this.setOn(value);
+    if (isAppButton(button)) {
+      const apps = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
+      const app = apps.find((candidate) => remoteAppButtons([candidate]).capabilities[0] === button);
+      if (app) await this.tv.launch(app);
+      return;
+    }
+    const key = REMOTE_KEYS[button];
+    if (key) await this.tv.key(key);
   }
 
-  /** The switch on the device page; on and off follow it at once. */
-  async setOffShowsArt(showsArt: boolean): Promise<void> {
-    await this.host.setCapabilityValue('off_shows_art', showsArt);
-    await this.poll();
+  /**
+   * The apps on offer for a button of their own: the TV's, while it is on, and those chosen before,
+   * which stay on offer while it is off. `listed` says whether the TV was on to list its apps.
+   */
+  async remoteAppChoice(): Promise<{ apps: TvApp[]; chosen: string[]; listed: boolean }> {
+    const chosen = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
+    const on = await this.tv.info().then((info) => derivePowerState(info, null) === 'tv', () => false);
+    if (on) {
+      if (!this.appListing || this.options.now() - this.appListing.at > APP_LISTING_LIFETIME) {
+        this.appListing = { at: this.options.now(), apps: this.tv.apps().catch(() => []) };
+      }
+      this.listedApps = await this.appListing.apps;
+      // an empty look is no answer to keep
+      if (this.listedApps.length === 0) this.appListing = null;
+    }
+    const listed = on ? this.listedApps : [];
+    const apps = [...listed, ...chosen.filter((app) => !listed.some((one) => one.id === app.id))];
+    return { apps, chosen: chosen.map((app) => app.id), listed: on };
+  }
+
+  /** The apps behind the ids chosen; a name comes from the TV, an earlier choice or the known apps, never from the request. */
+  remoteAppsFor(ids: readonly string[]): TvApp[] {
+    const named = [...this.listedApps, ...(this.host.getStoreValue('remoteApps') ?? []) as TvApp[], ...KNOWN_APPS];
+    return ids.flatMap((id) => named.find((app) => app.id === id) ?? []);
   }
 
   private noteArtwork(artwork: Artwork): void {
@@ -186,7 +262,9 @@ export class TvController {
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
     this.set('art_mode', this.state === 'art');
-    this.set('onoff', this.state === 'tv' || (this.state === 'art' && !this.offMeansArtMode));
+    this.set('onoff', this.state === 'tv' || this.state === 'art');
+    this.set('remote_power', this.state === 'tv' || this.state === 'art');
+    this.set('remote_art', this.state === 'art');
     if (!powered) return;
 
     // each part below fails on its own: a TV that lacks or refuses one keeps the others
@@ -277,9 +355,8 @@ export class TvController {
   }
 
   async setOn(on: boolean): Promise<void> {
-    // a TV that is off already stays off: the power key toggles, and art mode would light the screen
+    // a TV that is off already stays off: the power key toggles
     if (!on && !(await this.powered())) return this.poll();
-    if (this.offMeansArtMode) return on ? this.turnOn('tv') : this.setArtMode(true);
     return on ? this.turnOn(null) : this.turnOff();
   }
 

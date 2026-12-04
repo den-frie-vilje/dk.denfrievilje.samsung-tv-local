@@ -8,8 +8,19 @@
     "ip_intro": "This TV can also let Homey select inputs and switch it fully off, through IP Control. The TV asks once more, and only while it shows television, not art. It keeps one such permission, so another controller using IP Control is signed out.",
     "ip_button": "Ask the TV for IP Control",
     "ip_waiting": "Choose Allow on the TV now.",
-    "ip_done": "The TV allows IP Control.",
-    "finish": "Done"
+    "ip_done": "The TV allows IP Control."
+  },
+  "apps": {
+    "title": "Apps on the remote",
+    "intro": "Choose the apps that get a button of their own on the remote page.",
+    "loading": "Looking for the TV's apps…",
+    "none": "The TV showed no apps that this app knows.",
+    "tv_off": "The TV is off, so only the apps chosen before are listed. Turn it on to see all its apps.",
+    "no_tvs": "Add a TV first; its apps can then be chosen here."
+  },
+  "buttons": {
+    "next": "Next",
+    "done": "Done"
   },
   "pair": {
     "repair_needed": "The TV has not given Homey permission. Open this device in Homey and choose Repair.",
@@ -27,6 +38,5 @@
     "no_artworks": "There are no artworks in that collection.",
     "no_image": "The Flow gave this card no image.",
     "url_not_playable": "The TV's media player fetches http and https addresses only. A camera's RTSP stream needs a relay such as go2rtc that serves it over http."
-  },
-  "artwork": "Artwork"
+  }
 }

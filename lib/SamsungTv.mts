@@ -22,6 +22,7 @@ import {
   upnpFault,
 } from './protocol.mts';
 import type { ArtMessage, ChannelMessage, DeviceInfo, KeyCommand, Media, TransferFile } from './protocol.mts';
+import { KNOWN_APPS } from './knownApps.mts';
 import { networkTransports } from './transports.mts';
 import type { TransferConnection, Transports, TvSocket } from './transports.mts';
 
@@ -98,6 +99,9 @@ const ART_CHANNEL = 'com.samsung.art-app';
 const KEY_PACE = 300;
 const ART_TIMEOUT = 5000;
 const WAKE_ROUNDS = 3;
+const PROBES_AT_ONCE = 8;
+/** A probe answers in well under a second (0.15 s on a 2022 Frame); longer means the TV is busy. */
+const PROBE_TIMEOUT = 2000;
 const MEDIA_SETTLE = 5000;
 const MEDIA_POLL = 500;
 const GENERIC_TYPES = new Set(['application/octet-stream', 'binary/octet-stream']);
@@ -116,19 +120,6 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = {
   m4a: 'audio/mp4',
   aac: 'audio/mp4',
 };
-
-// Fallback when the TV no longer lists its apps; ids from the homebridge-samsung-tizen application list.
-const KNOWN_APPS: readonly TvApp[] = [
-  { id: '3201907018807', name: 'Netflix', type: 2 },
-  { id: '111299001912', name: 'YouTube', type: 2 },
-  { id: '3201901017640', name: 'Disney+', type: 2 },
-  { id: '3201910019365', name: 'Prime Video', type: 2 },
-  { id: '3201807016597', name: 'Apple TV', type: 2 },
-  { id: '3201606009684', name: 'Spotify', type: 2 },
-  { id: '3201512006963', name: 'Plex', type: 2 },
-  // the browser is a native app, not a web app
-  { id: 'org.tizen.browser', name: 'Internet', type: 4 },
-];
 
 /** What the REST description alone tells about a TV, which answers even in standby. */
 export function featuresFromInfo(info: DeviceInfo): Features {
@@ -251,6 +242,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private readonly remoteChannel: Channel;
   private readonly artChannel: Channel;
   private readonly pending = new Map<string, PendingRequest>();
+  /** Whether the TV answers the app list request; null until it has been asked. */
+  private answersAppList: boolean | null = null;
   private keyQueue: Promise<void> = Promise.resolve();
   private rpcQueue: Promise<unknown> = Promise.resolve();
 
@@ -303,10 +296,10 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return { ...featuresFromInfo(info), upnpVolume, ipControl };
   }
 
-  private async appRequest(appId: string, method: string): Promise<Reply> {
+  private async appRequest(appId: string, method: string, patience = 5000): Promise<Reply> {
     const response = await this.transports.http(`http://${this.address}:8001/api/v2/applications/${appId}`, {
       method,
-      timeout: 5000,
+      timeout: patience,
       // an empty POST makes some TVs answer with a malformed response
       ...(method === 'GET' ? {} : { body: '{}', headers: { 'Content-Type': 'application/json' } }),
     });
@@ -368,8 +361,27 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return this.remoteChannel.send({ method: 'ms.channel.emit', params: { event, to: 'host', ...(data ? { data } : {}) } });
   }
 
-  /** Installed apps. Newer firmware no longer answers the list request, so known ids are then probed over REST. */
+  /**
+   * Installed apps. Newer firmware no longer answers the list request, so known ids are probed over REST
+   * meanwhile; a TV that left the request unanswered once is only probed from then on.
+   */
   async apps(): Promise<TvApp[]> {
+    if (this.answersAppList === false) return this.probeApps();
+    const probe = { stopped: false };
+    const probed = this.probeApps(probe);
+    try {
+      const listed = await this.listApps();
+      this.answersAppList = true;
+      probe.stopped = true;
+      probed.catch(() => undefined);
+      return listed;
+    } catch {
+      this.answersAppList = false;
+      return probed;
+    }
+  }
+
+  private async listApps(): Promise<TvApp[]> {
     let listener: (message: ChannelMessage) => void = () => undefined;
     try {
       const listed = new Promise<ChannelMessage>((resolve) => {
@@ -382,18 +394,32 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       const reply = await timeout(listed, 3000, 'The TV sent no app list.');
       const apps = (reply.data as { data: { appId: string; name: string; app_type: number }[] }).data;
       return apps.map((app) => ({ id: app.appId, name: app.name, type: app.app_type }));
-    } catch {
-      const probes = await Promise.all(KNOWN_APPS.map(async (app): Promise<TvApp | null> => {
-        try {
-          const status = await this.appRequest(app.id, 'GET');
-          return { ...app, name: typeof status['name'] === 'string' ? status['name'] : app.name };
-        } catch {
-          return null;
-        }
-      }));
-      return probes.filter((app) => app !== null);
     } finally {
       this.off('remote', listener);
+    }
+  }
+
+  /** A few at a time, so the TV is not flooded; the first id found for an app wins, as the newest comes first. */
+  private async probeApps(probe = { stopped: false }): Promise<TvApp[]> {
+    const found: (TvApp | null)[] = [];
+    for (let start = 0; start < KNOWN_APPS.length && !probe.stopped; start += PROBES_AT_ONCE) {
+      found.push(...await Promise.all(KNOWN_APPS.slice(start, start + PROBES_AT_ONCE).map((app) => this.probeApp(app))));
+    }
+    const apps = found.filter((app) => app !== null);
+    return apps.filter((app, index) => apps.findIndex((other) => other.name === app.name) === index);
+  }
+
+  /** An app is installed when the TV answers for its id; a connection the TV dropped is asked once more. */
+  private async probeApp(app: TvApp, again = true): Promise<TvApp | null> {
+    try {
+      const status = await this.appRequest(app.id, 'GET', PROBE_TIMEOUT);
+      return { ...app, name: typeof status['name'] === 'string' ? status['name'] : app.name };
+    } catch (error) {
+      // an HTTP status is the TV's answer and a timeout is a TV too busy to ask again; only a dropped connection is
+      // retried, after a pause, as a 2022 Frame drops several at once while its remote channel opens
+      if (!again || typeof (error as TvError).code === 'number') return null;
+      await this.transports.sleep(300);
+      return this.probeApp(app, false);
     }
   }
 

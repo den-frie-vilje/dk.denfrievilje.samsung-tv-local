@@ -2,7 +2,18 @@
   "type": "number",
   "title": {
     "en": "Art brightness",
-    "da": "Kunstlysstyrke"
+    "nl": "Helderheid in kunstmodus",
+    "de": "Helligkeit im Kunstmodus",
+    "fr": "Luminosité du mode Art",
+    "it": "Luminosità in modalità arte",
+    "sv": "Konstens ljusstyrka",
+    "no": "Kunstens lysstyrke",
+    "es": "Brillo en modo arte",
+    "da": "Kunstlysstyrke",
+    "ru": "Яркость в режиме «Искусство»",
+    "pl": "Jasność w trybie sztuki",
+    "ko": "아트 밝기",
+    "ar": "سطوع الفن"
   },
   "getable": true,
   "setable": true,

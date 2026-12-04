@@ -242,6 +242,54 @@ describe('apps', () => {
     assert.deepEqual(await listed, [{ id: 'org.tizen.browser', name: 'Internet', type: 4 }]);
   });
 
+  it('probes the app catalogue and lists each app once, under the id the TV knows', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    const installed = new Set(['11101200001', '111299001912', '3201606009684']);   // an older Netflix id, YouTube, Spotify
+    fake.httpReply = (url) => (installed.has(url.split('/').pop() ?? '') ? { body: '{}' } : { status: 404 });
+    const listed = tv.apps();
+    await fake.socket(0);
+    for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
+    test.mock.timers.tick(3000);
+    assert.deepEqual((await listed).map((app) => `${app.name} ${app.id}`).sort(),
+      ['Netflix 11101200001', 'Spotify 3201606009684', 'YouTube 111299001912']);
+  });
+
+  it('only probes a TV that left the list request unanswered once', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    fake.httpReply = (url) => (url.endsWith('/111299001912') ? { body: '{"name":"YouTube"}' } : { status: 404 });
+    const first = tv.apps();
+    await fake.socket(0);
+    for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
+    test.mock.timers.tick(3000);
+    await first;
+    const asked = () => fake.sockets.flatMap((socket) => socket.sent).filter((message) => (message['params'] as Json | undefined)?.['event'] === 'ed.installedApp.get').length;
+    assert.equal(asked(), 1);
+    // no timer runs now: the second look is the probe alone
+    assert.deepEqual(await tv.apps(), [{ id: '111299001912', name: 'YouTube', type: 2 }]);
+    assert.equal(asked(), 1);
+  });
+
+  it('asks once more for an app whose connection the TV dropped', async (test) => {
+    test.mock.timers.enable({ apis: ['setTimeout'] });
+    const { tv, fake } = setup();
+    let dropped = false;
+    fake.httpReply = (url) => {
+      if (!url.endsWith('/111299001912')) return { status: 404 };
+      if (!dropped) {
+        dropped = true;
+        return new TypeError('fetch failed');
+      }
+      return { body: '{"name":"YouTube"}' };
+    };
+    const listed = tv.apps();
+    await fake.socket(0);
+    for (let turn = 0; turn < 3; turn++) await new Promise(setImmediate);
+    test.mock.timers.tick(3000);
+    assert.deepEqual(await listed, [{ id: '111299001912', name: 'YouTube', type: 2 }]);
+  });
+
   it('launches a deep-link app and a native app with the right action type', async () => {
     const { tv, fake } = setup();
     await tv.launch({ id: '111299001912', type: 2 });

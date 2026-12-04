@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "OK",
+    "nl": "OK",
+    "de": "OK",
+    "fr": "OK",
+    "it": "OK",
+    "sv": "OK",
+    "no": "OK",
+    "es": "OK",
+    "da": "OK",
+    "ru": "OK",
+    "pl": "OK",
+    "ko": "확인",
+    "ar": "موافق"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/select.svg"
+}

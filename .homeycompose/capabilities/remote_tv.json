@@ -1,0 +1,24 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TV",
+    "nl": "TV",
+    "de": "TV",
+    "fr": "TV",
+    "it": "TV",
+    "sv": "TV",
+    "no": "TV",
+    "es": "TV",
+    "da": "TV",
+    "ru": "Телевизор",
+    "pl": "Telewizor",
+    "ko": "TV",
+    "ar": "تلفزيون"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/power.svg",
+  "$comment": "Retired: Power replaced it. The definition stays so devices that still carry it remain valid until onInit removes it."
+}

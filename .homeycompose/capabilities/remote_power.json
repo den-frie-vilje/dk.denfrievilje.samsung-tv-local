@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Power",
+    "nl": "Aan/uit",
+    "de": "Ein/Aus",
+    "fr": "Marche/Arrêt",
+    "it": "Accendi/spegni",
+    "sv": "Ström",
+    "no": "Strøm",
+    "es": "Encender/apagar",
+    "da": "Tænd/sluk",
+    "ru": "Питание",
+    "pl": "Zasilanie",
+    "ko": "전원",
+    "ar": "الطاقة"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/power.svg"
+}

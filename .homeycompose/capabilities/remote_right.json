@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Right",
+    "nl": "Rechts",
+    "de": "Nach rechts",
+    "fr": "Droite",
+    "it": "Destra",
+    "sv": "Höger",
+    "no": "Høyre",
+    "es": "Derecha",
+    "da": "Højre",
+    "ru": "Вправо",
+    "pl": "W prawo",
+    "ko": "오른쪽",
+    "ar": "يمين"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/right.svg"
+}

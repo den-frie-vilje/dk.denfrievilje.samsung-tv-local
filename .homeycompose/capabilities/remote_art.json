@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Art",
+    "nl": "Kunst",
+    "de": "Kunst",
+    "fr": "Art",
+    "it": "Arte",
+    "sv": "Konst",
+    "no": "Kunst",
+    "es": "Arte",
+    "da": "Kunst",
+    "ru": "Искусство",
+    "pl": "Sztuka",
+    "ko": "아트",
+    "ar": "الفن"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/art.svg"
+}

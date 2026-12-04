@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Down",
+    "nl": "Omlaag",
+    "de": "Nach unten",
+    "fr": "Bas",
+    "it": "Giù",
+    "sv": "Ned",
+    "no": "Ned",
+    "es": "Abajo",
+    "da": "Ned",
+    "ru": "Вниз",
+    "pl": "W dół",
+    "ko": "아래",
+    "ar": "أسفل"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/down.svg"
+}
