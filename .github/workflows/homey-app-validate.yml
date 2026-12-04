@@ -1,0 +1,17 @@
+# Homey's own workflow for a new app (homey CLI, assets/templates/app/.github/workflows), at the level
+# the app is published at
+name: Validate Homey App
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  main:
+    name: Validate Homey App
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: athombv/github-action-homey-app-validate@v1
+        with:
+          level: publish
