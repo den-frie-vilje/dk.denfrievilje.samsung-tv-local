@@ -104,6 +104,10 @@ export const actions: Readonly<Record<string, FlowAction>> = {
     await controller.showMessage(text(args, 'text'), Math.min(Math.max(Number.isFinite(seconds) ? seconds : 10, 3), 600), args['wake'] === true);
   },
 
+  async hide_message({ controller }) {
+    await controller.dismissMessage();
+  },
+
   turn_on_in_mode: ({ controller }, args) => controller.turnOn(text(args, 'mode') as ScreenMode),
   set_art_mode: ({ controller }, args) => controller.setArtMode(args['mode'] === 'on'),
   select_artwork: ({ tv }, args) => tv.selectArtwork(chosen(args, 'artwork').id),

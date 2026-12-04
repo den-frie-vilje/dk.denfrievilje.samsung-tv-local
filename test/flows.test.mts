@@ -227,6 +227,16 @@ describe('message card', () => {
   });
 });
 
+describe('taking a message down', () => {
+  it('takes the message on show down before its time', async () => {
+    const { context, controller } = setup();
+    let dismissed = 0;
+    controller.dismissMessage = async () => { dismissed += 1; return true; };
+    await run('hide_message', context);
+    assert.equal(dismissed, 1);
+  });
+});
+
 describe('art cards', () => {
   it('selects the artwork chosen from autocomplete', async () => {
     const { context, request } = setup();

@@ -902,6 +902,43 @@ describe('messages', () => {
     assert.equal(world.power, 'standby');
   });
 
+  const wakeForMessage = async (scene: Scene = {}) => {
+    const context = setup(FRAME, { power: 'standby', ...scene }, { ipControlToken: 'abc' });
+    const artReply = context.fake.artReply;
+    context.fake.artReply = (request) => (request['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : artReply(request));
+    const shown = context.controller.showMessage('Godnat', 10, true);
+    await until(() => context.fake.sentFiles.length > 0, 'the message upload');
+    context.fake.sockets.find((socket) => socket.url.includes('art-app'))?.receiveArt({ event: 'image_added', content_id: 'MY_F0099' });
+    await shown;
+    return context;
+  };
+
+  it('takes a message down before its time, as its time running out would, and only once', async () => {
+    const { controller, pending, world, fake } = await wakeForMessage();
+    assert.equal(await controller.dismissMessage(), true);
+    assert.equal(world.current, 'MY-F0001');
+    assert.equal(world.power, 'standby');
+    const requests = fake.artRequests.length;
+    await pending[0]?.();
+    assert.equal(fake.artRequests.length, requests);
+    assert.equal(await controller.dismissMessage(), false);
+  });
+
+  it('tries the delete once more when the TV is busy, and goes back to standby either way', async () => {
+    const { controller, world, fake } = await wakeForMessage();
+    const artReply = fake.artReply;
+    let refused = 0;
+    fake.artReply = (request) => {
+      if (request['request'] === 'delete_image_list' && refused++ < 2) return { event: 'error', error_code: '-10' };
+      return artReply(request);
+    };
+    await controller.dismissMessage();
+    assert.equal(refused, 2);
+    assert.equal(world.power, 'standby');
+  });
+
   it('leaves a TV it turned on for a message on, when someone took it over meanwhile', async () => {
     const { controller, pending, fake, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
     const artReply = fake.artReply;

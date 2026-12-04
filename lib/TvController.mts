@@ -40,7 +40,9 @@ export type ScreenMode = 'tv' | 'art';
 const HOLD_TO_POWER_OFF = 3500;
 const TURN_ON_WITHIN = 30_000;
 /** Rounds of a second between the wake-ups that are safe to repeat: IP Control power on and Wake-on-LAN. */
-const WAKE_EVERY = 5;
+const WAKE_EVERY = 10;
+/** How often a wake, and a step that takes, is looked for. */
+const LOOK_EVERY = 500;
 /** Steps a transition may take before it gives up; the longest way is three. */
 const TRANSITION_ROUNDS = 8;
 /** How long the TV takes to show a step, and a press, after which a Frame may also drop to standby. */
@@ -231,6 +233,8 @@ export class TvController {
   /** The TV refused the permission Homey holds; the device stays unavailable until Repair asks again. */
   private refused = false;
   private messageOnShow: string | null = null;
+  /** Takes the message on show down, as its time running out does; runs once, whichever comes first. */
+  private messageEnd: (() => Promise<void>) | null = null;
 
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
     this.tv = tv;
@@ -537,9 +541,15 @@ export class TvController {
    * Flow at once never interleave their steps; the poll waits for it.
    */
   reach(goal: Goal): Promise<void> {
+    return this.reachThen(goal).finally(() => this.poll());
+  }
+
+  /** The transition alone; the poll that mirrors where it got to follows without being waited for. */
+  private reachThen(goal: Goal): Promise<void> {
     const run = this.transition.then(() => this.drive(goal));
     this.transition = run.catch(() => undefined);
-    return run.finally(() => this.poll());
+    run.then(() => void this.poll(), () => void this.poll());
+    return run;
   }
 
   private async drive(goal: Goal): Promise<void> {
@@ -573,12 +583,26 @@ export class TvController {
         await this.take(step, goal);
         // a power off, and a native app's launch, cannot be read back: they go once
         if (step === 'power off' || (step === 'launch' && goal.to === 'app' && goal.app.type !== 2)) return;
-        if (step === 'press power') pressedAt = this.options.now();
-        await this.options.sleep(step === 'press power' ? PRESS_SETTLE : SETTLE);
+        if (step === 'press power') {
+          pressedAt = this.options.now();
+          await this.options.sleep(PRESS_SETTLE);
+        } else if (step !== 'wake') {
+          // a wake returns once the TV answers on; art and an app show within a second or two, looked for every half second
+          await this.settle(goal, step);
+        }
       }
       throw new Error(this.options.translate(goal.to === 'app' ? 'error.app_not_opened' : 'error.art_mode_not_reached'));
     } finally {
       this.driving = false;
+    }
+  }
+
+  /** Waits until a step has taken, or its time is up, reading the TV every half second rather than waiting it out. */
+  private async settle(goal: Goal, step: Step): Promise<void> {
+    for (let waited = 0; waited < 2 * SETTLE; waited += LOOK_EVERY) {
+      await this.options.sleep(LOOK_EVERY);
+      const state = await this.readState(goal);
+      if (!state || nextStep(state, goal) !== step) return;
     }
   }
 
@@ -628,7 +652,7 @@ export class TvController {
         const mac = this.host.getStoreValue('mac') as unknown;
         if (typeof mac === 'string') await this.tv.wake(mac).catch(() => undefined);
       }
-      await this.options.sleep(1000);
+      await this.options.sleep(LOOK_EVERY);
     }
     throw new Error(this.options.translate('error.did_not_turn_on'));
   }
@@ -665,22 +689,46 @@ export class TvController {
   async showMessage(text: string, seconds: number, wake = false): Promise<boolean> {
     const woken = !(await this.powered());
     if (woken && !wake) return false;
-    if (woken) await this.reach(this.has('art_mode') ? { to: 'art' } : { to: 'on' });
-    const artMode = this.has('art_mode') && await this.tv.artMode().catch(() => false);
-    const png = await this.options.drawMessage(text);
+    // drawn while the TV wakes; the transition is not followed by a poll the message would wait for
+    const drawing = this.options.drawMessage(text);
+    drawing.catch(() => undefined);
+    if (woken) await this.reachThen(this.has('art_mode') ? { to: 'art' } : { to: 'on' });
+    // a Frame woken for the message has just been seen in art
+    const artMode = this.has('art_mode') && (woken || await this.tv.artMode().catch(() => false));
+    const png = await drawing;
     if (artMode) {
       await this.showMessageAsArt(png, seconds, woken);
       return true;
     }
     const url = await this.options.publish(png, 'image/png', 'png', seconds * 1000 + MESSAGE_GRACE);
     await this.tv.playUrl(url, { mimeType: 'image/png', title: text });
-    this.options.later(seconds * 1000, async () => {
+    this.endMessageAfter(seconds, async () => {
       // only if the message is still up: by now the TV may play something else
       if (await this.tv.currentMediaUrl().catch(() => null) !== url) return;
       await this.tv.stopPlayback();
       if (woken) await this.reach({ to: 'standby' });
     });
     return true;
+  }
+
+  /** Takes the message on show down before its time, as its time running out would; false when none is up. */
+  async dismissMessage(): Promise<boolean> {
+    const end = this.messageEnd;
+    if (!end) return false;
+    await end();
+    return true;
+  }
+
+  /** Ends the message after its seconds, or sooner when it is taken down; whichever comes first ends it, once. */
+  private endMessageAfter(seconds: number, finish: () => Promise<void>): void {
+    let ending: Promise<void> | null = null;
+    const end = () => {
+      if (this.messageEnd === end) this.messageEnd = null;
+      ending ??= finish();
+      return ending;
+    };
+    this.messageEnd = end;
+    this.options.later(seconds * 1000, end);
   }
 
   /** A Frame in art mode shows the message as an artwork, and the artwork before it afterwards. */
@@ -691,13 +739,18 @@ export class TvController {
     const message = await this.tv.upload(png, { fileType: 'png', date: MESSAGE_IMAGE_DATE });
     this.messageOnShow = message;
     await this.tv.selectArtwork(message);
-    this.options.later(seconds * 1000, async () => {
+    this.endMessageAfter(seconds, async () => {
       this.messageOnShow = null;
       // a TV turned on for the message goes back to standby, unless someone has taken it over meanwhile
       const untouched = woken && await this.tv.artMode().catch(() => false)
         && (await this.tv.currentArtwork().catch(() => null))?.content_id === message;
-      await this.tv.selectArtwork(previous.content_id);
-      await this.tv.deleteArtwork(message);
+      await this.tv.selectArtwork(previous.content_id).catch(() => undefined);
+      // the TV can refuse a delete as busy just after a select (error -10): once more a moment later, and a message
+      // picture that stays is cleared by the next sweep
+      await this.tv.deleteArtwork(message).catch(async () => {
+        await this.options.sleep(1500);
+        await this.tv.deleteArtwork(message).catch(() => undefined);
+      });
       await this.host.setStoreValue('artBeforeMessage', null);
       if (untouched) await this.reach({ to: 'standby' });
     });
