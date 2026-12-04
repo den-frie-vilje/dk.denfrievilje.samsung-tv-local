@@ -5,6 +5,9 @@ import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+/**
+ *
+ */
 export interface MediaServerOptions {
   /** The address the TV reaches this Homey at. */
   address(): Promise<string>;
@@ -19,20 +22,29 @@ interface Item {
 
 const PATH = /^\/media\/([0-9a-f]{32}\.[a-z0-9]+)$/;
 
+/**
+ *
+ */
 export class MediaServer {
-
   private server: http.Server | null = null;
   private readonly items = new Map<string, Item>();
   private readonly options: MediaServerOptions;
 
+  /**
+   *
+   */
   constructor(options: MediaServerOptions) {
     this.options = options;
   }
 
+  /**
+   *
+   */
   async start(): Promise<void> {
     if (this.server) return;
     // Node 20 and later refuse requests without a Host header; Homey's Node 22 guide turns that off
-    const server = http.createServer({ requireHostHeader: false }, (request, response) => this.answer(request, response));
+    const server = http.createServer({ requireHostHeader: false }, (request, response) => { this.answer(request, response); },
+    );
     // no host: Homey's container has no address of its own to bind to
     await new Promise<void>((resolve, reject) => server.once('error', reject).listen(0, resolve));
     this.server = server;
@@ -60,14 +72,20 @@ export class MediaServer {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, { 'Content-Type': item.type, 'Content-Length': item.bytes.length, 'Cache-Control': 'no-store' });
+    response.writeHead(200, {
+      'Content-Type': item.type,
+      'Content-Length': item.bytes.length,
+      'Cache-Control': 'no-store',
+    });
     response.end(request.method === 'GET' ? item.bytes : undefined);
   }
 
+  /**
+   *
+   */
   close(): void {
     this.server?.close();
     this.server = null;
     this.items.clear();
   }
-
 }

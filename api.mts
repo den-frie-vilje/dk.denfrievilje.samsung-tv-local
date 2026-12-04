@@ -47,7 +47,8 @@ export default {
   async setRemoteApps({ homey, params, body }: Request) {
     const device = tv(homey, params?.['id']);
     const ids = (body as { ids?: unknown } | undefined)?.ids;
-    if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) throw new Error('Expected a list of app ids.');
+    if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string'))
+      throw new Error('Expected a list of app ids.');
     await device.setRemoteApps(device.controller.remoteAppsFor(ids));
   },
 };

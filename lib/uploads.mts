@@ -16,12 +16,17 @@ interface Part {
   readonly data: unknown;
 }
 
+/**
+ *
+ */
 export class Uploads {
-
   private readonly pending = new Map<string, { at: number; parts: (Buffer | undefined)[] }>();
   private readonly now: () => number;
   private readonly limit: number;
 
+  /**
+   *
+   */
   constructor(now: () => number, limit = 25 * 1024 * 1024) {
     this.now = now;
     this.limit = limit;
@@ -29,13 +34,21 @@ export class Uploads {
 
   /** Adds one part; returns the whole photo once every part is in, and null until then. */
   add({ upload, index, count, data }: Part): Buffer | null {
-    if (typeof upload !== 'string' || !/^[0-9a-f]{16,64}$/.test(upload)) throw new Error('Unknown upload.');
-    if (!Number.isInteger(count) || (count as number) < 1 || (count as number) > MAX_PARTS) throw new Error('Too many parts.');
-    if (!Number.isInteger(index) || (index as number) < 0 || (index as number) >= (count as number)) throw new Error('No such part.');
-    if (typeof data !== 'string' || data.length > MAX_PART || !BASE64.test(data)) throw new Error('A part must be base64.');
+    if (typeof upload !== 'string' || !/^[0-9a-f]{16,64}$/.test(upload))
+      throw new Error('Unknown upload.');
+    if (!Number.isInteger(count) || (count as number) < 1 || (count as number) > MAX_PARTS)
+      throw new Error('Too many parts.');
+    if (!Number.isInteger(index) || (index as number) < 0 || (index as number) >= (count as number))
+      throw new Error('No such part.');
+    if (typeof data !== 'string' || data.length > MAX_PART || !BASE64.test(data))
+      throw new Error('A part must be base64.');
 
-    for (const [key, entry] of this.pending) if (this.now() - entry.at > LIFETIME) this.pending.delete(key);
-    const entry = this.pending.get(upload) ?? { at: this.now(), parts: Array.from<Buffer | undefined>({ length: count as number }) };
+    for (const [key, entry] of this.pending)
+      if (this.now() - entry.at > LIFETIME) this.pending.delete(key);
+    const entry = this.pending.get(upload) ?? {
+      at: this.now(),
+      parts: Array.from<Buffer | undefined>({ length: count as number }),
+    };
     if (entry.parts.length !== count) throw new Error('The parts disagree on their count.');
     entry.parts[index as number] = Buffer.from(data, 'base64');
     this.pending.set(upload, entry);
@@ -48,8 +61,8 @@ export class Uploads {
     if (entry.parts.some((part) => part === undefined)) return null;
     this.pending.delete(upload);
     const photo = Buffer.concat(entry.parts as Buffer[]);
-    if (photo[0] !== 0xff || photo[1] !== 0xd8 || photo[2] !== 0xff) throw new Error('The photo must be a JPEG.');
+    if (photo[0] !== 0xff || photo[1] !== 0xd8 || photo[2] !== 0xff)
+      throw new Error('The photo must be a JPEG.');
     return photo;
   }
-
 }

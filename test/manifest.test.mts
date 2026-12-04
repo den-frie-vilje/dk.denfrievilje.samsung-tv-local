@@ -6,10 +6,17 @@ const device = await readFile(new URL('../drivers/tv/device.mts', import.meta.ur
 
 describe('retired capabilities', () => {
   it('stay defined while devices may carry them, or Homey refuses every change to those devices', async () => {
-    const retired = /for \(const retired of \[([^\]]*)\]\)/.exec(device)?.[1]?.match(/'([a-z_]+)'/g)?.map((id) => id.slice(1, -1)) ?? [];
+    const retired =
+      /for \(const retired of \[([^\]]*)\]\)/
+        .exec(device)?.[1]
+        ?.match(/'([a-z_]+)'/g)
+        ?.map((id) => id.slice(1, -1)) ?? [];
     assert.ok(retired.length > 0, 'no retired capabilities found in device.mts');
     for (const id of retired) {
-      await assert.doesNotReject(readFile(new URL(`../.homeycompose/capabilities/${id}.json`, import.meta.url)), `${id} has no definition`);
+      await assert.doesNotReject(
+        readFile(new URL(`../.homeycompose/capabilities/${id}.json`, import.meta.url)),
+        `${id} has no definition`,
+      );
     }
   });
 });
@@ -27,9 +34,17 @@ describe('app buttons', () => {
         continue;
       }
       assert.ok(button, `${app.name} (${app.id}) has no button`);
-      const definition = JSON.parse(await readFile(new URL(`../.homeycompose/capabilities/${button}.json`, import.meta.url), 'utf8')) as { icon: string; title: { en: string } };
+      const definition = JSON.parse(
+        await readFile(
+          new URL(`../.homeycompose/capabilities/${button}.json`, import.meta.url),
+          'utf8',
+        ),
+      ) as { icon: string; title: { en: string } };
       assert.equal(definition.title.en, app.name);
-      await assert.doesNotReject(readFile(new URL(`..${definition.icon}`, import.meta.url)), `${button} has no icon`);
+      await assert.doesNotReject(
+        readFile(new URL(`..${definition.icon}`, import.meta.url)),
+        `${button} has no icon`,
+      );
     }
   });
 });

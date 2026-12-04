@@ -13,6 +13,9 @@ import type { TvApp } from './SamsungTv.mts';
 export const TRANSITION_ROUNDS = 8;
 /** How long the TV takes to show a step, and a press, after which a Frame may also drop to standby. */
 export const SETTLE = 2000;
+/**
+ *
+ */
 export const PRESS_SETTLE = 4000;
 /** How often a wake, and a step that takes, is looked for. */
 export const LOOK_EVERY = 500;
@@ -29,6 +32,9 @@ export interface TvState {
   readonly app: string | null;
 }
 
+/**
+ *
+ */
 export type Goal =
   /** Whatever the TV wakes into, art or television: only for showing the Allow prompt. */
   | { readonly to: 'awake' }
@@ -51,13 +57,19 @@ export type Step = 'wake' | 'art on' | 'press power' | 'launch' | 'power off';
 
 /** The next step from a state toward a goal, or null when the TV is there. */
 export function nextStep(state: TvState, goal: Goal): Step | null {
-  if (goal.to === 'standby') return state.power === 'art' || state.power === 'tv' ? 'power off' : null;
-  if (state.power === 'off' || state.power === 'standby') return goal.to === 'tv' && goal.wake === false ? null : 'wake';
+  if (goal.to === 'standby')
+    return state.power === 'art' || state.power === 'tv' ? 'power off' : null;
+  if (state.power === 'off' || state.power === 'standby')
+    return goal.to === 'tv' && goal.wake === false ? null : 'wake';
   switch (goal.to) {
-    case 'awake': return null;
-    case 'art': return state.power === 'art' ? null : 'art on';
-    case 'tv': return state.power === 'art' ? 'press power' : null;
-    case 'app': return state.app === goal.app.id ? null : 'launch';
+    case 'awake':
+      return null;
+    case 'art':
+      return state.power === 'art' ? null : 'art on';
+    case 'tv':
+      return state.power === 'art' ? 'press power' : null;
+    case 'app':
+      return state.app === goal.app.id ? null : 'launch';
   }
 }
 
@@ -85,7 +97,7 @@ export interface TransitionIo {
 }
 
 /** `watched`: whether the TV showed television when last read, or null when it has not been read yet. */
-export type TransitionEvent = { type: 'goal'; goal: Goal; watched: boolean | null; waiter: Waiter };
+export interface TransitionEvent { type: 'goal'; goal: Goal; watched: boolean | null; waiter: Waiter }
 
 interface TransitionContext {
   /** The goal under way, and the presses waiting for it. */
@@ -132,7 +144,9 @@ export function transitionMachine(io: TransitionIo) {
     types: { context: {} as TransitionContext, events: {} as TransitionEvent },
     actors: {
       read: fromPromise<TvState | null, Goal>(({ input }) => io.read(input)),
-      take: fromPromise<void, { step: Step; goal: Goal }>(({ input }) => io.take(input.step, input.goal)),
+      take: fromPromise<void, { step: Step; goal: Goal }>(({ input }) =>
+        io.take(input.step, input.goal),
+      ),
       pause: fromPromise<void, number>(({ input }) => io.sleep(input)),
       restart: fromPromise<boolean>(() => io.restart()),
       awaitRestart: fromPromise<void>(() => io.awaitRestart()),
@@ -143,32 +157,57 @@ export function transitionMachine(io: TransitionIo) {
       there: ({ context }) => stepFrom(context) === null,
       step: ({ context }, params: { step: Step }) => stepFrom(context) === params.step,
       // a press may not have shown yet: the press toggles, so it never goes twice within its settle
-      pressShowing: ({ context }) => stepFrom(context) === 'press power' && io.now() - context.pressedAt < 2 * PRESS_SETTLE,
+      pressShowing: ({ context }) =>
+        stepFrom(context) === 'press power' && io.now() - context.pressedAt < 2 * PRESS_SETTLE,
       // a native app's launch cannot be read back: it goes once
       nativeApp: ({ context }) => context.goal?.to === 'app' && context.goal.app.type !== 2,
       retried: ({ context }) => context.retried,
       // the art channel does not answer a Frame that is on: when that lasts, its art service has hung, which only a
       // restart has cleared (docs/protocol.md, Art service); only a Frame nobody watches is restarted, and once
-      silenceFinal: ({ context }) => context.silent >= 2 && (context.watched !== false || context.restarted),
+      silenceFinal: ({ context }) =>
+        context.silent >= 2 && (context.watched !== false || context.restarted),
       // a Frame just woken is given half a minute first
-      restartDue: ({ context }) => context.silent >= 2 && io.now() - context.wokeAt >= ART_START_WITHIN,
+      restartDue: ({ context }) =>
+        context.silent >= 2 && io.now() - context.wokeAt >= ART_START_WITHIN,
     },
     actions: {
       ask: assign({
-        next: ({ context, event }) => ({ goal: event.goal, watched: event.watched, waiters: [...context.next?.waiters ?? [], event.waiter] }),
+        next: ({ context, event }) => ({
+          goal: event.goal,
+          watched: event.watched,
+          waiters: [...(context.next?.waiters ?? []), event.waiter],
+        }),
       }),
       // the presses of a goal that was replaced are answered when the newer one is
       takeOver: assign(({ context }) => ({
-        goal: context.next?.goal ?? null, watched: context.next?.watched ?? null,
-        waiters: [...context.waiters, ...context.next?.waiters ?? []], next: null,
-        reading: null, step: null, rounds: 0, silent: 0, restarted: false, retried: false, wokeAt: io.now(), error: null,
+        goal: context.next?.goal ?? null,
+        watched: context.next?.watched ?? null,
+        waiters: [...context.waiters, ...(context.next?.waiters ?? [])],
+        next: null,
+        reading: null,
+        step: null,
+        rounds: 0,
+        silent: 0,
+        restarted: false,
+        retried: false,
+        wokeAt: io.now(),
+        error: null,
       })),
       // art off leaves a TV that was dark when asked dark; one that drops to standby on leaving art is woken again
       counted: assign(({ context }) => ({
-        silent: 0, rounds: context.rounds + 1,
-        watched: context.rounds === 0 && context.reading ? context.reading.power === 'tv' : context.watched,
-        goal: context.goal?.to === 'tv' && context.reading && context.reading.power !== 'off' && context.reading.power !== 'standby'
-          ? { to: 'tv' } as const : context.goal,
+        silent: 0,
+        rounds: context.rounds + 1,
+        watched:
+          context.rounds === 0 && context.reading
+            ? context.reading.power === 'tv'
+            : context.watched,
+        goal:
+          context.goal?.to === 'tv' &&
+          context.reading &&
+          context.reading.power !== 'off' &&
+          context.reading.power !== 'standby'
+            ? ({ to: 'tv' } as const)
+            : context.goal,
       })),
       silence: assign({ silent: ({ context }) => context.silent + 1 }),
       begin: assign((_, params: { step: Step }) => ({ step: params.step })),
@@ -176,9 +215,15 @@ export function transitionMachine(io: TransitionIo) {
       pressed: assign({ pressedAt: () => io.now() }),
       retry: assign({ retried: true }),
       restarted: assign({ restarted: true, silent: 0 }),
-      fail: assign((_, params: { key: string }) => ({ error: new Error(io.translate(params.key)) })),
+      fail: assign((_, params: { key: string }) => ({
+        error: new Error(io.translate(params.key)),
+      })),
       notReached: assign(({ context }) => ({
-        error: new Error(io.translate(context.goal?.to === 'app' ? 'error.app_not_opened' : 'error.art_mode_not_reached')),
+        error: new Error(
+          io.translate(
+            context.goal?.to === 'app' ? 'error.app_not_opened' : 'error.art_mode_not_reached',
+          ),
+        ),
       })),
       resolve: ({ context }) => {
         for (const waiter of context.waiters) waiter.resolve();
@@ -191,8 +236,20 @@ export function transitionMachine(io: TransitionIo) {
   }).createMachine({
     id: 'transition',
     context: {
-      goal: null, waiters: [], watched: null, next: null, reading: null, step: null,
-      rounds: 0, silent: 0, restarted: false, retried: false, wokeAt: 0, pressedAt: -Infinity, looked: 0, error: null,
+      goal: null,
+      waiters: [],
+      watched: null,
+      next: null,
+      reading: null,
+      step: null,
+      rounds: 0,
+      silent: 0,
+      restarted: false,
+      retried: false,
+      wokeAt: 0,
+      pressedAt: -Infinity,
+      looked: 0,
+      error: null,
     },
     // a goal only waits here, whatever state the transition is in: no step under way is ever stopped
     on: { goal: { actions: 'ask' } },
@@ -214,8 +271,15 @@ export function transitionMachine(io: TransitionIo) {
           src: 'read',
           input: ({ context }) => goalOf(context),
           onDone: [
-            { guard: ({ event }) => event.output === null, target: 'artSilent', actions: 'silence' },
-            { target: 'choosing', actions: [assign({ reading: ({ event }) => event.output }), 'counted'] },
+            {
+              guard: ({ event }) => event.output === null,
+              target: 'artSilent',
+              actions: 'silence',
+            },
+            {
+              target: 'choosing',
+              actions: [assign({ reading: ({ event }) => event.output }), 'counted'],
+            },
           ],
           onError: { target: 'failed', actions: assign({ error: ({ event }) => event.error }) },
         },
@@ -226,25 +290,47 @@ export function transitionMachine(io: TransitionIo) {
           { guard: 'there', target: 'arrived' },
           { guard: 'asked', target: 'reading', actions: 'takeOver' },
           { guard: 'pressShowing', target: 'awaitingPress' },
-          { guard: { type: 'step', params: { step: 'wake' } }, target: 'waking', actions: { type: 'begin', params: { step: 'wake' } } },
-          { guard: { type: 'step', params: { step: 'art on' } }, target: 'enteringArt', actions: { type: 'begin', params: { step: 'art on' } } },
-          { guard: { type: 'step', params: { step: 'press power' } }, target: 'leavingArt', actions: { type: 'begin', params: { step: 'press power' } } },
-          { guard: { type: 'step', params: { step: 'launch' } }, target: 'launching', actions: { type: 'begin', params: { step: 'launch' } } },
-          { guard: { type: 'step', params: { step: 'power off' } }, target: 'poweringOff', actions: { type: 'begin', params: { step: 'power off' } } },
+          {
+            guard: { type: 'step', params: { step: 'wake' } },
+            target: 'waking',
+            actions: { type: 'begin', params: { step: 'wake' } },
+          },
+          {
+            guard: { type: 'step', params: { step: 'art on' } },
+            target: 'enteringArt',
+            actions: { type: 'begin', params: { step: 'art on' } },
+          },
+          {
+            guard: { type: 'step', params: { step: 'press power' } },
+            target: 'leavingArt',
+            actions: { type: 'begin', params: { step: 'press power' } },
+          },
+          {
+            guard: { type: 'step', params: { step: 'launch' } },
+            target: 'launching',
+            actions: { type: 'begin', params: { step: 'launch' } },
+          },
+          {
+            guard: { type: 'step', params: { step: 'power off' } },
+            target: 'poweringOff',
+            actions: { type: 'begin', params: { step: 'power off' } },
+          },
           { target: 'failed', actions: 'notReached' },
         ],
       },
       // IP Control power on or Wake-on-LAN; a TV that will not wake is the answer, so its error ends the transition
       waking: {
         invoke: {
-          src: 'take', input: ({ context }) => ({ step: 'wake' as const, goal: goalOf(context) }),
+          src: 'take',
+          input: ({ context }) => ({ step: 'wake' as const, goal: goalOf(context) }),
           onDone: { target: 'looking', actions: 'woke' },
           onError: { target: 'failed', actions: assign({ error: ({ event }) => event.error }) },
         },
       },
       enteringArt: {
         invoke: {
-          src: 'take', input: ({ context }) => ({ step: 'art on' as const, goal: goalOf(context) }),
+          src: 'take',
+          input: ({ context }) => ({ step: 'art on' as const, goal: goalOf(context) }),
           onDone: 'settling',
           onError: { target: 'stepFailed', actions: assign({ error: ({ event }) => event.error }) },
         },
@@ -252,14 +338,16 @@ export function transitionMachine(io: TransitionIo) {
       // the power key's short press, only ever from art, as it toggles
       leavingArt: {
         invoke: {
-          src: 'take', input: ({ context }) => ({ step: 'press power' as const, goal: goalOf(context) }),
+          src: 'take',
+          input: ({ context }) => ({ step: 'press power' as const, goal: goalOf(context) }),
           onDone: { target: 'awaitingPress', actions: 'pressed' },
           onError: { target: 'stepFailed', actions: assign({ error: ({ event }) => event.error }) },
         },
       },
       launching: {
         invoke: {
-          src: 'take', input: ({ context }) => ({ step: 'launch' as const, goal: goalOf(context) }),
+          src: 'take',
+          input: ({ context }) => ({ step: 'launch' as const, goal: goalOf(context) }),
           onDone: [{ guard: 'nativeApp', target: 'arrived' }, { target: 'settling' }],
           onError: { target: 'stepFailed', actions: assign({ error: ({ event }) => event.error }) },
         },
@@ -267,7 +355,8 @@ export function transitionMachine(io: TransitionIo) {
       // a power off cannot be read back: it goes once
       poweringOff: {
         invoke: {
-          src: 'take', input: ({ context }) => ({ step: 'power off' as const, goal: goalOf(context) }),
+          src: 'take',
+          input: ({ context }) => ({ step: 'power off' as const, goal: goalOf(context) }),
           onDone: 'arrived',
           onError: { target: 'stepFailed', actions: assign({ error: ({ event }) => event.error }) },
         },
@@ -282,7 +371,14 @@ export function transitionMachine(io: TransitionIo) {
         initial: 'waiting',
         states: {
           waiting: {
-            invoke: { src: 'pause', input: LOOK_EVERY, onDone: { target: 'checking', actions: assign({ looked: ({ context }) => context.looked + LOOK_EVERY }) } },
+            invoke: {
+              src: 'pause',
+              input: LOOK_EVERY,
+              onDone: {
+                target: 'checking',
+                actions: assign({ looked: ({ context }) => context.looked + LOOK_EVERY }),
+              },
+            },
           },
           checking: {
             invoke: {
@@ -290,12 +386,18 @@ export function transitionMachine(io: TransitionIo) {
               input: ({ context }) => goalOf(context),
               onDone: [
                 {
-                  guard: ({ context, event }) => event.output !== null && nextStep(event.output, goalOf(context)) === context.step && context.looked < 2 * SETTLE,
+                  guard: ({ context, event }) =>
+                    event.output !== null &&
+                    nextStep(event.output, goalOf(context)) === context.step &&
+                    context.looked < 2 * SETTLE,
                   target: 'waiting',
                 },
                 { target: '#transition.looking' },
               ],
-              onError: { target: '#transition.failed', actions: assign({ error: ({ event }) => event.error }) },
+              onError: {
+                target: '#transition.failed',
+                actions: assign({ error: ({ event }) => event.error }),
+              },
             },
           },
         },
@@ -303,14 +405,21 @@ export function transitionMachine(io: TransitionIo) {
       // a key or request that did not get through, as the remote channel just after a wake (seen on a 2022 Frame), is
       // tried again once the TV has been read again; once, as a TV that asks Allow for every new connection would only ask again
       stepFailed: {
-        always: [{ guard: 'retried', target: 'failed' }, { target: 'retrying', actions: 'retry' }],
+        always: [
+          { guard: 'retried', target: 'failed' },
+          { target: 'retrying', actions: 'retry' },
+        ],
       },
       retrying: {
         invoke: { src: 'pause', input: SETTLE, onDone: 'looking' },
       },
       artSilent: {
         always: [
-          { guard: 'silenceFinal', target: 'failed', actions: { type: 'fail', params: { key: 'art.art_silent' } } },
+          {
+            guard: 'silenceFinal',
+            target: 'failed',
+            actions: { type: 'fail', params: { key: 'art.art_silent' } },
+          },
           { guard: 'restartDue', target: 'restarting' },
           { target: 'silentPause' },
         ],
@@ -325,7 +434,11 @@ export function transitionMachine(io: TransitionIo) {
             invoke: {
               src: 'restart',
               onDone: [
-                { guard: ({ event }) => !event.output, target: '#transition.failed', actions: { type: 'fail', params: { key: 'art.art_silent' } } },
+                {
+                  guard: ({ event }) => !event.output,
+                  target: '#transition.failed',
+                  actions: { type: 'fail', params: { key: 'art.art_silent' } },
+                },
                 { target: 'returning', actions: 'restarted' },
               ],
             },
@@ -334,7 +447,10 @@ export function transitionMachine(io: TransitionIo) {
             invoke: {
               src: 'awaitRestart',
               onDone: { target: '#transition.looking', actions: 'woke' },
-              onError: { target: '#transition.failed', actions: assign({ error: ({ event }) => event.error }) },
+              onError: {
+                target: '#transition.failed',
+                actions: assign({ error: ({ event }) => event.error }),
+              },
             },
           },
         },

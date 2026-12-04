@@ -1,0 +1,7 @@
+# Homey's compose writes these, and the tools that generate capabilities and translations write the rest
+*.json
+!package.json
+!tsconfig*.json
+.homeybuild/
+node_modules/
+art/

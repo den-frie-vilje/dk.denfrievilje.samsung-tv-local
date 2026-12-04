@@ -11,7 +11,8 @@ async function ink(text: string): Promise<number> {
   return lit;
 }
 
-const lines = (svg: string) => [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((match) => match[1] ?? '');
+const lines = (svg: string) =>
+  [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((match) => match[1] ?? '');
 
 describe('messageSvg', () => {
   it('draws a full-HD picture with the text centred', () => {
@@ -22,24 +23,35 @@ describe('messageSvg', () => {
   });
 
   it('escapes text that would break the picture', () => {
-    assert.equal(lines(messageSvg('Tom & <Jerry> "here"')).join(' '), 'Tom &amp; &lt;Jerry&gt; &quot;here&quot;');
+    assert.equal(
+      lines(messageSvg('Tom & <Jerry> "here"')).join(' '),
+      'Tom &amp; &lt;Jerry&gt; &quot;here&quot;',
+    );
   });
 
   it('wraps long text over several lines, and keeps it to four', () => {
-    const text = 'Postbuddet har lagt en pakke i carporten, og den skal ind inden det begynder at regne i aften, '
-      + 'ellers bliver den våd og papiret går i opløsning';
-    const lines = [...messageSvg(text).matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((match) => match[1] ?? '');
+    const text =
+      'Postbuddet har lagt en pakke i carporten, og den skal ind inden det begynder at regne i aften, ' +
+      'ellers bliver den våd og papiret går i opløsning';
+    const lines = [...messageSvg(text).matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map(
+      (match) => match[1] ?? '',
+    );
     assert.ok(lines.length > 1 && lines.length <= 4, `${lines.length} lines`);
     assert.ok(lines.at(-1)?.endsWith('…'));
   });
 
   it('sets short text larger than long text', () => {
     const size = (svg: string) => Number(/font-size="(\d+)"/.exec(svg)?.[1]);
-    assert.ok(size(messageSvg('Godnat')) > size(messageSvg('Der er nogen ved hoveddøren, som gerne vil tale med dig')));
+    assert.ok(
+      size(messageSvg('Godnat')) >
+        size(messageSvg('Der er nogen ved hoveddøren, som gerne vil tale med dig')),
+    );
   });
 
   it('keeps one long word whole rather than splitting it', () => {
-    const lines = [...messageSvg('Supercalifragilisticexpialidocious').matchAll(/<tspan[^>]*>([^<]*)</g)];
+    const lines = [
+      ...messageSvg('Supercalifragilisticexpialidocious').matchAll(/<tspan[^>]*>([^<]*)</g),
+    ];
     assert.equal(lines.length, 1);
   });
 });
@@ -50,15 +62,16 @@ describe('scripts', () => {
   });
 
   it('draws Latin, Greek and Cyrillic text with Inter', async () => {
-    for (const text of ['Vasketøjet er færdigt', 'Η μπουγάδα τελείωσε', 'Стирка закончена']) assert.ok(await ink(text) > 2000, text);
+    for (const text of ['Vasketøjet er færdigt', 'Η μπουγάδα τελείωσε', 'Стирка закончена'])
+      assert.ok((await ink(text)) > 2000, text);
   });
 
   it('draws Arabic text', async () => {
-    assert.ok(await ink('انتهى الغسيل') > 2000);
+    assert.ok((await ink('انتهى الغسيل')) > 2000);
   });
 
   it('draws Korean text', async () => {
-    assert.ok(await ink('빨래가 끝났습니다') > 2000);
+    assert.ok((await ink('빨래가 끝났습니다')) > 2000);
   });
 
   it('keeps long messages inside the picture, Korean ones by the width of their wide characters', async () => {
@@ -78,12 +91,19 @@ describe('scripts', () => {
           }
         }
       }
-      assert.ok(left >= width * 0.05 && right <= width * 0.95, `${text}: text spans ${left} to ${right}`);
+      assert.ok(
+        left >= width * 0.05 && right <= width * 0.95,
+        `${text}: text spans ${left} to ${right}`,
+      );
     }
   });
 
   it('breaks a long run of wide characters without spaces across lines', () => {
-    const lines = [...messageSvg('洗濯が終わりました洗濯が終わりました洗濯が終わりました').matchAll(/<tspan[^>]*>([^<]*)</g)];
+    const lines = [
+      ...messageSvg('洗濯が終わりました洗濯が終わりました洗濯が終わりました').matchAll(
+        /<tspan[^>]*>([^<]*)</g,
+      ),
+    ];
     assert.ok(lines.length > 1);
   });
 });

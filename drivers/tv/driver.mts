@@ -5,7 +5,13 @@ import Homey from 'homey';
 import { actions, autocompletes, conditions } from '../../lib/flows.mts';
 import { featuresFromInfo, SamsungTv } from '../../lib/SamsungTv.mts';
 import type { Features, TvApp } from '../../lib/SamsungTv.mts';
-import { capabilitiesFor, memoryHost, pairingDevice, remoteAppButtons, TvController } from '../../lib/TvController.mts';
+import {
+  capabilitiesFor,
+  memoryHost,
+  pairingDevice,
+  remoteAppButtons,
+  TvController,
+} from '../../lib/TvController.mts';
 import type TvDevice from './device.mts';
 
 interface CardArguments {
@@ -18,27 +24,45 @@ interface ManifestCard {
   readonly args?: readonly { readonly name: string; readonly type: string }[];
 }
 
+/**
+ *
+ */
 export default class TvDriver extends Homey.Driver {
-
+  /**
+   *
+   */
   override async onInit(): Promise<void> {
     const { flow } = this.homey;
     for (const [id, run] of Object.entries(actions)) {
       flow.getActionCard(id).registerRunListener((args: CardArguments) => run(args.device, args));
     }
     for (const [id, test] of Object.entries(conditions)) {
-      flow.getConditionCard(id).registerRunListener((args: CardArguments) => test(args.device, args));
+      flow
+        .getConditionCard(id)
+        .registerRunListener((args: CardArguments) => test(args.device, args));
     }
     // the composed manifest knows which cards carry which autocomplete arguments
-    const manifest = this.homey.manifest.flow as { actions?: ManifestCard[]; conditions?: ManifestCard[] } | undefined;
+    const manifest = this.homey.manifest.flow as
+      { actions?: ManifestCard[]; conditions?: ManifestCard[] } | undefined;
     const cards = [
-      ...(manifest?.actions ?? []).map((card) => ({ card, flowCard: () => flow.getActionCard(card.id) })),
-      ...(manifest?.conditions ?? []).map((card) => ({ card, flowCard: () => flow.getConditionCard(card.id) })),
+      ...(manifest?.actions ?? []).map((card) => ({
+        card,
+        flowCard: () => flow.getActionCard(card.id),
+      })),
+      ...(manifest?.conditions ?? []).map((card) => ({
+        card,
+        flowCard: () => flow.getConditionCard(card.id),
+      })),
     ];
     for (const { card, flowCard } of cards) {
       for (const argument of card.args ?? []) {
-        const complete = argument.type === 'autocomplete' ? autocompletes[argument.name] : undefined;
+        const complete =
+          argument.type === 'autocomplete' ? autocompletes[argument.name] : undefined;
         if (complete) {
-          flowCard().registerArgumentAutocompleteListener(argument.name, (query: string, args: CardArguments) => complete(args.device, query));
+          flowCard().registerArgumentAutocompleteListener(
+            argument.name,
+            (query: string, args: CardArguments) => complete(args.device, query),
+          );
         }
       }
     }
@@ -46,13 +70,17 @@ export default class TvDriver extends Homey.Driver {
 
   /** The TVs Homey discovered over mDNS. Their capabilities are settled on the permission screen, where the TV is on. */
   private async listTvs(): Promise<PairingCandidate[]> {
-    const results = Object.values(this.getDiscoveryStrategy()?.getDiscoveryResults() ?? {}) as Homey.DiscoveryResultMDNSSD[];
-    const devices = await Promise.all(results.map(async (result) => {
-      const info = await new SamsungTv({ address: result.address, token: null }).info();
-      if (!info) return null;
-      const mac = await this.homey.arp.getMAC(result.address).catch(() => null);
-      return pairingDevice(result.id, result.address, featuresFromInfo(info), mac);
-    }));
+    const results = Object.values(
+      this.getDiscoveryStrategy()?.getDiscoveryResults() ?? {},
+    ) as Homey.DiscoveryResultMDNSSD[];
+    const devices = await Promise.all(
+      results.map(async (result) => {
+        const info = await new SamsungTv({ address: result.address, token: null }).info();
+        if (!info) return null;
+        const mac = await this.homey.arp.getMAC(result.address).catch(() => null);
+        return pairingDevice(result.id, result.address, featuresFromInfo(info), mac);
+      }),
+    );
     return devices.filter((device) => device !== null);
   }
 
@@ -80,7 +108,10 @@ export default class TvDriver extends Homey.Driver {
       features = await controller.detectFeatures().catch(() => features);
       const apps = (candidate.store as { remoteApps?: TvApp[] }).remoteApps ?? [];
       if (features) candidate.capabilities.splice(0, Infinity, ...capabilitiesFor(features, apps));
-      return { controller, device: { ...candidate, capabilitiesOptions: remoteAppButtons(apps).capabilitiesOptions } };
+      return {
+        controller,
+        device: { ...candidate, capabilitiesOptions: remoteAppButtons(apps).capabilitiesOptions },
+      };
     });
 
     // the apps that get a button on the remote page, the same chooser as on the app's Configure page
@@ -93,7 +124,8 @@ export default class TvDriver extends Homey.Driver {
       return controller.addApp(String(address));
     });
     session.setHandler('set_remote_apps', async (ids: string[]) => {
-      if (candidate && controller) (candidate.store as { remoteApps?: TvApp[] }).remoteApps = controller.remoteAppsFor(ids);
+      if (candidate && controller)
+        (candidate.store as { remoteApps?: TvApp[] }).remoteApps = controller.remoteAppsFor(ids);
     });
   }
 
@@ -105,7 +137,6 @@ export default class TvDriver extends Homey.Driver {
       return { controller: tv.controller, device: null };
     });
   }
-
 }
 
 type PairingCandidate = ReturnType<typeof pairingDevice>;
@@ -117,9 +148,16 @@ interface PermissionTarget {
 }
 
 /** A controller for a TV that is not a Homey device yet; its permissions land in the candidate's store. */
-function candidateController(candidate: PairingCandidate, translate: (key: string) => string): TvController {
+function candidateController(
+  candidate: PairingCandidate,
+  translate: (key: string) => string,
+): TvController {
   const store = candidate.store as Record<string, unknown>;
-  const tv = new SamsungTv({ address: candidate.store.address, token: null, secure: candidate.store.secure });
+  const tv = new SamsungTv({
+    address: candidate.store.address,
+    token: null,
+    secure: candidate.store.secure,
+  });
   return new TvController(tv, memoryHost(candidate.capabilities, store), {
     sleep: (milliseconds) => sleep(milliseconds),
     now: () => Date.now(),

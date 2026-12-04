@@ -16,10 +16,23 @@ import { LOOK_EVERY, SETTLE, transitionMachine } from './states.mts';
 import type { Goal, Step, TvState } from './states.mts';
 
 /** The part of a Homey device the controller uses; a `Homey.Device` satisfies it as it is. */
-export type TvHost = Pick<Homey.Device,
-  'hasCapability' | 'getCapabilityValue' | 'setCapabilityValue' | 'getStoreValue' | 'setStoreValue'
-  | 'getSetting' | 'getAvailable' | 'setAvailable' | 'setUnavailable' | 'error'>;
+export type TvHost = Pick<
+  Homey.Device,
+  | 'hasCapability'
+  | 'getCapabilityValue'
+  | 'setCapabilityValue'
+  | 'getStoreValue'
+  | 'setStoreValue'
+  | 'getSetting'
+  | 'getAvailable'
+  | 'setAvailable'
+  | 'setUnavailable'
+  | 'error'
+>;
 
+/**
+ *
+ */
 export interface TvControllerOptions {
   sleep(milliseconds: number): Promise<void>;
   /** Milliseconds on a clock that `sleep` advances. */
@@ -45,16 +58,23 @@ const TURN_ON_WITHIN = 30_000;
 const WAKE_EVERY = 10;
 /** A restart takes a Frame off the network for about a minute (docs/protocol.md, Art service). */
 const RESTART_WITHIN = 150_000;
-const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
-const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
+const MESSAGE_GRACE = 60_000; // the TV may fetch the picture again while it shows it
+const ARTWORK_EVENTS = new Set([
+  'image_selected',
+  'slideshow_image_changed',
+  'auto_rotation_image_changed',
+]);
 
 /** A button per chosen app: its own, with its icon and name, or a sub-capability of remote_app titled with its name. */
 export function remoteAppButtons(apps: readonly TvApp[]) {
-  const capability = (app: TvApp) => APP_BUTTONS[app.id] ?? `remote_app.${app.id.replace(/[^A-Za-z0-9]/g, '_')}`;
+  const capability = (app: TvApp) =>
+    APP_BUTTONS[app.id] ?? `remote_app.${app.id.replace(/[^A-Za-z0-9]/g, '_')}`;
   const shared = apps.filter((app) => !APP_BUTTONS[app.id]);
   return {
     capabilities: [...new Set(apps.map(capability))],
-    capabilitiesOptions: Object.fromEntries(shared.map((app) => [capability(app), { title: { en: app.name } }])),
+    capabilitiesOptions: Object.fromEntries(
+      shared.map((app) => [capability(app), { title: { en: app.name } }]),
+    ),
   };
 }
 
@@ -115,7 +135,12 @@ export function capabilitiesFor(features: Features, apps: readonly TvApp[] = [])
 }
 
 /** The device Homey adds for a TV found at pairing; its capabilities follow the TV's detected features. */
-export function pairingDevice(id: string, address: string, features: Features, resolvedMac: string | null) {
+export function pairingDevice(
+  id: string,
+  address: string,
+  features: Features,
+  resolvedMac: string | null,
+) {
   return {
     name: features.info.name ?? features.info.modelName ?? 'Samsung TV',
     data: { id },
@@ -129,7 +154,10 @@ export function pairingDevice(id: string, address: string, features: Features, r
 }
 
 /** A host for a TV that is not a Homey device yet: pairing collects its permissions in `store`. */
-export function memoryHost(capabilities: readonly string[], store: Record<string, unknown>): TvHost {
+export function memoryHost(
+  capabilities: readonly string[],
+  store: Record<string, unknown>,
+): TvHost {
   return {
     hasCapability: (capability) => capabilities.includes(capability),
     getCapabilityValue: () => null,
@@ -161,8 +189,17 @@ const MY_PHOTOS = 'MY-C0002';
 
 /** What a Frame takes, as read and written on a 2022 Frame (docs/protocol.md). */
 export const SLIDESHOW_MINUTES: readonly number[] = [0, 15, 60, 720, 1440, 10080];
+/**
+ *
+ */
 export const SLIDESHOW_CATEGORIES: readonly string[] = ['MY-C0002', 'MY-C0004'];
+/**
+ *
+ */
 export const MOTION_TIMERS: readonly string[] = ['off', '5', '15', '30', '60', '120', '240'];
+/**
+ *
+ */
 export const MOTION_SENSITIVITIES: readonly string[] = ['1', '2', '3'];
 /**
  * Passepartouts for several photos composed into one. On one photo a 2022 Frame keeps them for good: change_matte
@@ -175,8 +212,17 @@ export interface ArtGallery {
   readonly artMode: boolean;
   readonly current: { readonly id: string; readonly matte: string };
   /** The person's own uploads first, then Samsung's pieces; only Samsung's can be favourites on a 2022 Frame. */
-  readonly pieces: readonly { readonly id: string; readonly own: boolean; readonly matte: string; readonly favourite: boolean }[];
-  readonly mattes: { readonly types: readonly string[]; readonly colours: readonly string[]; readonly swatches: Readonly<Record<string, string>> };
+  readonly pieces: readonly {
+    readonly id: string;
+    readonly own: boolean;
+    readonly matte: string;
+    readonly favourite: boolean;
+  }[];
+  readonly mattes: {
+    readonly types: readonly string[];
+    readonly colours: readonly string[];
+    readonly swatches: Readonly<Record<string, string>>;
+  };
   readonly filters: readonly string[];
   /** Where each mount's windows sit, for drawing it (lib/mounts.mts). */
   readonly mounts: Readonly<Record<string, Mount>>;
@@ -198,8 +244,10 @@ export function isOwnUpload(contentId: string): boolean {
 const APP_LISTING_LIFETIME = 60_000;
 const INSTALLED_APPS_LIFETIME = 60 * 60_000;
 
+/**
+ *
+ */
 export class TvController {
-
   state: PowerState = 'off';
   /** Whether the TV has been read since the controller started; until then `state` says nothing. */
   private seen = false;
@@ -221,7 +269,10 @@ export class TvController {
   private swept = false;
   /** The artworks, mattes and filters the TV last listed for the art widget; requests are checked against them. */
   private gallery: {
-    artworks: Set<string>; photos: string[]; mattes: ArtGallery['mattes']; filters: readonly string[];
+    artworks: Set<string>;
+    photos: string[];
+    mattes: ArtGallery['mattes'];
+    filters: readonly string[];
     /** The layout passepartout each photo carries, if any: its colour can change, its layout cannot. */
     layouts: Map<string, string>;
   } | null = null;
@@ -232,19 +283,24 @@ export class TvController {
   /** Takes the message on show down, as its time running out does; runs once, whichever comes first. */
   private messageEnd: (() => Promise<void>) | null = null;
 
+  /**
+   *
+   */
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
     this.tv = tv;
     this.host = host;
     this.options = options;
-    this.transitions = createActor(transitionMachine({
-      now: () => options.now(),
-      sleep: (milliseconds) => options.sleep(milliseconds),
-      read: (goal) => this.readState(goal),
-      take: (step, goal) => this.take(step, goal),
-      restart: () => this.ipControlPower('reboot'),
-      awaitRestart: () => this.awaitRestart(),
-      translate: (key) => options.translate(key),
-    }));
+    this.transitions = createActor(
+      transitionMachine({
+        now: () => options.now(),
+        sleep: (milliseconds) => options.sleep(milliseconds),
+        read: (goal) => this.readState(goal),
+        take: (step, goal) => this.take(step, goal),
+        restart: () => this.ipControlPower('reboot'),
+        awaitRestart: () => this.awaitRestart(),
+        translate: (key) => options.translate(key),
+      }),
+    );
     // the poll mirrors where a transition got to, once the machine is at rest again
     let moving = false;
     this.transitions.subscribe((snapshot) => {
@@ -253,16 +309,22 @@ export class TvController {
       moving = !rests;
     });
     this.transitions.start();
-    tv.on('token', (token) => this.store('token', token));
+    tv.on('token', (token) => { this.store('token', token); });
     tv.on('art', (message) => {
       if (message.event === 'art_mode_changed') {
         void this.poll();
-      } else if (ARTWORK_EVENTS.has(message.event) && typeof message.body['content_id'] === 'string') {
+      } else if (
+        ARTWORK_EVENTS.has(message.event) &&
+        typeof message.body['content_id'] === 'string'
+      ) {
         this.noteArtwork(message.body as unknown as Artwork);
       }
     });
   }
 
+  /**
+   *
+   */
   close(): void {
     this.tv.close();
   }
@@ -272,6 +334,9 @@ export class TvController {
     return this.tv.detectFeatures();
   }
 
+  /**
+   *
+   */
   translate(key: string): string {
     return this.options.translate(key);
   }
@@ -281,11 +346,14 @@ export class TvController {
   }
 
   private set(capability: string, value: boolean | number | string): void {
-    if (this.has(capability)) this.host.setCapabilityValue(capability, value).catch((error: unknown) => this.host.error(error));
+    if (this.has(capability))
+      this.host
+        .setCapabilityValue(capability, value)
+        .catch((error: unknown) => { this.host.error(error); });
   }
 
   private store(key: string, value: unknown): void {
-    this.host.setStoreValue(key, value).catch((error: unknown) => this.host.error(error));
+    this.host.setStoreValue(key, value).catch((error: unknown) => { this.host.error(error); });
   }
 
   /**
@@ -297,7 +365,9 @@ export class TvController {
     if (button === 'remote_power') return this.setOn(value);
     if (isAppButton(button)) {
       const apps = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
-      const app = apps.find((candidate) => remoteAppButtons([candidate]).capabilities[0] === button);
+      const app = apps.find(
+        (candidate) => remoteAppButtons([candidate]).capabilities[0] === button,
+      );
       // an app button is lit while its app is on screen; pressing it lit closes the app
       if (app) await (value ? this.launchApp(app) : this.tv.closeApp(app.id));
       return;
@@ -312,11 +382,16 @@ export class TvController {
    */
   async remoteAppChoice(): Promise<{ apps: TvApp[]; chosen: string[]; listed: boolean }> {
     const chosen = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
-    const on = await this.tv.info().then((info) => derivePowerState(info, null) === 'tv', () => false);
+    const on = await this.tv.info().then(
+      (info) => derivePowerState(info, null) === 'tv',
+      () => false,
+    );
     if (on) this.listedApps = await this.installedApps(APP_LISTING_LIFETIME);
     const listed = on ? this.listedApps : [];
     const added = (this.host.getStoreValue('addedApps') ?? []) as TvApp[];
-    const apps = [...listed, ...added, ...chosen].filter((app, index, all) => all.findIndex((one) => one.id === app.id) === index);
+    const apps = [...listed, ...added, ...chosen].filter(
+      (app, index, all) => all.findIndex((one) => one.id === app.id) === index,
+    );
     return { apps, chosen: chosen.map((app) => app.id), listed: on };
   }
 
@@ -348,8 +423,12 @@ export class TvController {
 
   /** The apps behind the ids chosen; a name comes from the TV, an earlier choice or the known apps, never from the request. */
   remoteAppsFor(ids: readonly string[]): TvApp[] {
-    const named = [...this.listedApps, ...(this.host.getStoreValue('addedApps') ?? []) as TvApp[],
-      ...(this.host.getStoreValue('remoteApps') ?? []) as TvApp[], ...KNOWN_APPS];
+    const named = [
+      ...this.listedApps,
+      ...((this.host.getStoreValue('addedApps') ?? []) as TvApp[]),
+      ...((this.host.getStoreValue('remoteApps') ?? []) as TvApp[]),
+      ...KNOWN_APPS,
+    ];
     return ids.flatMap((id) => named.find((app) => app.id === id) ?? []);
   }
 
@@ -389,7 +468,8 @@ export class TvController {
     // a TV is available whether it is on, in standby or off the network, also after Homey's discovery lost it
     // (a TV in deep standby, or restarting), so Homey can always switch it on; only a TV that refused its
     // permission is unavailable, until Repair asks again
-    if (!this.refused && this.pairing.paired && !this.host.getAvailable()) await this.host.setAvailable();
+    if (!this.refused && this.pairing.paired && !this.host.getAvailable())
+      await this.host.setAvailable();
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
     this.seen = true;
@@ -433,15 +513,20 @@ export class TvController {
    */
   private async refreshApps(): Promise<void> {
     const chosen = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
-    const buttons = chosen.map((app) => ({ app, button: remoteAppButtons([app]).capabilities[0] ?? '' })).filter(({ button }) => this.has(button));
+    const buttons = chosen
+      .map((app) => ({ app, button: remoteAppButtons([app]).capabilities[0] ?? '' }))
+      .filter(({ button }) => this.has(button));
     if (this.state !== 'tv') {
       this.app = null;
       for (const { button } of buttons) this.set(button, false);
       return;
     }
     const added = (this.host.getStoreValue('addedApps') ?? []) as TvApp[];
-    const candidates = [...chosen, ...added, ...await this.installedApps(INSTALLED_APPS_LIFETIME)]
-      .filter((app, index, all) => all.findIndex((one) => one.id === app.id) === index);
+    const candidates = [
+      ...chosen,
+      ...added,
+      ...(await this.installedApps(INSTALLED_APPS_LIFETIME)),
+    ].filter((app, index, all) => all.findIndex((one) => one.id === app.id) === index);
     const visible = new Map<string, boolean | undefined>();
     // one at a time, as the TV drops connections when asked many things at once (docs/protocol.md, App probe)
     for (const app of candidates) visible.set(app.id, await this.tv.appVisible(app.id));
@@ -476,10 +561,17 @@ export class TvController {
 
   // --- Permissions: asked for on the permission screen, when adding a TV and under Repair ---
 
+  /**
+   *
+   */
   get pairing(): Pairing {
     return {
       paired: this.tv.token !== null || !this.tv.secure,
-      ipControl: !this.has('media_input') ? 'unsupported' : this.tv.ipControlToken ? 'paired' : 'unpaired',
+      ipControl: !this.has('media_input')
+        ? 'unsupported'
+        : this.tv.ipControlToken
+          ? 'paired'
+          : 'unpaired',
     };
   }
 
@@ -510,7 +602,11 @@ export class TvController {
     try {
       await this.tv.pair();
     } catch (error) {
-      throw new Error(this.options.translate((error as TvError).code === 'unauthorized' ? 'pair.denied' : 'pair.not_allowed'));
+      throw new Error(
+        this.options.translate(
+          (error as TvError).code === 'unauthorized' ? 'pair.denied' : 'pair.not_allowed',
+        ),
+      );
     }
     this.refused = false;
     await this.host.setAvailable();
@@ -568,10 +664,16 @@ export class TvController {
     return this.reach({ to: 'app', app });
   }
 
+  /**
+   *
+   */
   async turnOff(): Promise<void> {
     return this.reach({ to: 'standby' });
   }
 
+  /**
+   *
+   */
   async setArtMode(on: boolean): Promise<void> {
     // a dark TV has no art to leave, and an art request sent in standby changes what a 2022 Frame wakes into (the Art
     // Store after "off", a dark screen after "on"; docs/protocol.md), so art off leaves it dark; the goal is queued at
@@ -595,7 +697,12 @@ export class TvController {
    */
   private reachThen(goal: Goal): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.transitions.send({ type: 'goal', goal, watched: this.seen ? this.state === 'tv' : null, waiter: { resolve, reject } });
+      this.transitions.send({
+        type: 'goal',
+        goal,
+        watched: this.seen ? this.state === 'tv' : null,
+        waiter: { resolve, reject },
+      });
     });
   }
 
@@ -608,7 +715,8 @@ export class TvController {
   private async readState(goal: Goal): Promise<TvState | null> {
     const power = derivePowerState(await this.tv.info(), null);
     if (power !== 'tv') return { power, app: null };
-    if (goal.to === 'app') return { power: 'tv', app: await this.tv.appVisible(goal.app.id) ? goal.app.id : null };
+    if (goal.to === 'app')
+      return { power: 'tv', app: (await this.tv.appVisible(goal.app.id)) ? goal.app.id : null };
     if ((goal.to === 'art' || goal.to === 'tv') && this.has('art_mode')) {
       const artMode = await this.tv.artMode().catch(() => null);
       if (artMode === null) return null;
@@ -620,10 +728,14 @@ export class TvController {
   private async take(step: Step, goal: Goal): Promise<void> {
     switch (step) {
       // a TV that will not wake is the answer, so its error ends the transition
-      case 'wake': return this.powerOn();
-      case 'art on': return void await this.tv.setArtMode(true).catch(() => undefined);
-      case 'press power': return this.tv.key('KEY_POWER');
-      case 'launch': return goal.to === 'app' ? this.tv.launch(goal.app).catch(() => undefined) : undefined;
+      case 'wake':
+        return this.powerOn();
+      case 'art on':
+        return void (await this.tv.setArtMode(true).catch(() => undefined));
+      case 'press power':
+        return this.tv.key('KEY_POWER');
+      case 'launch':
+        return goal.to === 'app' ? this.tv.launch(goal.app).catch(() => undefined) : undefined;
       case 'power off':
         // IP Control can answer "Server error" just after a restart: it is asked a few times before the power key is
         // held, as a held key may power a Frame fully down, out of the network's reach
@@ -632,7 +744,9 @@ export class TvController {
           await this.options.sleep(SETTLE);
         }
         // a short press only toggles art mode on a Frame
-        return this.has('art_mode') ? this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF) : this.tv.key('KEY_POWER');
+        return this.has('art_mode')
+          ? this.tv.hold('KEY_POWER', HOLD_TO_POWER_OFF)
+          : this.tv.key('KEY_POWER');
     }
   }
 
@@ -663,7 +777,8 @@ export class TvController {
   /** Waits for a restarting TV to leave the network and to come back to it. */
   private async awaitRestart(): Promise<void> {
     const deadline = this.options.now() + RESTART_WITHIN;
-    for (let second = 0; second < 20 && await this.tv.info(); second += 2) await this.options.sleep(2000);
+    for (let second = 0; second < 20 && (await this.tv.info()); second += 2)
+      await this.options.sleep(2000);
     while (this.options.now() < deadline) {
       if (await this.tv.info()) return;
       await this.options.sleep(5000);
@@ -697,7 +812,7 @@ export class TvController {
     drawing.catch(() => undefined);
     if (woken) await this.reachThen(this.has('art_mode') ? { to: 'art' } : { to: 'tv' });
     // a Frame woken for the message has just been seen in art
-    const artMode = this.has('art_mode') && (woken || await this.tv.artMode().catch(() => false));
+    const artMode = this.has('art_mode') && (woken || (await this.tv.artMode().catch(() => false)));
     const png = await drawing;
     if (artMode) {
       await this.showMessageAsArt(png, seconds, woken);
@@ -707,7 +822,7 @@ export class TvController {
     await this.tv.playUrl(url, { mimeType: 'image/png', title: text });
     this.endMessageAfter(seconds, async () => {
       // only if the message is still up: by now the TV may play something else
-      if (await this.tv.currentMediaUrl().catch(() => null) !== url) return;
+      if ((await this.tv.currentMediaUrl().catch(() => null)) !== url) return;
       await this.tv.stopPlayback();
       if (woken) await this.reach({ to: 'standby' });
     });
@@ -745,8 +860,10 @@ export class TvController {
     this.endMessageAfter(seconds, async () => {
       this.messageOnShow = null;
       // a TV turned on for the message goes back to standby, unless someone has taken it over meanwhile
-      const untouched = woken && await this.tv.artMode().catch(() => false)
-        && (await this.tv.currentArtwork().catch(() => null))?.content_id === message;
+      const untouched =
+        woken &&
+        (await this.tv.artMode().catch(() => false)) &&
+        (await this.tv.currentArtwork().catch(() => null))?.content_id === message;
       await this.tv.selectArtwork(previous.content_id).catch(() => undefined);
       // the TV can refuse a delete as busy just after a select (error -10): once more a moment later, and a message
       // picture that stays is cleared by the next sweep
@@ -767,7 +884,9 @@ export class TvController {
   private async sweepMessages(): Promise<void> {
     const photos = await this.tv.artworks(MY_PHOTOS);
     const isMessage = (photo: Artwork) => photo.image_date === MESSAGE_IMAGE_DATE;
-    const leftovers = photos.filter((photo) => isMessage(photo) && photo.content_id !== this.messageOnShow);
+    const leftovers = photos.filter(
+      (photo) => isMessage(photo) && photo.content_id !== this.messageOnShow,
+    );
     const current = leftovers.length > 0 ? (await this.tv.currentArtwork()).content_id : null;
     if (leftovers.some((photo) => photo.content_id === current)) {
       const before = this.host.getStoreValue('artBeforeMessage') as string | null;
@@ -781,38 +900,70 @@ export class TvController {
 
   // --- The art widget: a Frame's own photos, the artwork on show and what can be set ---
 
+  /**
+   *
+   */
   async artGallery(): Promise<ArtGallery> {
     const [current, everything, mattes, filters, settings, slideshow] = await Promise.all([
-      this.tv.currentArtwork(), this.tv.artworks(null), this.tv.mattes(), this.tv.photoFilters(), this.tv.artSettings(), this.tv.slideshow(),
+      this.tv.currentArtwork(),
+      this.tv.artworks(null),
+      this.tv.mattes(),
+      this.tv.photoFilters(),
+      this.tv.artSettings(),
+      this.tv.slideshow(),
     ]).catch(async () => {
       // the TV off, or its art service silent, as a 2022 Frame's can be after a wake (docs/protocol.md)
-      const on = await this.tv.info().then((info) => derivePowerState(info, null) === 'tv', () => false);
+      const on = await this.tv.info().then(
+        (info) => derivePowerState(info, null) === 'tv',
+        () => false,
+      );
       throw new Error(this.options.translate(on ? 'art.art_silent' : 'art.tv_off'));
     });
     // the TV lists a piece once per category it is in: favourites (MY-C0004) once more
-    const favourites = new Set(everything.filter((artwork) => artwork.category_id === 'MY-C0004').map((artwork) => artwork.content_id));
+    const favourites = new Set(
+      everything
+        .filter((artwork) => artwork.category_id === 'MY-C0004')
+        .map((artwork) => artwork.content_id),
+    );
     const listed = new Map<string, Artwork>();
     for (const artwork of everything) {
-      if (artwork.image_date === MESSAGE_IMAGE_DATE || artwork.category_id === 'MY-C0004' && listed.has(artwork.content_id)) continue;
-      if (!listed.has(artwork.content_id) || !listed.get(artwork.content_id)?.matte_id) listed.set(artwork.content_id, artwork);
+      if (
+        artwork.image_date === MESSAGE_IMAGE_DATE ||
+        (artwork.category_id === 'MY-C0004' && listed.has(artwork.content_id))
+      )
+        continue;
+      if (!listed.has(artwork.content_id) || !listed.get(artwork.content_id)?.matte_id)
+        listed.set(artwork.content_id, artwork);
     }
-    const ordered = [...listed.values()].sort((a, b) => Number(isOwnUpload(b.content_id)) - Number(isOwnUpload(a.content_id)));
+    const ordered = [...listed.values()].sort(
+      (a, b) => Number(isOwnUpload(b.content_id)) - Number(isOwnUpload(a.content_id)),
+    );
     const pieces = ordered.map((artwork) => ({
       id: artwork.content_id,
       own: isOwnUpload(artwork.content_id),
-      matte: (artwork.content_id === current.content_id ? current.matte_id : artwork.matte_id) || 'none',
+      matte:
+        (artwork.content_id === current.content_id ? current.matte_id : artwork.matte_id) || 'none',
       favourite: favourites.has(artwork.content_id),
     }));
     const own = pieces.filter((piece) => piece.own).map((piece) => piece.id);
     mattes.types = mattes.types.filter((type) => !LAYOUT_MATTES.includes(type));
-    const layoutOf = (matte: string | undefined) => LAYOUT_MATTES.find((type) => matte?.toLowerCase().startsWith(`${type}_`));
-    const layouts = new Map(pieces.flatMap((piece) => {
-      const layout = layoutOf(piece.matte);
-      return layout ? [[piece.id, layout] as const] : [];
-    }));
+    const layoutOf = (matte: string | undefined) =>
+      LAYOUT_MATTES.find((type) => matte?.toLowerCase().startsWith(`${type}_`));
+    const layouts = new Map(
+      pieces.flatMap((piece) => {
+        const layout = layoutOf(piece.matte);
+        return layout ? [[piece.id, layout] as const] : [];
+      }),
+    );
     const currentLayout = layoutOf(current.matte_id);
     if (currentLayout) layouts.set(current.content_id, currentLayout);
-    this.gallery = { artworks: new Set([...pieces.map((piece) => piece.id), current.content_id]), photos: own, mattes, filters, layouts };
+    this.gallery = {
+      artworks: new Set([...pieces.map((piece) => piece.id), current.content_id]),
+      photos: own,
+      mattes,
+      filters,
+      layouts,
+    };
     return {
       artMode: this.state === 'art',
       current: { id: current.content_id, matte: current.matte_id || 'none' },
@@ -836,7 +987,8 @@ export class TvController {
     const known = this.thumbnails.get(artwork);
     if (known) return known;
     const image = `data:image/jpeg;base64,${(await this.tv.thumbnail(artwork)).data.toString('base64')}`;
-    if (this.thumbnails.size >= 100) this.thumbnails.delete(this.thumbnails.keys().next().value as string);
+    if (this.thumbnails.size >= 100)
+      this.thumbnails.delete(this.thumbnails.keys().next().value!);
     this.thumbnails.set(artwork, image);
     return image;
   }
@@ -846,36 +998,58 @@ export class TvController {
     await this.tv.selectArtwork(await this.listedArtwork(id), this.state === 'art');
   }
 
+  /**
+   *
+   */
   async setArtworkLook(id: unknown, look: { matte?: unknown; filter?: unknown }): Promise<void> {
     const artwork = await this.listedArtwork(id);
-    const gallery = this.gallery as NonNullable<typeof this.gallery>;
+    const gallery = this.gallery!;
     if (look.matte !== undefined) {
       const [type, colour] = typeof look.matte === 'string' ? look.matte.split('_') : [];
-      const offered = gallery.mattes.types.includes(type ?? '') || gallery.layouts.get(artwork) === type;
-      const fits = look.matte === 'none' || (offered && type !== 'none' && gallery.mattes.colours.includes(colour ?? ''));
+      const offered =
+        gallery.mattes.types.includes(type ?? '') || gallery.layouts.get(artwork) === type;
+      const fits =
+        look.matte === 'none' ||
+        (offered && type !== 'none' && gallery.mattes.colours.includes(colour ?? ''));
       if (!fits) throw this.outOfDate();
       await this.tv.setMatte(artwork, look.matte as string);
     }
     if (look.filter !== undefined) {
-      if (typeof look.filter !== 'string' || !gallery.filters.includes(look.filter)) throw this.outOfDate();
+      if (typeof look.filter !== 'string' || !gallery.filters.includes(look.filter))
+        throw this.outOfDate();
       await this.tv.setPhotoFilter(artwork, look.filter);
     }
     // the TV keeps the new look but redraws the artwork on show only when it is selected again, as
     // samsung-frame-connect's setMatte does after change_matte
-    if ((await this.tv.currentArtwork()).content_id === artwork) await this.tv.selectArtwork(artwork, this.state === 'art');
+    if ((await this.tv.currentArtwork()).content_id === artwork)
+      await this.tv.selectArtwork(artwork, this.state === 'art');
   }
 
+  /**
+   *
+   */
   async setArtOption(key: unknown, value: unknown): Promise<void> {
     if (key === 'colour_temperature' && Number.isInteger(value) && Math.abs(value as number) <= 5) {
       return this.tv.setArtSetting('color_temperature', value as number);
     }
-    if (key === 'motion_timer' && MOTION_TIMERS.includes(value as string)) return this.tv.setArtSetting('motion_timer', value as string);
-    if (key === 'motion_sensitivity' && MOTION_SENSITIVITIES.includes(value as string)) return this.tv.setArtSetting('motion_sensitivity', value as string);
-    if (key === 'brightness_sensor' && typeof value === 'boolean') return this.tv.setArtSetting('brightness_sensor_setting', value ? 'on' : 'off');
+    if (key === 'motion_timer' && MOTION_TIMERS.includes(value as string))
+      return this.tv.setArtSetting('motion_timer', value as string);
+    if (key === 'motion_sensitivity' && MOTION_SENSITIVITIES.includes(value as string))
+      return this.tv.setArtSetting('motion_sensitivity', value as string);
+    if (key === 'brightness_sensor' && typeof value === 'boolean')
+      return this.tv.setArtSetting('brightness_sensor_setting', value ? 'on' : 'off');
     if (key === 'slideshow' && typeof value === 'object' && value !== null) {
       const { minutes, category, shuffle } = value as Record<string, unknown>;
-      if (SLIDESHOW_MINUTES.includes(minutes as number) && SLIDESHOW_CATEGORIES.includes(category as string) && typeof shuffle === 'boolean') {
-        return this.tv.setSlideshow({ minutes: minutes as number, category: category as string, shuffle });
+      if (
+        SLIDESHOW_MINUTES.includes(minutes as number) &&
+        SLIDESHOW_CATEGORIES.includes(category as string) &&
+        typeof shuffle === 'boolean'
+      ) {
+        return this.tv.setSlideshow({
+          minutes: minutes as number,
+          category: category as string,
+          shuffle,
+        });
       }
     }
     throw this.outOfDate();
@@ -925,6 +1099,9 @@ export class TvController {
     return new Error(this.options.translate('art.out_of_date'));
   }
 
+  /**
+   *
+   */
   async setArtBrightness(brightness: number): Promise<void> {
     await this.tv.setArtSetting('brightness', brightness);
     this.set('art_brightness', brightness);
@@ -935,13 +1112,20 @@ export class TvController {
   // With sound on a soundbar or receiver the TV accepts volume requests and ignores them,
   // so both setters read back what the TV kept and show that.
 
+  /**
+   *
+   */
   async setVolume(fraction: number): Promise<void> {
     await this.tv.setVolume(fraction * 100);
     const volume = await this.tv.volume();
     this.set('volume_set', volume / 100);
-    if (volume !== Math.round(fraction * 100)) throw new Error(this.options.translate('error.volume_not_applied'));
+    if (volume !== Math.round(fraction * 100))
+      throw new Error(this.options.translate('error.volume_not_applied'));
   }
 
+  /**
+   *
+   */
   async setMuted(muted: boolean): Promise<void> {
     await this.tv.setMuted(muted);
     const kept = await this.tv.muted();
@@ -949,12 +1133,15 @@ export class TvController {
     if (kept !== muted) throw new Error(this.options.translate('error.volume_not_applied'));
   }
 
+  /**
+   *
+   */
   async setInput(input: string): Promise<void> {
-    if (!this.tv.ipControlToken) throw new Error(this.options.translate('error.ip_control_not_paired'));
+    if (!this.tv.ipControlToken)
+      throw new Error(this.options.translate('error.ip_control_not_paired'));
     // IP Control refuses inputs in art and in standby (docs/protocol.md): television first
     await this.reachThen({ to: 'tv' });
     await this.tv.ipControl('inputSourceControl', { inputSource: input });
     this.set('media_input', input);
   }
-
 }

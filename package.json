@@ -6,15 +6,28 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "eslint --max-warnings=0 .",
+    "lint:fix": "eslint --max-warnings=0 --fix .",
+    "prettier": "prettier --write .",
+    "prettier:check": "prettier --check .",
     "test": "node --test --test-timeout=20000",
-    "validate": "homey app validate --level debug"
+    "check": "npm run typecheck && npm run lint && npm run prettier:check && npm test",
+    "validate": "homey app validate --level publish"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@tsconfig/node22": "^22.0.7",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "@types/node": "^22.20.7",
     "@types/ws": "^8.18.2",
-    "typescript": "^7.0.2"
+    "@typescript/native": "npm:typescript@7.0.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-jsdoc": "65.7.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.74.0"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "^2.6.2",

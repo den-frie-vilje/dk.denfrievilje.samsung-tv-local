@@ -10,16 +10,25 @@ const [address, command = 'info', ...rest] = process.argv.slice(2);
 if (!address) throw new Error('Usage: node tools/tv.mts <address> <command> [arguments]');
 
 const stateFile = new URL('../.tv.json', import.meta.url);
-const state = JSON.parse(await readFile(stateFile, 'utf8').catch(() => '{}')) as { token?: string; ipControlToken?: string };
+const state = JSON.parse(await readFile(stateFile, 'utf8').catch(() => '{}')) as {
+  token?: string;
+  ipControlToken?: string;
+};
 const save = () => writeFile(stateFile, JSON.stringify(state, null, 2));
 
-const tv = new SamsungTv({ address, token: state.token ?? null, ipControlToken: state.ipControlToken ?? null, name: 'Homey (test)' });
+const tv = new SamsungTv({
+  address,
+  token: state.token ?? null,
+  ipControlToken: state.ipControlToken ?? null,
+  name: 'Homey (test)',
+});
 tv.on('token', (token) => {
   state.token = token;
   void save();
 });
 
-const json = (text: string | undefined) => (text ? JSON.parse(text) as Record<string, unknown> : {});
+const json = (text: string | undefined) =>
+  text ? (JSON.parse(text) as Record<string, unknown>) : {};
 
 const commands: Record<string, () => Promise<unknown>> = {
   info: () => tv.info(),
@@ -40,7 +49,10 @@ const commands: Record<string, () => Promise<unknown>> = {
     await writeFile(rest[1] ?? 'thumbnail.jpg', file.data);
     return file.header;
   },
-  upload: async () => tv.upload(await readFile(rest[0] ?? ''), { fileType: (rest[0] ?? '').endsWith('.png') ? 'png' : 'jpg' }),
+  upload: async () =>
+    tv.upload(await readFile(rest[0] ?? ''), {
+      fileType: (rest[0] ?? '').endsWith('.png') ? 'png' : 'jpg',
+    }),
   'pair-ip': async () => {
     state.ipControlToken = await tv.pairIpControl();
     await save();
@@ -51,10 +63,11 @@ const commands: Record<string, () => Promise<unknown>> = {
   stop: () => tv.stopPlayback(),
   transport: () => tv.transportState(),
   media: () => tv.currentMediaUrl(),
-  listen: () => new Promise(() => {
-    tv.on('art', (message) => console.log(JSON.stringify(message.body)));
-    void tv.artMode().then((on) => console.log('art mode', on));
-  }),
+  listen: () =>
+    new Promise(() => {
+      tv.on('art', (message) => { console.log(JSON.stringify(message.body)); });
+      void tv.artMode().then((on) => { console.log('art mode', on); });
+    }),
 };
 
 const run = commands[command];

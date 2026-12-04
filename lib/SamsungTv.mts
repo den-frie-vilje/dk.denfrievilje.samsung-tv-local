@@ -21,11 +21,21 @@ import {
   transportRequest,
   upnpFault,
 } from './protocol.mts';
-import type { ArtMessage, ChannelMessage, DeviceInfo, KeyCommand, Media, TransferFile } from './protocol.mts';
+import type {
+  ArtMessage,
+  ChannelMessage,
+  DeviceInfo,
+  KeyCommand,
+  Media,
+  TransferFile,
+} from './protocol.mts';
 import { KNOWN_APPS } from './knownApps.mts';
 import { networkTransports } from './transports.mts';
 import type { TransferConnection, Transports, TvSocket } from './transports.mts';
 
+/**
+ *
+ */
 export interface SamsungTvOptions {
   address: string;
   token: string | null;
@@ -45,6 +55,9 @@ export interface Features {
   readonly ipControl: boolean;
 }
 
+/**
+ *
+ */
 export interface TvApp {
   readonly id: string;
   readonly name: string;
@@ -52,6 +65,9 @@ export interface TvApp {
   readonly type: number;
 }
 
+/**
+ *
+ */
 export interface Artwork {
   readonly content_id: string;
   readonly category_id?: string;
@@ -63,6 +79,9 @@ export interface Artwork {
   readonly content_type?: string;
 }
 
+/**
+ *
+ */
 export interface UploadOptions {
   readonly fileType?: string;
   readonly matte?: string;
@@ -71,6 +90,9 @@ export interface UploadOptions {
   readonly date?: string;
 }
 
+/**
+ *
+ */
 export interface Slideshow {
   /** Zero turns the slideshow off. */
   readonly minutes: number;
@@ -78,8 +100,19 @@ export interface Slideshow {
   readonly shuffle: boolean;
 }
 
-export type ArtSetting = 'brightness' | 'color_temperature' | 'motion_timer' | 'motion_sensitivity' | 'brightness_sensor_setting';
+/**
+ *
+ */
+export type ArtSetting =
+  | 'brightness'
+  | 'color_temperature'
+  | 'motion_timer'
+  | 'motion_sensitivity'
+  | 'brightness_sensor_setting';
 
+/**
+ *
+ */
 export type TvError = Error & { code?: string | number };
 
 interface SamsungTvEvents {
@@ -142,16 +175,19 @@ function tvError(message: string, code: string | number): TvError {
   return Object.assign(new Error(message), { code });
 }
 
-function timeout<Value>(promise: Promise<Value>, milliseconds: number, message: string): Promise<Value> {
+function timeout<Value>(
+  promise: Promise<Value>,
+  milliseconds: number,
+  message: string,
+): Promise<Value> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), milliseconds);
-    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+    const timer = setTimeout(() => { reject(new Error(message)); }, milliseconds);
+    promise.then(resolve, reject).finally(() => { clearTimeout(timer); });
   });
 }
 
 /** One websocket channel, opened on demand and reopened after the TV drops it. */
 class Channel {
-
   private socket: TvSocket | null = null;
   private opening: Promise<TvSocket> | null = null;
   /** The socket being opened; closing the channel abandons it. */
@@ -162,7 +198,13 @@ class Channel {
   private readonly readyEvent: string;
   private readonly onMessage: (message: ChannelMessage) => void;
 
-  constructor(tv: SamsungTv, transports: Transports, id: string, readyEvent: string, onMessage: (message: ChannelMessage) => void) {
+  constructor(
+    tv: SamsungTv,
+    transports: Transports,
+    id: string,
+    readyEvent: string,
+    onMessage: (message: ChannelMessage) => void,
+  ) {
     this.tv = tv;
     this.transports = transports;
     this.id = id;
@@ -180,9 +222,15 @@ class Channel {
 
   private connect(patience: number): Promise<TvSocket> {
     const { tv } = this;
-    const socket = this.transports.openSocket(channelUrl({
-      address: tv.address, secure: tv.secure, channel: this.id, name: tv.name, token: tv.token,
-    }));
+    const socket = this.transports.openSocket(
+      channelUrl({
+        address: tv.address,
+        secure: tv.secure,
+        channel: this.id,
+        name: tv.name,
+        token: tv.token,
+      }),
+    );
     this.connecting = socket;
     const ready = new Promise<TvSocket>((resolve, reject) => {
       socket.on('error', reject);
@@ -215,11 +263,13 @@ class Channel {
         }
       });
     });
-    return timeout(ready, patience, 'The TV did not accept the connection in time.').catch((error: unknown) => {
-      if (this.connecting === socket) this.connecting = null;
-      socket.close();
-      throw error;
-    });
+    return timeout(ready, patience, 'The TV did not accept the connection in time.').catch(
+      (error: unknown) => {
+        if (this.connecting === socket) this.connecting = null;
+        socket.close();
+        throw error;
+      },
+    );
   }
 
   async send(payload: object): Promise<void> {
@@ -233,11 +283,12 @@ class Channel {
     socket?.close();
     connecting?.close();
   }
-
 }
 
+/**
+ *
+ */
 export class SamsungTv extends EventEmitter<SamsungTvEvents> {
-
   address: string;
   token: string | null;
   ipControlToken: string | null;
@@ -257,6 +308,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private keyQueue: Promise<void> = Promise.resolve();
   private rpcQueue: Promise<unknown> = Promise.resolve();
 
+  /**
+   *
+   */
   constructor(options: SamsungTvOptions, transports: Transports = networkTransports) {
     super();
     this.address = options.address;
@@ -265,12 +319,29 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     this.secure = options.secure ?? true;
     this.name = options.name ?? 'Homey';
     this.transports = transports;
-    this.remoteChannel = new Channel(this, transports, REMOTE_CHANNEL, 'ms.channel.connect', (message) => this.emit('remote', message));
-    this.artChannel = new Channel(this, transports, ART_CHANNEL, 'ms.channel.ready', (message) => this.onArtMessage(message));
-    this.tilesChannel = new Channel(this, transports, TILES_CHANNEL, 'ms.channel.ready', (message) => {
-      if (message.event === TILES_EVENT && String(message.data).includes('"notify.service.status"')) this.tilesReady = true;
-      this.emit('tiles', message);
-    });
+    this.remoteChannel = new Channel(
+      this,
+      transports,
+      REMOTE_CHANNEL,
+      'ms.channel.connect',
+      (message) => this.emit('remote', message),
+    );
+    this.artChannel = new Channel(this, transports, ART_CHANNEL, 'ms.channel.ready', (message) => { this.onArtMessage(message); },
+    );
+    this.tilesChannel = new Channel(
+      this,
+      transports,
+      TILES_CHANNEL,
+      'ms.channel.ready',
+      (message) => {
+        if (
+          message.event === TILES_EVENT &&
+          String(message.data).includes('"notify.service.status"')
+        )
+          this.tilesReady = true;
+        this.emit('tiles', message);
+      },
+    );
   }
 
   /** The TV hands out its token on connect, sometimes as a number, sometimes a new one. */
@@ -281,6 +352,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     this.emit('token', this.token);
   }
 
+  /**
+   *
+   */
   close(): void {
     this.remoteChannel.close();
     this.artChannel.close();
@@ -304,26 +378,39 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   async detectFeatures(): Promise<Features> {
     const info = await this.info();
     if (!info) throw tvError('The TV does not answer. Turn it on and try again.', 'off');
-    if (info.PowerState !== undefined && info.PowerState !== 'on') throw tvError('The TV is in standby. Turn it on and try again.', 'standby');
+    if (info.PowerState !== undefined && info.PowerState !== 'on')
+      throw tvError('The TV is in standby. Turn it on and try again.', 'standby');
     const [upnpVolume, ipControl] = await Promise.all([
-      this.volume().then(() => true, () => false),
+      this.volume().then(
+        () => true,
+        () => false,
+      ),
       this.transports.portOpen(this.address, 1516),
     ]);
     return { ...featuresFromInfo(info), upnpVolume, ipControl };
   }
 
   private async appRequest(appId: string, method: string, patience = 5000): Promise<Reply> {
-    const response = await this.transports.http(`http://${this.address}:8001/api/v2/applications/${appId}`, {
-      method,
-      timeout: patience,
-      // an empty POST makes some TVs answer with a malformed response
-      ...(method === 'GET' ? {} : { body: '{}', headers: { 'Content-Type': 'application/json' } }),
-    });
-    if (!response.ok) throw tvError(`The TV answered ${response.status} for app ${appId}.`, response.status);
+    const response = await this.transports.http(
+      `http://${this.address}:8001/api/v2/applications/${appId}`,
+      {
+        method,
+        timeout: patience,
+        // an empty POST makes some TVs answer with a malformed response
+        ...(method === 'GET'
+          ? {}
+          : { body: '{}', headers: { 'Content-Type': 'application/json' } }),
+      },
+    );
+    if (!response.ok)
+      throw tvError(`The TV answered ${response.status} for app ${appId}.`, response.status);
     const body = await response.text();
-    return body ? JSON.parse(body) as Reply : {};
+    return body ? (JSON.parse(body) as Reply) : {};
   }
 
+  /**
+   *
+   */
   async appRunning(appId: string): Promise<boolean> {
     try {
       const status = await this.appRequest(appId, 'GET');
@@ -337,7 +424,11 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   async installedApp(appId: string): Promise<TvApp | null> {
     try {
       const reply = await this.appRequest(appId, 'GET', PROBE_TIMEOUT);
-      return { id: appId, name: typeof reply['name'] === 'string' && reply['name'] ? reply['name'] : appId, type: 2 };
+      return {
+        id: appId,
+        name: typeof reply['name'] === 'string' && reply['name'] ? reply['name'] : appId,
+        type: 2,
+      };
     } catch (error) {
       if ((error as TvError).code === 404) return null;
       throw error;
@@ -353,6 +444,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
+  /**
+   *
+   */
   async closeApp(appId: string): Promise<void> {
     await this.appRequest(appId, 'DELETE');
   }
@@ -375,10 +469,16 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return sent;
   }
 
+  /**
+   *
+   */
   async keys(sequence: string): Promise<void> {
     for (const key of parseKeySequence(sequence)) await this.key(key);
   }
 
+  /**
+   *
+   */
   async hold(key: string, milliseconds: number): Promise<void> {
     await this.key(key, 'Press');
     await this.transports.sleep(milliseconds);
@@ -389,12 +489,19 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   text(text: string): Promise<void> {
     return this.remoteChannel.send({
       method: 'ms.remote.control',
-      params: { Cmd: Buffer.from(text).toString('base64'), DataOfCmd: 'base64', TypeOfRemote: 'SendInputString' },
+      params: {
+        Cmd: Buffer.from(text).toString('base64'),
+        DataOfCmd: 'base64',
+        TypeOfRemote: 'SendInputString',
+      },
     });
   }
 
   private emitToHost(event: string, data?: object): Promise<void> {
-    return this.remoteChannel.send({ method: 'ms.channel.emit', params: { event, to: 'host', ...(data ? { data } : {}) } });
+    return this.remoteChannel.send({
+      method: 'ms.channel.emit',
+      params: { event, to: 'host', ...(data ? { data } : {}) },
+    });
   }
 
   /**
@@ -427,14 +534,18 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     let listener: (message: ChannelMessage) => void = () => undefined;
     const body = (message: ChannelMessage) => {
       try {
-        return message.event === TILES_EVENT ? JSON.parse(String(message.data)) as { id?: string; response?: unknown } : null;
+        return message.event === TILES_EVENT
+          ? (JSON.parse(String(message.data)) as { id?: string; response?: unknown })
+          : null;
       } catch {
         return null;
       }
     };
     try {
       let ready: () => void = () => undefined;
-      const serviceReady = new Promise<void>((resolve) => { ready = resolve; });
+      const serviceReady = new Promise<void>((resolve) => {
+        ready = resolve;
+      });
       const listed = new Promise<unknown>((resolve) => {
         listener = (message) => {
           const reply = body(message);
@@ -444,14 +555,27 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
         this.on('tiles', listener);
       });
       await this.tilesChannel.open(3000);
-      if (!this.tilesReady) await timeout(serviceReady, 3000, 'The TV\u2019s quick-settings service did not get ready.');
-      await this.tilesChannel.send({ method: 'ms.channel.emit', params: { event: TILES_EVENT, to: 'host',
-        data: JSON.stringify({ version: '0.2', id: 'get.apptiles', seqId: '1', params: {} }) } });
+      if (!this.tilesReady)
+        await timeout(
+          serviceReady,
+          3000,
+          'The TV\u2019s quick-settings service did not get ready.',
+        );
+      await this.tilesChannel.send({
+        method: 'ms.channel.emit',
+        params: {
+          event: TILES_EVENT,
+          to: 'host',
+          data: JSON.stringify({ version: '0.2', id: 'get.apptiles', seqId: '1', params: {} }),
+        },
+      });
       const response = await timeout(listed, 5000, 'The TV listed no app tiles.');
       if (!Array.isArray(response)) return [];
       return response.flatMap((tile: { appId?: unknown; title?: unknown }) => {
         const id = /^d\/webapp@(.+)$/.exec(String(tile.appId ?? ''))?.[1];
-        return id ? [{ id, name: typeof tile.title === 'string' && tile.title ? tile.title : id, type: 2 }] : [];
+        return id
+          ? [{ id, name: typeof tile.title === 'string' && tile.title ? tile.title : id, type: 2 }]
+          : [];
       });
     } finally {
       this.off('tiles', listener);
@@ -469,7 +593,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       });
       await this.emitToHost('ed.installedApp.get');
       const reply = await timeout(listed, 3000, 'The TV sent no app list.');
-      const apps = (reply.data as { data: { appId: string; name: string; app_type: number }[] }).data;
+      const apps = (reply.data as { data: { appId: string; name: string; app_type: number }[] })
+        .data;
       return apps.map((app) => ({ id: app.appId, name: app.name, type: app.app_type }));
     } finally {
       this.off('remote', listener);
@@ -480,10 +605,16 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   private async probeApps(probe = { stopped: false }): Promise<TvApp[]> {
     const found: (TvApp | null)[] = [];
     for (let start = 0; start < KNOWN_APPS.length && !probe.stopped; start += PROBES_AT_ONCE) {
-      found.push(...await Promise.all(KNOWN_APPS.slice(start, start + PROBES_AT_ONCE).map((app) => this.probeApp(app))));
+      found.push(
+        ...(await Promise.all(
+          KNOWN_APPS.slice(start, start + PROBES_AT_ONCE).map((app) => this.probeApp(app)),
+        )),
+      );
     }
     const apps = found.filter((app) => app !== null);
-    return apps.filter((app, index) => apps.findIndex((other) => other.name === app.name) === index);
+    return apps.filter(
+      (app, index) => apps.findIndex((other) => other.name === app.name) === index,
+    );
   }
 
   /** An app is installed when the TV answers for its id; a connection the TV dropped is asked once more. */
@@ -509,9 +640,16 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       await this.appRequest(app.id, 'POST');
       return;
     }
-    await this.emitToHost('ed.apps.launch', { action_type: app.type === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH', appId: app.id, metaTag });
+    await this.emitToHost('ed.apps.launch', {
+      action_type: app.type === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH',
+      appId: app.id,
+      metaTag,
+    });
   }
 
+  /**
+   *
+   */
   openUrl(url: string): Promise<void> {
     return this.launch({ id: 'org.tizen.browser', type: 4 }, url);
   }
@@ -523,7 +661,12 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     if (!art) return;
     const waiter = art.requestId === null ? undefined : this.pending.get(art.requestId);
     if (waiter && art.event === 'error') {
-      waiter.reject(tvError(`The TV refused ${waiter.request} (error ${String(art.body['error_code'])}).`, String(art.body['error_code'])));
+      waiter.reject(
+        tvError(
+          `The TV refused ${waiter.request} (error ${String(art.body['error_code'])}).`,
+          String(art.body['error_code']),
+        ),
+      );
     } else if (waiter) {
       waiter.resolve(art.body);
     }
@@ -553,9 +696,14 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       };
       this.on('art', listener);
     });
-    return timeout(pushed, patience, `The TV did not report ${event}.`).finally(() => this.off('art', listener));
+    return timeout(pushed, patience, `The TV did not report ${event}.`).finally(() =>
+      this.off('art', listener),
+    );
   }
 
+  /**
+   *
+   */
   async artMode(): Promise<boolean> {
     const reply = await this.art('get_artmode_status');
     return (reply['value'] ?? reply['status']) === 'on';
@@ -567,7 +715,7 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
    * and a request for the mode it is already in with nothing at all.
    */
   async setArtMode(on: boolean): Promise<boolean> {
-    if (await this.artMode().catch(() => null) === on) return false;
+    if ((await this.artMode().catch(() => null)) === on) return false;
     try {
       await Promise.any([
         this.art('set_artmode_status', { value: on ? 'on' : 'off' }),
@@ -575,7 +723,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       ]);
     } catch {
       // silence is fine when the mode could not be read first and the TV was in it all along
-      if (await this.artMode().catch(() => null) !== on) throw new Error('The TV did not change art mode.');
+      if ((await this.artMode().catch(() => null)) !== on)
+        throw new Error('The TV did not change art mode.');
     }
     return true;
   }
@@ -591,40 +740,81 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return category ? artworks.filter((artwork) => artwork.category_id === category) : artworks;
   }
 
+  /**
+   *
+   */
   async currentArtwork(): Promise<Artwork> {
-    return await this.art('get_current_artwork') as unknown as Artwork;
+    return (await this.art('get_current_artwork')) as unknown as Artwork;
   }
 
+  /**
+   *
+   */
   async selectArtwork(contentId: string, show = true): Promise<void> {
     await this.art('select_image', { category_id: null, content_id: contentId, show });
   }
 
+  /**
+   *
+   */
   async deleteArtwork(contentId: string): Promise<void> {
     await this.art('delete_image_list', { content_id_list: [{ content_id: contentId }] });
   }
 
+  /**
+   *
+   */
   async setMatte(contentId: string, matte: string): Promise<void> {
     await this.art('change_matte', { content_id: contentId, matte_id: matte });
   }
 
+  /**
+   *
+   */
   async setPhotoFilter(contentId: string, filter: string): Promise<void> {
     await this.art('set_photo_filter', { content_id: contentId, filter_id: filter });
   }
 
   /** The matte types and colours the TV offers, each colour with its swatch; a matte id is `<type>_<colour>`, or `none`. */
-  async mattes(): Promise<{ types: string[]; colours: string[]; swatches: Record<string, string> }> {
+  async mattes(): Promise<{
+    types: string[];
+    colours: string[];
+    swatches: Record<string, string>;
+  }> {
     const reply = await this.art('get_matte_list');
-    const colours = parseNested(reply['matte_color_list']) as { color: string; R?: number; G?: number; B?: number }[];
-    const hex = (value: number | undefined) => Math.max(0, Math.min(255, Math.round(value ?? 0))).toString(16).padStart(2, '0');
+    const colours = parseNested(reply['matte_color_list']) as {
+      color: string;
+      R?: number;
+      G?: number;
+      B?: number;
+    }[];
+    const hex = (value: number | undefined) =>
+      Math.max(0, Math.min(255, Math.round(value ?? 0)))
+        .toString(16)
+        .padStart(2, '0');
     return {
-      types: (parseNested(reply['matte_type_list']) as { matte_type: string }[]).map((matte) => matte.matte_type),
+      types: (parseNested(reply['matte_type_list']) as { matte_type: string }[]).map(
+        (matte) => matte.matte_type,
+      ),
       colours: colours.map((colour) => colour.color),
-      swatches: Object.fromEntries(colours.map((colour) => [colour.color, `#${hex(colour.R)}${hex(colour.G)}${hex(colour.B)}`])),
+      swatches: Object.fromEntries(
+        colours.map((colour) => [
+          colour.color,
+          `#${hex(colour.R)}${hex(colour.G)}${hex(colour.B)}`,
+        ]),
+      ),
     };
   }
 
+  /**
+   *
+   */
   async photoFilters(): Promise<string[]> {
-    return (parseNested((await this.art('get_photo_filter_list'))['filter_list']) as { filter_id: string }[]).map((filter) => filter.filter_id);
+    return (
+      parseNested((await this.art('get_photo_filter_list'))['filter_list']) as {
+        filter_id: string;
+      }[]
+    ).map((filter) => filter.filter_id);
   }
 
   /** The slideshow as set; a TV that has never had one reports no category, which is then My Photos. */
@@ -633,11 +823,17 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     const minutes = Number(reply['value']);
     return {
       minutes: Number.isFinite(minutes) ? minutes : 0,
-      category: typeof reply['category_id'] === 'string' && reply['category_id'] ? reply['category_id'] : 'MY-C0002',
+      category:
+        typeof reply['category_id'] === 'string' && reply['category_id']
+          ? reply['category_id']
+          : 'MY-C0002',
       shuffle: reply['type'] === 'shuffleslideshow',
     };
   }
 
+  /**
+   *
+   */
   async setFavourite(contentId: string, favourite: boolean): Promise<void> {
     await this.art('change_favorite', { content_id: contentId, status: favourite ? 'on' : 'off' });
   }
@@ -654,6 +850,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
+  /**
+   *
+   */
   async setArtSetting(setting: ArtSetting, value: string | number): Promise<void> {
     await this.art(`set_${setting}`, { value: String(value) });
   }
@@ -673,7 +872,12 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   }
 
   private async transferConnection(reply: Reply): Promise<TransferConnection> {
-    const connection = parseNested(reply['conn_info']) as { ip: string; port: string | number; key: string; secured?: boolean };
+    const connection = parseNested(reply['conn_info']) as {
+      ip: string;
+      port: string | number;
+      key: string;
+      secured?: boolean;
+    };
     const secured = connection.secured === true;
     // a 2022 Frame resets a secured socket that is opened straight after its reply
     if (secured) await this.transports.sleep(1000);
@@ -693,22 +897,41 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     return this.oneFileAtATime(() => this.sendImage(image, options));
   }
 
-  private async sendImage(image: Buffer, { fileType = 'jpg', matte = 'none', portraitMatte = matte, date }: UploadOptions): Promise<string> {
+  private async sendImage(
+    image: Buffer,
+    { fileType = 'jpg', matte = 'none', portraitMatte = matte, date }: UploadOptions,
+  ): Promise<string> {
     const type = fileType === 'jpeg' ? 'jpg' : fileType;
     const added = this.artEvent('image_added', 30_000);
     added.catch(() => undefined);
-    const reply = await this.art('send_image', {
-      ...this.transferRequest(),
-      file_type: type,
-      image_date: date ?? imageDate(new Date()),
-      matte_id: matte,
-      portrait_matte_id: portraitMatte,
-      file_size: image.length,
-    }, 10_000);
+    const reply = await this.art(
+      'send_image',
+      {
+        ...this.transferRequest(),
+        file_type: type,
+        image_date: date ?? imageDate(new Date()),
+        matte_id: matte,
+        portrait_matte_id: portraitMatte,
+        file_size: image.length,
+      },
+      10_000,
+    );
     const connection = await this.transferConnection(reply);
-    await this.transports.sendFile(connection, encodeTransfer({
-      num: 0, total: 1, fileLength: image.length, fileName: 'dummy', fileType: type, secKey: connection.key, version: '0.0.1',
-    }, image));
+    await this.transports.sendFile(
+      connection,
+      encodeTransfer(
+        {
+          num: 0,
+          total: 1,
+          fileLength: image.length,
+          fileName: 'dummy',
+          fileType: type,
+          secKey: connection.key,
+          version: '0.0.1',
+        },
+        image,
+      ),
+    );
     return String((await added)['content_id']);
   }
 
@@ -725,11 +948,17 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   }
 
   private async receiveThumbnail(contentId: string): Promise<TransferFile> {
-    const reply = await this.art('get_thumbnail_list', {
-      ...this.transferRequest(),
-      content_id_list: [{ content_id: contentId }],
-    }, 10_000);
-    const [file] = decodeTransfer(await this.transports.receiveFile(await this.transferConnection(reply)));
+    const reply = await this.art(
+      'get_thumbnail_list',
+      {
+        ...this.transferRequest(),
+        content_id_list: [{ content_id: contentId }],
+      },
+      10_000,
+    );
+    const [file] = decodeTransfer(
+      await this.transports.receiveFile(await this.transferConnection(reply)),
+    );
     if (!file) throw new Error(`The TV sent no thumbnail for ${contentId}.`);
     return file;
   }
@@ -737,22 +966,31 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   // --- UPnP RenderingControl, port 9197 ---
 
   private async rendering(action: string, argumentsXml = ''): Promise<string> {
-    const response = await this.transports.http(`http://${this.address}:9197/upnp/control/RenderingControl1`, {
-      method: 'POST',
-      ...soapRequest(action, argumentsXml),
-    });
+    const response = await this.transports.http(
+      `http://${this.address}:9197/upnp/control/RenderingControl1`,
+      {
+        method: 'POST',
+        ...soapRequest(action, argumentsXml),
+      },
+    );
     if (!response.ok) throw new Error(`The TV refused ${action}.`);
     return response.text();
   }
 
   // --- UPnP AVTransport, port 9197: the TV's media renderer ---
 
-  private async transport(action: string, args: Readonly<Record<string, string>> = {}): Promise<string> {
-    const response = await this.transports.http(`http://${this.address}:9197/upnp/control/AVTransport1`, {
-      method: 'POST',
-      timeout: 10_000,
-      ...transportRequest(action, args),
-    });
+  private async transport(
+    action: string,
+    args: Readonly<Record<string, string>> = {},
+  ): Promise<string> {
+    const response = await this.transports.http(
+      `http://${this.address}:9197/upnp/control/AVTransport1`,
+      {
+        method: 'POST',
+        timeout: 10_000,
+        ...transportRequest(action, args),
+      },
+    );
     const body = await response.text();
     if (!response.ok) {
       const fault = upnpFault(body);
@@ -767,10 +1005,13 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
    * takes it in, then play.
    */
   async playUrl(url: string, media: Omit<Media, 'url'>): Promise<void> {
-    await this.transport('Stop').catch(() => undefined);   // nothing was playing
-    await this.transport('SetAVTransportURI', { CurrentURI: url, CurrentURIMetaData: mediaMetadata({ url, ...media }) });
+    await this.transport('Stop').catch(() => undefined); // nothing was playing
+    await this.transport('SetAVTransportURI', {
+      CurrentURI: url,
+      CurrentURIMetaData: mediaMetadata({ url, ...media }),
+    });
     for (let waited = 0; waited < MEDIA_SETTLE; waited += MEDIA_POLL) {
-      if (await this.transportState().catch(() => null) !== 'TRANSITIONING') break;
+      if ((await this.transportState().catch(() => null)) !== 'TRANSITIONING') break;
       await this.transports.sleep(MEDIA_POLL);
     }
     await this.transport('Play', { Speed: '1' });
@@ -781,7 +1022,10 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
    * request for its first byte, then the file extension. Endless streams answer headers only.
    */
   async mediaType(url: string): Promise<string> {
-    for (const request of [{ method: 'HEAD' }, { method: 'GET', headers: { Range: 'bytes=0-0' } }]) {
+    for (const request of [
+      { method: 'HEAD' },
+      { method: 'GET', headers: { Range: 'bytes=0-0' } },
+    ]) {
       try {
         const response = await this.transports.http(url, { ...request, timeout: 3000 });
         const type = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
@@ -790,7 +1034,8 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
         // unreachable or slow; the extension decides
       }
     }
-    const extension = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(new URL(url).pathname + '?')?.[1]?.toLowerCase() ?? '';
+    const extension =
+      /\.([a-z0-9]+)(?:[?#]|$)/i.exec(new URL(url).pathname + '?')?.[1]?.toLowerCase() ?? '';
     return MEDIA_TYPES[extension] ?? 'video/mp4';
   }
 
@@ -802,25 +1047,43 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
   /** The URL the renderer holds now, or an empty string. */
   async currentMediaUrl(): Promise<string> {
     return soapValue(await this.transport('GetMediaInfo'), 'CurrentURI')
-      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
   }
 
+  /**
+   *
+   */
   async stopPlayback(): Promise<void> {
     await this.transport('Stop');
   }
 
+  /**
+   *
+   */
   async volume(): Promise<number> {
     return Number(soapValue(await this.rendering('GetVolume'), 'CurrentVolume'));
   }
 
+  /**
+   *
+   */
   async setVolume(volume: number): Promise<void> {
     await this.rendering('SetVolume', `<DesiredVolume>${Math.round(volume)}</DesiredVolume>`);
   }
 
+  /**
+   *
+   */
   async muted(): Promise<boolean> {
     return soapValue(await this.rendering('GetMute'), 'CurrentMute') === '1';
   }
 
+  /**
+   *
+   */
   async setMuted(muted: boolean): Promise<void> {
     await this.rendering('SetMute', `<DesiredMute>${muted ? 1 : 0}</DesiredMute>`);
   }
@@ -840,13 +1103,21 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       result?: Reply;
       error?: { code: number; message?: string };
     };
-    if (reply.error) throw tvError(`IP Control ${method}: ${reply.error.message ?? reply.error.code}`, reply.error.code);
+    if (reply.error)
+      throw tvError(
+        `IP Control ${method}: ${reply.error.message ?? reply.error.code}`,
+        reply.error.code,
+      );
     return reply.result ?? {};
   }
 
+  /**
+   *
+   */
   ipControl(method: string, params: Reply = {}): Promise<Reply> {
     // a call without a token would be taken for a pairing attempt
-    if (!this.ipControlToken) return Promise.reject(new Error('IP Control is not paired with this TV.'));
+    if (!this.ipControlToken)
+      return Promise.reject(new Error('IP Control is not paired with this TV.'));
     return this.rpc(method, { AccessToken: this.ipControlToken, ...params }, 5000);
   }
 
@@ -862,6 +1133,9 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
 
   // --- Wake-on-LAN ---
 
+  /**
+   *
+   */
   async wake(mac: string): Promise<void> {
     const packet = magicPacket(mac);
     // shortcut: the directed broadcast assumes a /24 network; make it a setting if a larger LAN needs it
@@ -871,5 +1145,4 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
       await this.transports.sleep(100);
     }
   }
-
 }

@@ -33,7 +33,10 @@ describe('parseNested', () => {
   });
 
   it('unescapes the HTML entities that art API 6.0 sends', () => {
-    assert.deepEqual(parseNested('{&#34;ip&#34;:&quot;10.0.0.2&quot;,&#34;a&#34;:&#34;b &amp; c&#34;}'), { ip: '10.0.0.2', a: 'b & c' });
+    assert.deepEqual(
+      parseNested('{&#34;ip&#34;:&quot;10.0.0.2&quot;,&#34;a&#34;:&#34;b &amp; c&#34;}'),
+      { ip: '10.0.0.2', a: 'b & c' },
+    );
   });
 
   it('throws on text that is not JSON either way', () => {
@@ -74,7 +77,10 @@ describe('file transfer framing', () => {
       encodeTransfer({ fileLength: 2, num: 1, total: 2, fileType: 'jpg' }, Buffer.from('de')),
     ]);
     const files = decodeTransfer(stream);
-    assert.deepEqual(files.map((file) => file.data.toString()), ['abc', 'de']);
+    assert.deepEqual(
+      files.map((file) => file.data.toString()),
+      ['abc', 'de'],
+    );
     assert.equal(files[1]?.header.fileType, 'jpg');
   });
 
@@ -83,7 +89,10 @@ describe('file transfer framing', () => {
       encodeTransfer({ fileLength: 3 }, Buffer.from('abc')),
       encodeTransfer({ fileLength: 10 }, Buffer.from('short')),
     ]);
-    assert.deepEqual(decodeTransfer(stream).map((file) => file.data.toString()), ['abc']);
+    assert.deepEqual(
+      decodeTransfer(stream).map((file) => file.data.toString()),
+      ['abc'],
+    );
   });
 
   it('reads nothing from an empty stream', () => {
@@ -93,7 +102,11 @@ describe('file transfer framing', () => {
 
 describe('parseKeySequence', () => {
   it('adds the KEY_ prefix, upper-cases and splits on commas and spaces', () => {
-    assert.deepEqual(parseKeySequence('home, right KEY_ENTER'), ['KEY_HOME', 'KEY_RIGHT', 'KEY_ENTER']);
+    assert.deepEqual(parseKeySequence('home, right KEY_ENTER'), [
+      'KEY_HOME',
+      'KEY_RIGHT',
+      'KEY_ENTER',
+    ]);
   });
 
   it('repeats a key written as name*count', () => {
@@ -118,21 +131,39 @@ describe('parseKeySequence', () => {
 describe('channelUrl', () => {
   it('uses TLS on port 8002 and carries the base64 name and the token', () => {
     assert.equal(
-      channelUrl({ address: '10.0.0.2', secure: true, channel: 'samsung.remote.control', name: 'Homey', token: '123' }),
+      channelUrl({
+        address: '10.0.0.2',
+        secure: true,
+        channel: 'samsung.remote.control',
+        name: 'Homey',
+        token: '123',
+      }),
       'wss://10.0.0.2:8002/api/v2/channels/samsung.remote.control?name=SG9tZXk=&token=123',
     );
   });
 
   it('leaves the token out before pairing', () => {
     assert.equal(
-      channelUrl({ address: '10.0.0.2', secure: true, channel: 'com.samsung.art-app', name: 'Homey', token: null }),
+      channelUrl({
+        address: '10.0.0.2',
+        secure: true,
+        channel: 'com.samsung.art-app',
+        name: 'Homey',
+        token: null,
+      }),
       'wss://10.0.0.2:8002/api/v2/channels/com.samsung.art-app?name=SG9tZXk=',
     );
   });
 
   it('uses a plain websocket on port 8001 for TVs without token authentication', () => {
     assert.equal(
-      channelUrl({ address: '10.0.0.2', secure: false, channel: 'samsung.remote.control', name: 'Homey', token: null }),
+      channelUrl({
+        address: '10.0.0.2',
+        secure: false,
+        channel: 'samsung.remote.control',
+        name: 'Homey',
+        token: null,
+      }),
       'ws://10.0.0.2:8001/api/v2/channels/samsung.remote.control?name=SG9tZXk=',
     );
   });
@@ -142,7 +173,12 @@ describe('keyMessage', () => {
   it('builds the remote control payload', () => {
     assert.deepEqual(keyMessage('KEY_VOLUP', 'Click'), {
       method: 'ms.remote.control',
-      params: { Cmd: 'Click', DataOfCmd: 'KEY_VOLUP', Option: 'false', TypeOfRemote: 'SendRemoteKey' },
+      params: {
+        Cmd: 'Click',
+        DataOfCmd: 'KEY_VOLUP',
+        Option: 'false',
+        TypeOfRemote: 'SendRemoteKey',
+      },
     });
   });
 });
@@ -153,7 +189,11 @@ describe('art messages', () => {
     assert.equal(message.method, 'ms.channel.emit');
     assert.equal(message.params.event, 'art_app_request');
     assert.equal(message.params.to, 'host');
-    assert.deepEqual(JSON.parse(message.params.data), { request: 'get_artmode_status', id: 'abc', request_id: 'abc' });
+    assert.deepEqual(JSON.parse(message.params.data), {
+      request: 'get_artmode_status',
+      id: 'abc',
+      request_id: 'abc',
+    });
   });
 
   it('adds the extra fields of a request', () => {
@@ -162,8 +202,14 @@ describe('art messages', () => {
   });
 
   it('unwraps a reply and finds its request id under either name', () => {
-    const newApi = parseArtMessage({ event: 'd2d_service_message', data: '{"event":"artmode_status","value":"on","request_id":"abc"}' });
-    const oldApi = parseArtMessage({ event: 'd2d_service_message', data: '{"event":"artmode_status","value":"on","id":"abc"}' });
+    const newApi = parseArtMessage({
+      event: 'd2d_service_message',
+      data: '{"event":"artmode_status","value":"on","request_id":"abc"}',
+    });
+    const oldApi = parseArtMessage({
+      event: 'd2d_service_message',
+      data: '{"event":"artmode_status","value":"on","id":"abc"}',
+    });
     assert.equal(newApi?.requestId, 'abc');
     assert.equal(oldApi?.requestId, 'abc');
     assert.equal(newApi?.event, 'artmode_status');
@@ -179,13 +225,23 @@ describe('art messages', () => {
 describe('SOAP', () => {
   it('builds a RenderingControl request with its SOAPAction header', () => {
     const request = soapRequest('SetVolume', '<DesiredVolume>20</DesiredVolume>');
-    assert.equal(request.headers['SOAPAction'], '"urn:schemas-upnp-org:service:RenderingControl:1#SetVolume"');
-    assert.match(request.body, /<u:SetVolume xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1">/);
-    assert.match(request.body, /<InstanceID>0<\/InstanceID><Channel>Master<\/Channel><DesiredVolume>20<\/DesiredVolume>/);
+    assert.equal(
+      request.headers.SOAPAction,
+      '"urn:schemas-upnp-org:service:RenderingControl:1#SetVolume"',
+    );
+    assert.match(
+      request.body,
+      /<u:SetVolume xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1">/,
+    );
+    assert.match(
+      request.body,
+      /<InstanceID>0<\/InstanceID><Channel>Master<\/Channel><DesiredVolume>20<\/DesiredVolume>/,
+    );
   });
 
   it('reads a value from the reply the TV sends', () => {
-    const reply = '<s:Body><u:GetVolumeResponse><CurrentVolume>1</CurrentVolume>\n</u:GetVolumeResponse></s:Body>';
+    const reply =
+      '<s:Body><u:GetVolumeResponse><CurrentVolume>1</CurrentVolume>\n</u:GetVolumeResponse></s:Body>';
     assert.equal(soapValue(reply, 'CurrentVolume'), '1');
   });
 
@@ -196,38 +252,74 @@ describe('SOAP', () => {
 
 describe('media for the TV renderer', () => {
   it('describes a video URL as a DIDL-Lite item with its MIME type, escaping the URL', () => {
-    const didl = mediaMetadata({ url: 'http://10.0.0.5:1984/api/stream.mp4?src=printer&x=1', mimeType: 'video/mp4', title: 'Printer' });
+    const didl = mediaMetadata({
+      url: 'http://10.0.0.5:1984/api/stream.mp4?src=printer&x=1',
+      mimeType: 'video/mp4',
+      title: 'Printer',
+    });
     assert.match(didl, /^<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0\/DIDL-Lite\/"/);
     assert.match(didl, /<upnp:class>object\.item\.videoItem<\/upnp:class>/);
-    assert.match(didl, /<res protocolInfo="http-get:\*:video\/mp4:\*">http:\/\/10\.0\.0\.5:1984\/api\/stream\.mp4\?src=printer&amp;x=1<\/res>/);
+    assert.match(
+      didl,
+      /<res protocolInfo="http-get:\*:video\/mp4:\*">http:\/\/10\.0\.0\.5:1984\/api\/stream\.mp4\?src=printer&amp;x=1<\/res>/,
+    );
     assert.match(didl, /<dc:title>Printer<\/dc:title>/);
   });
 
   it('describes an image as a photo', () => {
-    const didl = mediaMetadata({ url: 'http://10.0.0.4/api/image/abc', mimeType: 'image/jpeg', title: 'Message' });
+    const didl = mediaMetadata({
+      url: 'http://10.0.0.4/api/image/abc',
+      mimeType: 'image/jpeg',
+      title: 'Message',
+    });
     assert.match(didl, /<upnp:class>object\.item\.imageItem\.photo<\/upnp:class>/);
   });
 
   it('describes audio as a music track', () => {
-    assert.match(mediaMetadata({ url: 'http://x/a.mp3', mimeType: 'audio/mpeg', title: 'Radio' }), /object\.item\.audioItem\.musicTrack/);
+    assert.match(
+      mediaMetadata({ url: 'http://x/a.mp3', mimeType: 'audio/mpeg', title: 'Radio' }),
+      /object\.item\.audioItem\.musicTrack/,
+    );
   });
 
   it('escapes the title', () => {
-    assert.match(mediaMetadata({ url: 'http://x/', mimeType: 'video/mp4', title: 'Tom & <Jerry>' }), /Tom &amp; &lt;Jerry&gt;/);
+    assert.match(
+      mediaMetadata({ url: 'http://x/', mimeType: 'video/mp4', title: 'Tom & <Jerry>' }),
+      /Tom &amp; &lt;Jerry&gt;/,
+    );
   });
 
   it('builds an AVTransport request that carries the URL and its description, escaped once more inside SOAP', () => {
-    const didl = mediaMetadata({ url: 'http://x/v.mp4?a=1&b=2', mimeType: 'video/mp4', title: 'V' });
-    const request = transportRequest('SetAVTransportURI', { CurrentURI: 'http://x/v.mp4?a=1&b=2', CurrentURIMetaData: didl });
-    assert.equal(request.headers['SOAPAction'], '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"');
-    assert.match(request.body, /<InstanceID>0<\/InstanceID><CurrentURI>http:\/\/x\/v\.mp4\?a=1&amp;b=2<\/CurrentURI>/);
+    const didl = mediaMetadata({
+      url: 'http://x/v.mp4?a=1&b=2',
+      mimeType: 'video/mp4',
+      title: 'V',
+    });
+    const request = transportRequest('SetAVTransportURI', {
+      CurrentURI: 'http://x/v.mp4?a=1&b=2',
+      CurrentURIMetaData: didl,
+    });
+    assert.equal(
+      request.headers.SOAPAction,
+      '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"',
+    );
+    assert.match(
+      request.body,
+      /<InstanceID>0<\/InstanceID><CurrentURI>http:\/\/x\/v\.mp4\?a=1&amp;b=2<\/CurrentURI>/,
+    );
     assert.match(request.body, /<CurrentURIMetaData>&lt;DIDL-Lite /);
     assert.doesNotMatch(request.body, /<Channel>/);
   });
 
   it('builds Play with its speed and Stop with nothing else', () => {
-    assert.match(transportRequest('Play', { Speed: '1' }).body, /<u:Play xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0<\/InstanceID><Speed>1<\/Speed><\/u:Play>/);
-    assert.match(transportRequest('Stop').body, /<u:Stop xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0<\/InstanceID><\/u:Stop>/);
+    assert.match(
+      transportRequest('Play', { Speed: '1' }).body,
+      /<u:Play xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0<\/InstanceID><Speed>1<\/Speed><\/u:Play>/,
+    );
+    assert.match(
+      transportRequest('Stop').body,
+      /<u:Stop xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0<\/InstanceID><\/u:Stop>/,
+    );
   });
 });
 

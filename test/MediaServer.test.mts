@@ -8,7 +8,7 @@ describe('MediaServer', () => {
   const server = new MediaServer({ address: async () => '127.0.0.1', now: () => now });
 
   before(() => server.start());
-  after(() => server.close());
+  after(() => { server.close(); });
 
   it('serves what it publishes at a random address with a file extension', async () => {
     const url = await server.publish(Buffer.from('png bytes'), 'image/png', 'png', 60_000);

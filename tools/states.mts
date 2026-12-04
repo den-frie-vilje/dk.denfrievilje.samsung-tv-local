@@ -21,8 +21,16 @@ const [address, command = 'read', argument] = process.argv.slice(2);
 if (!address) throw new Error('Usage: node tools/states.mts <address> <command> [argument]');
 
 const stateFile = new URL('../.tv.json', import.meta.url);
-const state = JSON.parse(await readFile(stateFile, 'utf8').catch(() => '{}')) as { token?: string; ipControlToken?: string };
-const tv = new SamsungTv({ address, token: state.token ?? null, ipControlToken: state.ipControlToken ?? null, name: 'Homey (test)' });
+const state = JSON.parse(await readFile(stateFile, 'utf8').catch(() => '{}')) as {
+  token?: string;
+  ipControlToken?: string;
+};
+const tv = new SamsungTv({
+  address,
+  token: state.token ?? null,
+  ipControlToken: state.ipControlToken ?? null,
+  name: 'Homey (test)',
+});
 // a token the TV hands out after Allow is kept, as tools/tv.mts and the app keep theirs; the next run would ask again
 const saving: Promise<void>[] = [];
 tv.on('token', (token) => {
@@ -30,7 +38,10 @@ tv.on('token', (token) => {
   saving.push(writeFile(stateFile, JSON.stringify(state, null, 2)));
 });
 const log = new URL('../.tv-states.jsonl', import.meta.url);
-const raw = tv as unknown as { art(request: string): Promise<Record<string, unknown>>; appRequest(id: string, method: string): Promise<Record<string, unknown>> };
+const raw = tv as unknown as {
+  art(request: string): Promise<Record<string, unknown>>;
+  appRequest(id: string, method: string): Promise<Record<string, unknown>>;
+};
 
 const APPS = { Browser: '3202010022079', YouTube: '111299001912', Netflix: '3201907018807' };
 const SETTLE = 6000;
@@ -52,15 +63,23 @@ const attempt = async <T,>(read: () => Promise<T>) => {
 const afterwards: Promise<void>[] = [];
 
 function controller(mac: string | null): TvController {
-  const host = memoryHost(['onoff', 'remote_power', 'remote_art', 'art_mode', 'media_input'], mac ? { mac } : {});
+  const host = memoryHost(
+    ['onoff', 'remote_power', 'remote_art', 'art_mode', 'media_input'],
+    mac ? { mac } : {},
+  );
   return new TvController(tv, host, {
     sleep: (milliseconds) => sleep(milliseconds).then(() => undefined),
     now: () => Date.now(),
     onArtworkChanged: () => undefined,
     translate: (key) => key,
     drawMessage: (text) => drawPng(messageSvg(text)),
-    publish: () => Promise.reject(new Error('A message on television needs the Homey to serve it; test in art mode.')),
-    later: (milliseconds, run) => { afterwards.push(sleep(milliseconds).then(run)); },
+    publish: () =>
+      Promise.reject(
+        new Error('A message on television needs the Homey to serve it; test in art mode.'),
+      ),
+    later: (milliseconds, run) => {
+      afterwards.push(sleep(milliseconds).then(run));
+    },
   });
 }
 
@@ -96,11 +115,24 @@ const commands: Record<string, () => Promise<unknown>> = {
     // app-burst art,tv,off,on,Browser,Netflix: fired at once on one controller, as quick presses in the widget arrive;
     // transitions run in order, so the screen should end on the last
     const burst = controller(mac);
-    const goal = (name: string) => ({ art: () => burst.setArtMode(true), tv: () => burst.setArtMode(false),
-      off: () => burst.setOn(false), on: () => burst.setOn(true) } as Record<string, () => Promise<void>>)[name]
-      ?? (() => burst.launchApp({ id: app(name), type: 2 }));
+    const goal = (name: string) =>
+      (
+        ({
+          art: () => burst.setArtMode(true),
+          tv: () => burst.setArtMode(false),
+          off: () => burst.setOn(false),
+          on: () => burst.setOn(true),
+        }) as Record<string, () => Promise<void>>
+      )[name] ?? (() => burst.launchApp({ id: app(name), type: 2 }));
     const started = Date.now();
-    const results = await Promise.all((argument ?? '').split(',').map((name) => goal(name)().then(() => `${name} ok`, (error: Error) => `${name} ${error.message}`)));
+    const results = await Promise.all(
+      (argument ?? '').split(',').map((name) =>
+        goal(name)().then(
+          () => `${name} ok`,
+          (error: Error) => `${name} ${error.message}`,
+        ),
+      ),
+    );
     return { results, seconds: (Date.now() - started) / 1000 };
   },
   'app-message': async () => {
@@ -130,22 +162,37 @@ const reading = {
   at: new Date().toISOString(),
   command: argument ? `${command} ${argument}` : command,
   answer: sent ?? 'done',
-  power: device ? device['PowerState'] ?? '(none)' : 'no answer',
+  power: device ? (device['PowerState'] ?? '(none)') : 'no answer',
   art: await attempt(async () => (await raw.art('get_artmode_status'))['value']),
   artwork: await attempt(async () => (await raw.art('get_current_artwork'))['content_id']),
   artSettings: await attempt(() => tv.artSettings()),
   ipControl: await attempt(() => tv.ipControl('getTVStates')),
   muted: await attempt(() => tv.muted()),
-  apps: Object.fromEntries(await Promise.all(Object.entries(APPS).map(async ([name, id]) => {
-    const status = await attempt(() => raw.appRequest(id, 'GET'));
-    return [name, typeof status === 'object' ? `running ${status['running']}, visible ${status['visible']}` : status];
-  }))),
+  apps: Object.fromEntries(
+    await Promise.all(
+      Object.entries(APPS).map(async ([name, id]) => {
+        const status = await attempt(() => raw.appRequest(id, 'GET'));
+        return [
+          name,
+          typeof status === 'object'
+            ? `running ${status['running']}, visible ${status['visible']}`
+            : status,
+        ];
+      }),
+    ),
+  ),
   device,
 };
 
 // what changed in the REST answer since the last reading, to find a field that tells one screen from another
-const previous = (await readFile(log, 'utf8').catch(() => '')).trim().split('\n').filter(Boolean).pop();
-const before = previous ? (JSON.parse(previous) as { device: Record<string, unknown> | null }).device ?? {} : {};
+const previous = (await readFile(log, 'utf8').catch(() => ''))
+  .trim()
+  .split('\n')
+  .filter(Boolean)
+  .pop();
+const before = previous
+  ? ((JSON.parse(previous) as { device: Record<string, unknown> | null }).device ?? {})
+  : {};
 const changed = Object.keys({ ...before, ...(device ?? {}) })
   .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(device?.[key]))
   .map((key) => `${key}: ${JSON.stringify(before[key])} → ${JSON.stringify(device?.[key])}`);

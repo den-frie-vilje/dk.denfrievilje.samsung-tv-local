@@ -1,6 +1,12 @@
 import { setImmediate as nextTurn } from 'node:timers/promises';
 
-import type { HttpRequest, HttpResponse, TransferConnection, Transports, TvSocket } from '../lib/transports.mts';
+import type {
+  HttpRequest,
+  HttpResponse,
+  TransferConnection,
+  Transports,
+  TvSocket,
+} from '../lib/transports.mts';
 
 type Json = Record<string, unknown>;
 
@@ -16,12 +22,20 @@ export async function until(condition: () => boolean, what = 'the condition'): P
 /** The quick-settings service's answer to a request (MobileBFF), listing these app tiles. */
 export function tiles(request: unknown, appTiles: { appId: string; title: string }[]): Json {
   const { id, seqId } = JSON.parse(String(request)) as { id: string; seqId: string };
-  return { event: '/sec/tv/appdata/mobilebff', data: JSON.stringify({ version: '0.2', id, seqId, statusCode: '100', response: id === 'get.apptiles' ? appTiles : [] }) };
+  return {
+    event: '/sec/tv/appdata/mobilebff',
+    data: JSON.stringify({
+      version: '0.2',
+      id,
+      seqId,
+      statusCode: '100',
+      response: id === 'get.apptiles' ? appTiles : [],
+    }),
+  };
 }
 
 /** A websocket that plays the TV's side of a channel. */
 export class FakeSocket implements TvSocket {
-
   readonly sent: Json[] = [];
   closed = false;
   private readonly listeners = new Map<string, ((value: never) => void)[]>();
@@ -29,17 +43,27 @@ export class FakeSocket implements TvSocket {
   readonly url: string;
   private readonly fake: FakeTransports;
 
+  /**
+   *
+   */
   constructor(url: string, fake: FakeTransports) {
     this.url = url;
     this.fake = fake;
-    if (fake.refuses(this.channel)) setImmediate(() => this.fail(new Error('The TV did not accept the connection in time.')));
-    else if (fake.acceptSockets) setImmediate(() => this.accept());
+    if (fake.refuses(this.channel))
+      setImmediate(() => { this.fail(new Error('The TV did not accept the connection in time.')); });
+    else if (fake.acceptSockets) setImmediate(() => { this.accept(); });
   }
 
+  /**
+   *
+   */
   get channel(): string {
     return /channels\/([^?]+)/.exec(this.url)?.[1] ?? '';
   }
 
+  /**
+   *
+   */
   on(event: string, listener: (value: never) => void): void {
     this.listeners.set(event, [...(this.listeners.get(event) ?? []), listener]);
   }
@@ -48,22 +72,29 @@ export class FakeSocket implements TvSocket {
     for (const listener of this.listeners.get(event) ?? []) listener(value as never);
   }
 
+  /**
+   *
+   */
   send(data: string): void {
     const message = JSON.parse(data) as Json;
     this.sent.push(message);
     const params = message['params'] as Json | undefined;
-    if (params?.['TypeOfRemote'] === 'SendRemoteKey') this.fake.onKey(String(params['Cmd']), String(params['DataOfCmd']));
+    if (params?.['TypeOfRemote'] === 'SendRemoteKey')
+      this.fake.onKey(String(params['Cmd']), String(params['DataOfCmd']));
     if (params?.['to'] === 'host' && typeof params['event'] === 'string') {
       const reply = this.fake.onEmit(params['event'], params['data']);
-      if (reply) setImmediate(() => this.receive(reply));
+      if (reply) setImmediate(() => { this.receive(reply); });
     }
     if (params?.['event'] !== 'art_app_request') return;
     const request = JSON.parse(String(params['data'])) as Json;
     this.fake.artRequests.push(request);
     const reply = this.fake.artReply(request);
-    if (reply) setImmediate(() => this.receiveArt({ request_id: request['request_id'], ...reply }));
+    if (reply) setImmediate(() => { this.receiveArt({ request_id: request['request_id'], ...reply }); });
   }
 
+  /**
+   *
+   */
   close(): void {
     if (this.closed) return;
     this.closed = true;
@@ -73,30 +104,41 @@ export class FakeSocket implements TvSocket {
   /** The TV accepts the connection: connect, then ready on the art channel. */
   accept(data: Json = {}): void {
     this.receive({ event: 'ms.channel.connect', data });
-    if (this.channel === 'com.samsung.art-app' || this.channel === 'com.samsung.tv.mobilebff') this.receive({ event: 'ms.channel.ready', data: {} });
+    if (this.channel === 'com.samsung.art-app' || this.channel === 'com.samsung.tv.mobilebff')
+      this.receive({ event: 'ms.channel.ready', data: {} });
     // the quick-settings service says it is ready once the channel is, as a 2022 Frame does
     if (this.channel === 'com.samsung.tv.mobilebff') {
-      this.receive({ event: '/sec/tv/appdata/mobilebff', data: '{"version":"0.1","id":"notify.service.status","seqId":null,"response":{"status":"ready"}}' });
+      this.receive({
+        event: '/sec/tv/appdata/mobilebff',
+        data: '{"version":"0.1","id":"notify.service.status","seqId":null,"response":{"status":"ready"}}',
+      });
     }
   }
 
+  /**
+   *
+   */
   receive(message: Json): void {
     this.emit('message', JSON.stringify(message));
   }
 
+  /**
+   *
+   */
   receiveArt(body: Json): void {
     this.receive({ event: 'd2d_service_message', data: JSON.stringify(body) });
   }
 
+  /**
+   *
+   */
   fail(error: Error): void {
     this.emit('error', error);
   }
-
 }
 
 /** Records everything the client sends and answers the way the test scripts it. */
 export class FakeTransports implements Transports {
-
   readonly sockets: FakeSocket[] = [];
   readonly httpRequests: { url: string; request: HttpRequest }[] = [];
   readonly rpcRequests: Json[] = [];
@@ -111,19 +153,29 @@ export class FakeTransports implements Transports {
   refuses: (channel: string) => boolean = () => false;
   receivedFile: Buffer = Buffer.alloc(0);
   artReply: (request: Json) => Json | undefined = () => undefined;
-  httpReply: (url: string, request: HttpRequest) => { status?: number; body?: string; headers?: Record<string, string> } | Error = () => ({});
+  httpReply: (
+    url: string,
+    request: HttpRequest,
+  ) => { status?: number; body?: string; headers?: Record<string, string> } | Error = () => ({});
   rpcReply: (request: Json) => Json | Error = () => ({ result: {} });
   /** A key the TV received on the remote channel, for a test's scripted TV to act on. */
   onKey: (command: string, key: string) => void = () => undefined;
   /** What the TV answers to an event sent to it on the remote channel, such as the app list; nothing by default. */
-  onEmit: (event: string, data?: unknown) => Json | undefined = (event, data) => (event === '/sec/tv/appdata/mobilebff' ? tiles(data, []) : undefined);
+  onEmit: (event: string, data?: unknown) => Json | undefined = (event, data) =>
+    event === '/sec/tv/appdata/mobilebff' ? tiles(data, []) : undefined;
 
+  /**
+   *
+   */
   openSocket(url: string): TvSocket {
     const socket = new FakeSocket(url, this);
     this.sockets.push(socket);
     return socket;
   }
 
+  /**
+   *
+   */
   async http(url: string, request: HttpRequest = {}): Promise<HttpResponse> {
     this.httpRequests.push({ url, request });
     const reply = this.httpReply(url, request);
@@ -137,6 +189,9 @@ export class FakeTransports implements Transports {
   mostRpcsAtOnce = 0;
   private rpcsInFlight = 0;
 
+  /**
+   *
+   */
   async rpc(_address: string, body: string): Promise<string> {
     const request = JSON.parse(body) as Json;
     this.rpcRequests.push(request);
@@ -152,18 +207,30 @@ export class FakeTransports implements Transports {
     }
   }
 
+  /**
+   *
+   */
   async sendFile(connection: TransferConnection, frame: Buffer): Promise<void> {
     this.sentFiles.push({ connection, frame });
   }
 
+  /**
+   *
+   */
   async receiveFile(): Promise<Buffer> {
     return this.receivedFile;
   }
 
+  /**
+   *
+   */
   async sendDatagram(packet: Buffer, port: number, addresses: readonly string[]): Promise<void> {
     this.datagrams.push({ packet, port, addresses });
   }
 
+  /**
+   *
+   */
   async portOpen(_address: string, port: number): Promise<boolean> {
     return this.openPorts.has(port);
   }
@@ -201,10 +268,10 @@ export class FakeTransports implements Transports {
 
   /** The key names sent on the remote channel, in order, as "Command KEY". */
   get keys(): string[] {
-    return this.sockets.flatMap((socket) => socket.sent)
+    return this.sockets
+      .flatMap((socket) => socket.sent)
       .map((message) => message['params'] as Json)
       .filter((params) => params['TypeOfRemote'] === 'SendRemoteKey')
       .map((params) => `${String(params['Cmd'])} ${String(params['DataOfCmd'])}`);
   }
-
 }

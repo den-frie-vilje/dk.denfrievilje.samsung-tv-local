@@ -9,6 +9,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import WebSocket from 'ws';
 
+/**
+ *
+ */
 export interface TvSocket {
   send(data: string): void;
   close(): void;
@@ -17,6 +20,9 @@ export interface TvSocket {
   on(event: 'error', listener: (error: Error) => void): void;
 }
 
+/**
+ *
+ */
 export interface HttpRequest {
   readonly method?: string;
   readonly headers?: Readonly<Record<string, string>>;
@@ -24,6 +30,9 @@ export interface HttpRequest {
   readonly timeout?: number;
 }
 
+/**
+ *
+ */
 export interface HttpResponse {
   readonly ok: boolean;
   readonly status: number;
@@ -39,6 +48,9 @@ export interface TransferConnection {
   readonly secured: boolean;
 }
 
+/**
+ *
+ */
 export interface Transports {
   openSocket(url: string): TvSocket;
   http(url: string, request?: HttpRequest): Promise<HttpResponse>;
@@ -59,19 +71,27 @@ const SELF_SIGNED = { rejectUnauthorized: false } as const;
 
 function transferSocket(connection: TransferConnection): net.Socket {
   const target = { host: connection.ip, port: connection.port };
-  const socket = connection.secured ? tls.connect({ ...target, ...SELF_SIGNED }) : net.connect(target);
-  socket.setTimeout(TRANSFER_TIMEOUT, () => socket.destroy(new Error('The TV stopped the file transfer.')));
+  const socket = connection.secured
+    ? tls.connect({ ...target, ...SELF_SIGNED })
+    : net.connect(target);
+  socket.setTimeout(TRANSFER_TIMEOUT, () =>
+    socket.destroy(new Error('The TV stopped the file transfer.')),
+  );
   return socket;
 }
 
+/**
+ *
+ */
 export const networkTransports: Transports = {
   openSocket(url) {
     const socket = new WebSocket(url, { ...SELF_SIGNED, handshakeTimeout: 5000 });
     return {
-      send: (data) => socket.send(data),
-      close: () => socket.terminate(),
+      send: (data) => { socket.send(data); },
+      close: () => { socket.terminate(); },
       on(event: string, listener: (value: never) => void) {
-        if (event === 'message') socket.on('message', (data) => (listener as (text: string) => void)(data.toString()));
+        if (event === 'message')
+          socket.on('message', (data) => { (listener as (text: string) => void)(data.toString()); });
         else socket.on(event, listener as (...values: unknown[]) => void);
       },
     };
@@ -84,23 +104,28 @@ export const networkTransports: Transports = {
 
   rpc(address, body, timeout) {
     return new Promise((resolve, reject) => {
-      const request = https.request({
-        host: address,
-        port: IP_CONTROL_PORT,
-        method: 'POST',
-        timeout,
-        ...SELF_SIGNED,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          'Content-Length': Buffer.byteLength(body),
+      const request = https.request(
+        {
+          host: address,
+          port: IP_CONTROL_PORT,
+          method: 'POST',
+          timeout,
+          ...SELF_SIGNED,
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'Content-Length': Buffer.byteLength(body),
+          },
         },
-      }, (response) => {
-        const chunks: Buffer[] = [];
-        response.on('data', (chunk: Buffer) => chunks.push(chunk));
-        response.on('end', () => resolve(Buffer.concat(chunks).toString()));
-      });
-      request.on('timeout', () => request.destroy(new Error('The TV did not answer on IP Control.')));
+        (response) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => { resolve(Buffer.concat(chunks).toString()); });
+        },
+      );
+      request.on('timeout', () =>
+        request.destroy(new Error('The TV did not answer on IP Control.')),
+      );
       request.on('error', reject);
       request.end(body);
     });
@@ -120,7 +145,7 @@ export const networkTransports: Transports = {
       const socket = transferSocket(connection);
       socket.on('data', (chunk: Buffer) => chunks.push(chunk));
       socket.once('error', reject);
-      socket.once('close', () => resolve(Buffer.concat(chunks)));
+      socket.once('close', () => { resolve(Buffer.concat(chunks)); });
     });
   },
 
@@ -134,7 +159,7 @@ export const networkTransports: Transports = {
         for (const address of addresses) {
           socket.send(packet, port, address, () => {
             left -= 1;
-            if (left === 0) socket.close(() => resolve());
+            if (left === 0) socket.close(() => { resolve(); });
           });
         }
       });
@@ -148,7 +173,10 @@ export const networkTransports: Transports = {
         socket.destroy();
         resolve(open);
       };
-      socket.once('connect', settle(true)).once('timeout', settle(false)).once('error', settle(false));
+      socket
+        .once('connect', settle(true))
+        .once('timeout', settle(false))
+        .once('error', settle(false));
     });
   },
 

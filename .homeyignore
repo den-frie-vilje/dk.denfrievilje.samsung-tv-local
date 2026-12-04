@@ -5,3 +5,7 @@ test/
 tools/
 tsconfig.test.json
 art/
+eslint.config.js
+.prettierrc
+.prettierignore
+.editorconfig

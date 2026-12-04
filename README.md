@@ -8,13 +8,13 @@ only. It needs no Samsung account and no SmartThings token.
 At pairing the app asks each TV what it supports and gives its device those capabilities and Flow
 cards, nothing more.
 
-| The TV has | The device gets |
-|---|---|
-| Any Tizen TV with the remote websocket (2016 and later) | On and off, volume and channel keys, remote key cards, text entry, apps, a web page in the browser |
-| A UPnP media renderer | Cards to play a media address (video, live HLS stream or picture) and to stop it, and to show a message for some seconds: drawn as a picture on the Homey, or shown as an artwork on a Frame in art mode |
-| UPnP volume | A volume slider and mute, with their state |
-| The Frame's art mode | Art mode, art brightness, the artwork on show as the device's image, and the art cards: show, add, delete, mount, photo filter, favourite, slideshow, sensors |
-| IP Control switched on | Input selection with its state, and a reliable power on and off |
+| The TV has                                              | The device gets                                                                                                                                                                                          |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any Tizen TV with the remote websocket (2016 and later) | On and off, volume and channel keys, remote key cards, text entry, apps, a web page in the browser                                                                                                       |
+| A UPnP media renderer                                   | Cards to play a media address (video, live HLS stream or picture) and to stop it, and to show a message for some seconds: drawn as a picture on the Homey, or shown as an artwork on a Frame in art mode |
+| UPnP volume                                             | A volume slider and mute, with their state                                                                                                                                                               |
+| The Frame's art mode                                    | Art mode, art brightness, the artwork on show as the device's image, and the art cards: show, add, delete, mount, photo filter, favourite, slideshow, sensors                                            |
+| IP Control switched on                                  | Input selection with its state, and a reliable power on and off                                                                                                                                          |
 
 Where Homey has a system capability the app uses it (`onoff`, `volume_set`, `volume_mute`,
 `media_input` and the key capabilities), so Homey's own Flow cards apply. Only art mode and art
