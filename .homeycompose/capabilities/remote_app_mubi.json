@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "MUBI",
+    "nl": "MUBI",
+    "de": "MUBI",
+    "fr": "MUBI",
+    "it": "MUBI",
+    "sv": "MUBI",
+    "no": "MUBI",
+    "es": "MUBI",
+    "da": "MUBI",
+    "ru": "MUBI",
+    "pl": "MUBI",
+    "ko": "MUBI",
+    "ar": "MUBI"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mubi.svg"
+}

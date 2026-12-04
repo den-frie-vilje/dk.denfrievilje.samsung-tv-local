@@ -6604,29 +6604,6 @@
       "uiQuickAction": false,
       "icon": "/assets/capabilities/apps/mako.svg"
     },
-    "remote_app_max": {
-      "type": "boolean",
-      "title": {
-        "en": "Max",
-        "nl": "Max",
-        "de": "Max",
-        "fr": "Max",
-        "it": "Max",
-        "sv": "Max",
-        "no": "Max",
-        "es": "Max",
-        "da": "Max",
-        "ru": "Max",
-        "pl": "Max",
-        "ko": "Max",
-        "ar": "Max"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "button",
-      "uiQuickAction": false,
-      "icon": "/assets/capabilities/apps/max.svg"
-    },
     "remote_app_mcafee_security": {
       "type": "boolean",
       "title": {
@@ -6810,6 +6787,29 @@
       "uiComponent": "button",
       "uiQuickAction": false,
       "icon": "/assets/capabilities/apps/mtv_katsomo.svg"
+    },
+    "remote_app_mubi": {
+      "type": "boolean",
+      "title": {
+        "en": "MUBI",
+        "nl": "MUBI",
+        "de": "MUBI",
+        "fr": "MUBI",
+        "it": "MUBI",
+        "sv": "MUBI",
+        "no": "MUBI",
+        "es": "MUBI",
+        "da": "MUBI",
+        "ru": "MUBI",
+        "pl": "MUBI",
+        "ko": "MUBI",
+        "ar": "MUBI"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "uiQuickAction": false,
+      "icon": "/assets/capabilities/apps/mubi.svg"
     },
     "remote_app_my5": {
       "type": "boolean",

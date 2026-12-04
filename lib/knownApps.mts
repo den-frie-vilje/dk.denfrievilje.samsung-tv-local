@@ -11,8 +11,9 @@ export const KNOWN_APPS: readonly TvApp[] = [
   { id: "3201611010983", name: "YouTube Kids", type: 2 },
   { id: "3201706012478", name: "HBO GO", type: 2 },
   { id: "3202004020575", name: "HBO GO Asia", type: 2 },
+  // the catalogue names the 2023 id HBO Max again, as the service is called since 2025
+  { id: "3202301029760", name: "HBO Max", type: 2 },
   { id: "3201601007230", name: "HBO Max", type: 2 },
-  { id: "3202301029760", name: "Max", type: 2 },
   { id: "3201601007625", name: "Hulu", type: 2 },
   { id: "3201512006963", name: "Plex", type: 2 },
   { id: "3201910019365", name: "Prime Video", type: 2 },
@@ -165,6 +166,8 @@ export const KNOWN_APPS: readonly TvApp[] = [
   // Regional apps, with their ids from Samsung's own TV app catalogue (samsung.com/<country>/tvs/smart-tv/samsung-tv-apps/),
   // looked up by hand on 2026-12-04; DRTV, TV 2 Play and Blockbuster also confirmed from a TV or another app's code.
   { id: "3201901017732", name: "DRTV", type: 2 },
+  // looked up in the Danish catalogue in a browser on 2026-12-04 and confirmed on a 2022 Frame
+  { id: "111399002178", name: "MUBI", type: 2 },
   { id: "3202204027042", name: "TV 2 Play", type: 2 },
   { id: "3201708014673", name: "Blockbuster", type: 2 },
   { id: "3202305030988", name: "YouSee Play", type: 2 },
