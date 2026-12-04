@@ -26,17 +26,16 @@ numbers live in `lib/mounts.mts`; the widget draws mounts from them, and composi
   - Squares: three squares of about 785, for three photos.
 - **Single mounts scale the picture to fill one window,** cropping it to the window's shape:
   - Modern thin: 3528 × 1804. Modern: 3211 × 1511. Modern wide: 2941 × 1262.
-- **Flexible shows the whole picture,** stretched to a window about 100 pixels in from every edge:
-  3631 × 1958, wider than 16:9, so a 16:9 picture is stretched about 4 percent across. Two photos agreed
-  to 4 pixels. Only a 16:9 picture has been measured; a photo of another shape may get a window of its
-  own shape.
-- Shadow box: not measured yet.
+- **Flexible and Shadow box show the whole picture,** stretched to a window about 100 pixels in from
+  every edge, wider than 16:9, so a 16:9 picture is stretched about 4 to 5 percent across.
+  - Flexible: 3631 × 1958; two photos agreed to 4 pixels.
+  - Shadow box: 3628 × 1936, from one photo.
+  - Only a 16:9 picture has been measured; a photo of another shape may get a window of its own shape.
 - The camera's angle leaves about ±12 picture pixels of uncertainty on the edges; a photo is cropped
   to fill its window, so that much does not show.
 
 ## Open
 
-- Measure Shadow box, on the calibration copy `MY_F0053`.
-- Then remove from the TV the calibration copies `MY_F0049` to `MY_F0053`, dated 2000-01-01 00:02 and
+- Remove from the TV the calibration copies `MY_F0049` to `MY_F0053`, dated 2000-01-01 00:02 and
   00:03, and the ten mock photos `MY_F0037` to `MY_F0046`, dated 2000-01-01 00:00:01 to 00:00:10, and
   set the owner's own photo as the artwork again.
