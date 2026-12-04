@@ -67,6 +67,8 @@ export interface UploadOptions {
   readonly fileType?: string;
   readonly matte?: string;
   readonly portraitMatte?: string;
+  /** The image date the TV records, in its own form `YYYY:MM:DD HH:MM:SS`; the time of upload when left out. */
+  readonly date?: string;
 }
 
 export interface Slideshow {
@@ -573,14 +575,14 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
    * Uploads a JPEG or PNG to My Photos and resolves with its content id.
    * The TV reports the new image without a request id, so uploads must not overlap.
    */
-  async upload(image: Buffer, { fileType = 'jpg', matte = 'none', portraitMatte = matte }: UploadOptions = {}): Promise<string> {
+  async upload(image: Buffer, { fileType = 'jpg', matte = 'none', portraitMatte = matte, date }: UploadOptions = {}): Promise<string> {
     const type = fileType === 'jpeg' ? 'jpg' : fileType;
     const added = this.artEvent('image_added', 30_000);
     added.catch(() => undefined);
     const reply = await this.art('send_image', {
       ...this.transferRequest(),
       file_type: type,
-      image_date: imageDate(new Date()),
+      image_date: date ?? imageDate(new Date()),
       matte_id: matte,
       portrait_matte_id: portraitMatte,
       file_size: image.length,

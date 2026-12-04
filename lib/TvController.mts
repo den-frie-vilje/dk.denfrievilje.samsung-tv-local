@@ -129,6 +129,13 @@ export interface Pairing {
   readonly ipControl: 'unsupported' | 'unpaired' | 'paired';
 }
 
+/**
+ * The date message pictures are uploaded with. No photo has it, so the app knows the leftovers of a message by it
+ * (after a restart, or a TV that was off when the message's time was up) and clears them without anyone's help.
+ */
+export const MESSAGE_IMAGE_DATE = '2099:01:01 00:00:00';
+const MY_PHOTOS = 'MY-C0002';
+
 /** How long a look at the TV's apps is shared. */
 const APP_LISTING_LIFETIME = 60_000;
 
@@ -145,6 +152,9 @@ export class TvController {
   private listedApps: TvApp[] = [];
   /** The last look at the TV's apps, shared by requests within a minute of it, as a look takes seconds. */
   private appListing: { at: number; apps: Promise<TvApp[]> } | null = null;
+  /** Whether message leftovers were cleared since the TV last came on, and the message on show now. */
+  private swept = false;
+  private messageOnShow: string | null = null;
 
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
     this.tv = tv;
@@ -265,13 +275,17 @@ export class TvController {
     this.set('onoff', this.state === 'tv' || this.state === 'art');
     this.set('remote_power', this.state === 'tv' || this.state === 'art');
     this.set('remote_art', this.state === 'art');
-    if (!powered) return;
+    if (!powered) {
+      this.swept = false;
+      return;
+    }
 
     // each part below fails on its own: a TV that lacks or refuses one keeps the others
     await Promise.all([
       this.refreshVolume(),
       this.state === 'tv' ? this.refreshInput() : undefined,
       this.state === 'art' && (previous !== 'art' || !this.artwork) ? this.refreshArt() : undefined,
+      this.has('art_mode') && !this.swept ? this.sweepMessages().catch(() => undefined) : undefined,
     ]);
   }
 
@@ -476,12 +490,37 @@ export class TvController {
   /** A Frame in art mode shows the message as an artwork, and the artwork before it afterwards. */
   private async showMessageAsArt(png: Buffer, seconds: number): Promise<void> {
     const previous = await this.tv.currentArtwork();
-    const message = await this.tv.upload(png, { fileType: 'png' });
+    // kept in the device's store, so a sweep after a restart can bring it back
+    await this.host.setStoreValue('artBeforeMessage', previous.content_id);
+    const message = await this.tv.upload(png, { fileType: 'png', date: MESSAGE_IMAGE_DATE });
+    this.messageOnShow = message;
     await this.tv.selectArtwork(message);
     this.options.later(seconds * 1000, async () => {
+      this.messageOnShow = null;
       await this.tv.selectArtwork(previous.content_id);
       await this.tv.deleteArtwork(message);
+      await this.host.setStoreValue('artBeforeMessage', null);
     });
+  }
+
+  /**
+   * Clears the message pictures left in My Photos, known by their date, once each time the TV is on. A leftover set
+   * as the artwork first makes way for the artwork it replaced, or for one of the user's own photos; while the TV
+   * shows television that happens without bringing up art.
+   */
+  private async sweepMessages(): Promise<void> {
+    const photos = await this.tv.artworks(MY_PHOTOS);
+    const isMessage = (photo: Artwork) => photo.image_date === MESSAGE_IMAGE_DATE;
+    const leftovers = photos.filter((photo) => isMessage(photo) && photo.content_id !== this.messageOnShow);
+    const current = leftovers.length > 0 ? (await this.tv.currentArtwork()).content_id : null;
+    if (leftovers.some((photo) => photo.content_id === current)) {
+      const before = this.host.getStoreValue('artBeforeMessage') as string | null;
+      const back = before ?? photos.find((photo) => !isMessage(photo))?.content_id;
+      if (back) await this.tv.selectArtwork(back, this.state === 'art');
+      await this.host.setStoreValue('artBeforeMessage', null);
+    }
+    for (const leftover of leftovers) await this.tv.deleteArtwork(leftover.content_id);
+    this.swept = true;
   }
 
   async setArtBrightness(brightness: number): Promise<void> {

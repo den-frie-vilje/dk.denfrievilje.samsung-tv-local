@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { SamsungTv } from '../lib/SamsungTv.mts';
 import type { Artwork } from '../lib/SamsungTv.mts';
-import { capabilitiesFor, memoryHost, remoteAppButtons, TvController } from '../lib/TvController.mts';
+import { capabilitiesFor, memoryHost, MESSAGE_IMAGE_DATE, remoteAppButtons, TvController } from '../lib/TvController.mts';
 import type { TvHost } from '../lib/TvController.mts';
 import { FakeTransports, until } from './fakes.mts';
 
@@ -61,11 +61,15 @@ interface Scene {
   sleepsOnLeavingArtMode?: number;
   /** A Frame comes back from standby showing art. */
   wakesInArtMode?: boolean;
+  /** The artwork on show, and the photos in My Photos. */
+  current?: string;
+  photos?: { content_id: string; image_date: string }[];
 }
 
 function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { token?: string | null; ipControlToken?: string | null } = {}) {
   const fake = new FakeTransports();
-  const world = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false, sleepsOnLeavingArtMode: 0, wakesInArtMode: false, ...scene };
+  const world: Required<Scene> = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false,
+    sleepsOnLeavingArtMode: 0, wakesInArtMode: false, current: 'MY-F0001', photos: [], ...scene };
   fake.httpReply = (url, request) => {
     if (url.includes(':9197')) {
       const set = /<Desired(Volume|Mute)>(\d+)</.exec(request.body ?? '');
@@ -87,7 +91,16 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
           world.power = 'standby';
         }
         return { status: request['value'] };
-      case 'get_current_artwork': return { content_id: 'MY-F0001', category_id: 'MY-C0002' };
+      case 'get_current_artwork': return { content_id: world.current, category_id: 'MY-C0002' };
+      case 'select_image':
+        world.current = String(request['content_id']);
+        return {};
+      case 'get_content_list': return { content_list: JSON.stringify(world.photos) };
+      case 'delete_image_list': {
+        const gone = (request['content_id_list'] as { content_id: string }[]).map((item) => item.content_id);
+        world.photos = world.photos.filter((photo) => !gone.includes(photo.content_id));
+        return {};
+      }
       case 'get_artmode_settings': return { data: '[{"item":"brightness","value":"4"}]' };
       default: return {};
     }
@@ -676,6 +689,57 @@ describe('messages', () => {
     assert.ok(requests().includes('select_image MY-F0001'));
     assert.ok(fake.artRequests.some((request) => request['request'] === 'delete_image_list'
       && JSON.stringify(request['content_id_list']).includes('MY_F0099')));
+  });
+
+  it('marks a message picture with a date no photo has, so a leftover is known by it', async () => {
+    const { controller, fake } = setup(FRAME, { artMode: true });
+    const artReply = fake.artReply;
+    fake.artReply = (request) => (request['request'] === 'send_image'
+      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+      : artReply(request));
+    const shown = controller.showMessage('Godnat', 10);
+    await until(() => fake.sentFiles.length > 0);
+    fake.sockets.find((socket) => socket.url.includes('art-app'))?.receiveArt({ event: 'image_added', content_id: 'MY_F0099' });
+    await shown;
+    assert.equal(fake.artRequests.find((request) => request['request'] === 'send_image')?.['image_date'], MESSAGE_IMAGE_DATE);
+  });
+
+  it('clears message pictures left behind, bringing back the artwork a hanging message replaced', async () => {
+    const photos = [
+      { content_id: 'MY_F0001', image_date: '2024:06:01 12:00:00' },
+      { content_id: 'MY_F0098', image_date: MESSAGE_IMAGE_DATE },
+      { content_id: 'MY_F0099', image_date: MESSAGE_IMAGE_DATE },
+    ];
+    const { controller, world, host } = setup(FRAME, { artMode: true, current: 'MY_F0099', photos });
+    host.store.set('artBeforeMessage', 'SAM-S0397');
+    await controller.poll();
+    assert.equal(world.current, 'SAM-S0397');
+    assert.deepEqual(world.photos.map((photo) => photo.content_id), ['MY_F0001']);
+  });
+
+  it('clears leftovers while the TV shows television too, setting the artwork back without showing art', async () => {
+    const photos = [{ content_id: 'MY_F0098', image_date: MESSAGE_IMAGE_DATE }];
+    const { controller, world, host, fake } = setup(FRAME, { current: 'MY_F0098', photos });
+    host.store.set('artBeforeMessage', 'MY_F0026');
+    await controller.poll();
+    assert.equal(world.current, 'MY_F0026');
+    assert.equal(world.photos.length, 0);
+    assert.equal(fake.artRequests.find((request) => request['request'] === 'select_image')?.['show'], false);
+  });
+
+  it('leaves the message that shows now, and sweeps again after the TV has been off', async () => {
+    const photos = [{ content_id: 'MY_F0098', image_date: MESSAGE_IMAGE_DATE }];
+    const { controller, world } = setup(FRAME, { artMode: true, photos });
+    await controller.poll();
+    assert.equal(world.photos.length, 0);
+    world.photos.push({ content_id: 'MY_F0097', image_date: MESSAGE_IMAGE_DATE });
+    await controller.poll();
+    assert.equal(world.photos.length, 1, 'one sweep per time the TV shows art');
+    world.power = 'standby';
+    await controller.poll();
+    world.power = 'on';
+    await controller.poll();
+    assert.deepEqual(world.photos, []);
   });
 });
 
