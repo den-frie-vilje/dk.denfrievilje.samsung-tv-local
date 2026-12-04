@@ -137,11 +137,16 @@ const commands: Record<string, () => Promise<unknown>> = {
     return { results, seconds: (Date.now() - started) / 1000 };
   },
   'app-message': async () => {
-    // app-message <seconds>[,<take down after seconds>]
-    const [seconds, takeDown] = (argument ?? '10').split(',').map(Number);
+    // app-message <seconds>[,<take down after seconds>[,<text>]]
+    const [seconds = '10', after = '', ...words] = (argument ?? '10').split(',');
+    const takeDown = after === '' ? undefined : Number(after);
     const started = Date.now();
     const messenger = controller(mac);
-    const shown = await messenger.showMessage('Test fra Homey', seconds ?? 10, true);
+    const shown = await messenger.showMessage(
+      words.join(',') || 'Test fra Homey',
+      Number(seconds),
+      true,
+    );
     const up = Date.now() - started;
     if (takeDown !== undefined) {
       await sleep(takeDown * 1000);
