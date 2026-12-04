@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "The Weather Network",
+    "nl": "The Weather Network",
+    "de": "The Weather Network",
+    "fr": "The Weather Network",
+    "it": "The Weather Network",
+    "sv": "The Weather Network",
+    "no": "The Weather Network",
+    "es": "The Weather Network",
+    "da": "The Weather Network",
+    "ru": "The Weather Network",
+    "pl": "The Weather Network",
+    "ko": "The Weather Network",
+    "ar": "The Weather Network"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/the_weather_network.svg"
+}

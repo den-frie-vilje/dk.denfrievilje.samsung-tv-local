@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Atresplayer",
+    "nl": "Atresplayer",
+    "de": "Atresplayer",
+    "fr": "Atresplayer",
+    "it": "Atresplayer",
+    "sv": "Atresplayer",
+    "no": "Atresplayer",
+    "es": "Atresplayer",
+    "da": "Atresplayer",
+    "ru": "Atresplayer",
+    "pl": "Atresplayer",
+    "ko": "Atresplayer",
+    "ar": "Atresplayer"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/atresplayer.svg"
+}

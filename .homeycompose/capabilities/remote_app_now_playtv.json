@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "NOW PlayTV",
+    "nl": "NOW PlayTV",
+    "de": "NOW PlayTV",
+    "fr": "NOW PlayTV",
+    "it": "NOW PlayTV",
+    "sv": "NOW PlayTV",
+    "no": "NOW PlayTV",
+    "es": "NOW PlayTV",
+    "da": "NOW PlayTV",
+    "ru": "NOW PlayTV",
+    "pl": "NOW PlayTV",
+    "ko": "NOW PlayTV",
+    "ar": "NOW PlayTV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/now_playtv.svg"
+}

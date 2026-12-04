@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "UKTV Play",
+    "nl": "UKTV Play",
+    "de": "UKTV Play",
+    "fr": "UKTV Play",
+    "it": "UKTV Play",
+    "sv": "UKTV Play",
+    "no": "UKTV Play",
+    "es": "UKTV Play",
+    "da": "UKTV Play",
+    "ru": "UKTV Play",
+    "pl": "UKTV Play",
+    "ko": "UKTV Play",
+    "ar": "UKTV Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/uktv_play.svg"
+}

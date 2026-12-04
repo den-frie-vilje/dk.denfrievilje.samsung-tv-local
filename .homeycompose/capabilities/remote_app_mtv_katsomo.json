@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "MTV Katsomo",
+    "nl": "MTV Katsomo",
+    "de": "MTV Katsomo",
+    "fr": "MTV Katsomo",
+    "it": "MTV Katsomo",
+    "sv": "MTV Katsomo",
+    "no": "MTV Katsomo",
+    "es": "MTV Katsomo",
+    "da": "MTV Katsomo",
+    "ru": "MTV Katsomo",
+    "pl": "MTV Katsomo",
+    "ko": "MTV Katsomo",
+    "ar": "MTV Katsomo"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mtv_katsomo.svg"
+}

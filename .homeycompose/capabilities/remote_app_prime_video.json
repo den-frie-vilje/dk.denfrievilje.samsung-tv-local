@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Prime Video",
+    "nl": "Prime Video",
+    "de": "Prime Video",
+    "fr": "Prime Video",
+    "it": "Prime Video",
+    "sv": "Prime Video",
+    "no": "Prime Video",
+    "es": "Prime Video",
+    "da": "Prime Video",
+    "ru": "Prime Video",
+    "pl": "Prime Video",
+    "ko": "Prime Video",
+    "ar": "Prime Video"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/prime_video.svg"
+}

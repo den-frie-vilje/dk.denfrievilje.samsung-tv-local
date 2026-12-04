@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TV 2 Play",
+    "nl": "TV 2 Play",
+    "de": "TV 2 Play",
+    "fr": "TV 2 Play",
+    "it": "TV 2 Play",
+    "sv": "TV 2 Play",
+    "no": "TV 2 Play",
+    "es": "TV 2 Play",
+    "da": "TV 2 Play",
+    "ru": "TV 2 Play",
+    "pl": "TV 2 Play",
+    "ko": "TV 2 Play",
+    "ar": "TV 2 Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tv_2_play.svg"
+}

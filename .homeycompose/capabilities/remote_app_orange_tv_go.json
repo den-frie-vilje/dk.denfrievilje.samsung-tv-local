@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Orange TV Go",
+    "nl": "Orange TV Go",
+    "de": "Orange TV Go",
+    "fr": "Orange TV Go",
+    "it": "Orange TV Go",
+    "sv": "Orange TV Go",
+    "no": "Orange TV Go",
+    "es": "Orange TV Go",
+    "da": "Orange TV Go",
+    "ru": "Orange TV Go",
+    "pl": "Orange TV Go",
+    "ko": "Orange TV Go",
+    "ar": "Orange TV Go"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/orange_tv_go.svg"
+}

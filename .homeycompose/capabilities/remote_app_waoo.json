@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Waoo",
+    "nl": "Waoo",
+    "de": "Waoo",
+    "fr": "Waoo",
+    "it": "Waoo",
+    "sv": "Waoo",
+    "no": "Waoo",
+    "es": "Waoo",
+    "da": "Waoo",
+    "ru": "Waoo",
+    "pl": "Waoo",
+    "ko": "Waoo",
+    "ar": "Waoo"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/waoo.svg"
+}

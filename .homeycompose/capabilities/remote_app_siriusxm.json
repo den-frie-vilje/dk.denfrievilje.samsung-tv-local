@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "SiriusXM",
+    "nl": "SiriusXM",
+    "de": "SiriusXM",
+    "fr": "SiriusXM",
+    "it": "SiriusXM",
+    "sv": "SiriusXM",
+    "no": "SiriusXM",
+    "es": "SiriusXM",
+    "da": "SiriusXM",
+    "ru": "SiriusXM",
+    "pl": "SiriusXM",
+    "ko": "SiriusXM",
+    "ar": "SiriusXM"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/siriusxm.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Amazon Luna",
+    "nl": "Amazon Luna",
+    "de": "Amazon Luna",
+    "fr": "Amazon Luna",
+    "it": "Amazon Luna",
+    "sv": "Amazon Luna",
+    "no": "Amazon Luna",
+    "es": "Amazon Luna",
+    "da": "Amazon Luna",
+    "ru": "Amazon Luna",
+    "pl": "Amazon Luna",
+    "ko": "Amazon Luna",
+    "ar": "Amazon Luna"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/amazon_luna.svg"
+}

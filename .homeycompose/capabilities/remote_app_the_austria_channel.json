@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "The Austria Channel",
+    "nl": "The Austria Channel",
+    "de": "The Austria Channel",
+    "fr": "The Austria Channel",
+    "it": "The Austria Channel",
+    "sv": "The Austria Channel",
+    "no": "The Austria Channel",
+    "es": "The Austria Channel",
+    "da": "The Austria Channel",
+    "ru": "The Austria Channel",
+    "pl": "The Austria Channel",
+    "ko": "The Austria Channel",
+    "ar": "The Austria Channel"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/the_austria_channel.svg"
+}

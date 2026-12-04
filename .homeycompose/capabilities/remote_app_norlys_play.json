@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Norlys Play",
+    "nl": "Norlys Play",
+    "de": "Norlys Play",
+    "fr": "Norlys Play",
+    "it": "Norlys Play",
+    "sv": "Norlys Play",
+    "no": "Norlys Play",
+    "es": "Norlys Play",
+    "da": "Norlys Play",
+    "ru": "Norlys Play",
+    "pl": "Norlys Play",
+    "ko": "Norlys Play",
+    "ar": "Norlys Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/norlys_play.svg"
+}

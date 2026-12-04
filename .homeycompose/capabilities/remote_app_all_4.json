@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "All 4",
+    "nl": "All 4",
+    "de": "All 4",
+    "fr": "All 4",
+    "it": "All 4",
+    "sv": "All 4",
+    "no": "All 4",
+    "es": "All 4",
+    "da": "All 4",
+    "ru": "All 4",
+    "pl": "All 4",
+    "ko": "All 4",
+    "ar": "All 4"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/all_4.svg"
+}

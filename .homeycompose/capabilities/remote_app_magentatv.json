@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "MagentaTV",
+    "nl": "MagentaTV",
+    "de": "MagentaTV",
+    "fr": "MagentaTV",
+    "it": "MagentaTV",
+    "sv": "MagentaTV",
+    "no": "MagentaTV",
+    "es": "MagentaTV",
+    "da": "MagentaTV",
+    "ru": "MagentaTV",
+    "pl": "MagentaTV",
+    "ko": "MagentaTV",
+    "ar": "MagentaTV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/magentatv.svg"
+}

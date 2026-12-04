@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Internet",
+    "nl": "Internet",
+    "de": "Internet",
+    "fr": "Internet",
+    "it": "Internet",
+    "sv": "Internet",
+    "no": "Internet",
+    "es": "Internet",
+    "da": "Internet",
+    "ru": "Internet",
+    "pl": "Internet",
+    "ko": "Internet",
+    "ar": "Internet"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/internet.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "iQIYI",
+    "nl": "iQIYI",
+    "de": "iQIYI",
+    "fr": "iQIYI",
+    "it": "iQIYI",
+    "sv": "iQIYI",
+    "no": "iQIYI",
+    "es": "iQIYI",
+    "da": "iQIYI",
+    "ru": "iQIYI",
+    "pl": "iQIYI",
+    "ko": "iQIYI",
+    "ar": "iQIYI"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/iqiyi.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "RTVE Play",
+    "nl": "RTVE Play",
+    "de": "RTVE Play",
+    "fr": "RTVE Play",
+    "it": "RTVE Play",
+    "sv": "RTVE Play",
+    "no": "RTVE Play",
+    "es": "RTVE Play",
+    "da": "RTVE Play",
+    "ru": "RTVE Play",
+    "pl": "RTVE Play",
+    "ko": "RTVE Play",
+    "ar": "RTVE Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/rtve_play.svg"
+}

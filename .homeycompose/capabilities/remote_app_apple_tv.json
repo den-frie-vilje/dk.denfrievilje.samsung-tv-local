@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Apple TV",
+    "nl": "Apple TV",
+    "de": "Apple TV",
+    "fr": "Apple TV",
+    "it": "Apple TV",
+    "sv": "Apple TV",
+    "no": "Apple TV",
+    "es": "Apple TV",
+    "da": "Apple TV",
+    "ru": "Apple TV",
+    "pl": "Apple TV",
+    "ko": "Apple TV",
+    "ar": "Apple TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/apple_tv.svg"
+}

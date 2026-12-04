@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Max",
+    "nl": "Max",
+    "de": "Max",
+    "fr": "Max",
+    "it": "Max",
+    "sv": "Max",
+    "no": "Max",
+    "es": "Max",
+    "da": "Max",
+    "ru": "Max",
+    "pl": "Max",
+    "ko": "Max",
+    "ar": "Max"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/max.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TuneIn",
+    "nl": "TuneIn",
+    "de": "TuneIn",
+    "fr": "TuneIn",
+    "it": "TuneIn",
+    "sv": "TuneIn",
+    "no": "TuneIn",
+    "es": "TuneIn",
+    "da": "TuneIn",
+    "ru": "TuneIn",
+    "pl": "TuneIn",
+    "ko": "TuneIn",
+    "ar": "TuneIn"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tunein.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Steam Link",
+    "nl": "Steam Link",
+    "de": "Steam Link",
+    "fr": "Steam Link",
+    "it": "Steam Link",
+    "sv": "Steam Link",
+    "no": "Steam Link",
+    "es": "Steam Link",
+    "da": "Steam Link",
+    "ru": "Steam Link",
+    "pl": "Steam Link",
+    "ko": "Steam Link",
+    "ar": "Steam Link"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/steam_link.svg"
+}

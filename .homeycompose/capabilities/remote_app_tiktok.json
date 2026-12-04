@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TikTok",
+    "nl": "TikTok",
+    "de": "TikTok",
+    "fr": "TikTok",
+    "it": "TikTok",
+    "sv": "TikTok",
+    "no": "TikTok",
+    "es": "TikTok",
+    "da": "TikTok",
+    "ru": "TikTok",
+    "pl": "TikTok",
+    "ko": "TikTok",
+    "ar": "TikTok"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tiktok.svg"
+}

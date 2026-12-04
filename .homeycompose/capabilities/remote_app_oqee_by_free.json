@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "OQEE by Free",
+    "nl": "OQEE by Free",
+    "de": "OQEE by Free",
+    "fr": "OQEE by Free",
+    "it": "OQEE by Free",
+    "sv": "OQEE by Free",
+    "no": "OQEE by Free",
+    "es": "OQEE by Free",
+    "da": "OQEE by Free",
+    "ru": "OQEE by Free",
+    "pl": "OQEE by Free",
+    "ko": "OQEE by Free",
+    "ar": "OQEE by Free"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/oqee_by_free.svg"
+}

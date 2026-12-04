@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "france.tv",
+    "nl": "france.tv",
+    "de": "france.tv",
+    "fr": "france.tv",
+    "it": "france.tv",
+    "sv": "france.tv",
+    "no": "france.tv",
+    "es": "france.tv",
+    "da": "france.tv",
+    "ru": "france.tv",
+    "pl": "france.tv",
+    "ko": "france.tv",
+    "ar": "france.tv"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/france_tv.svg"
+}

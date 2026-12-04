@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "PrivacyChoices",
+    "nl": "PrivacyChoices",
+    "de": "PrivacyChoices",
+    "fr": "PrivacyChoices",
+    "it": "PrivacyChoices",
+    "sv": "PrivacyChoices",
+    "no": "PrivacyChoices",
+    "es": "PrivacyChoices",
+    "da": "PrivacyChoices",
+    "ru": "PrivacyChoices",
+    "pl": "PrivacyChoices",
+    "ko": "PrivacyChoices",
+    "ar": "PrivacyChoices"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/privacychoices.svg"
+}

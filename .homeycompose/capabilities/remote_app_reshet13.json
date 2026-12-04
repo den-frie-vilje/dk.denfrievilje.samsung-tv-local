@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Reshet13",
+    "nl": "Reshet13",
+    "de": "Reshet13",
+    "fr": "Reshet13",
+    "it": "Reshet13",
+    "sv": "Reshet13",
+    "no": "Reshet13",
+    "es": "Reshet13",
+    "da": "Reshet13",
+    "ru": "Reshet13",
+    "pl": "Reshet13",
+    "ko": "Reshet13",
+    "ar": "Reshet13"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/reshet13.svg"
+}

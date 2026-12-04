@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Showmax",
+    "nl": "Showmax",
+    "de": "Showmax",
+    "fr": "Showmax",
+    "it": "Showmax",
+    "sv": "Showmax",
+    "no": "Showmax",
+    "es": "Showmax",
+    "da": "Showmax",
+    "ru": "Showmax",
+    "pl": "Showmax",
+    "ko": "Showmax",
+    "ar": "Showmax"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/showmax.svg"
+}

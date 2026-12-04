@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Spotify",
+    "nl": "Spotify",
+    "de": "Spotify",
+    "fr": "Spotify",
+    "it": "Spotify",
+    "sv": "Spotify",
+    "no": "Spotify",
+    "es": "Spotify",
+    "da": "Spotify",
+    "ru": "Spotify",
+    "pl": "Spotify",
+    "ko": "Spotify",
+    "ar": "Spotify"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/spotify.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "DAZN",
+    "nl": "DAZN",
+    "de": "DAZN",
+    "fr": "DAZN",
+    "it": "DAZN",
+    "sv": "DAZN",
+    "no": "DAZN",
+    "es": "DAZN",
+    "da": "DAZN",
+    "ru": "DAZN",
+    "pl": "DAZN",
+    "ko": "DAZN",
+    "ar": "DAZN"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/dazn.svg"
+}

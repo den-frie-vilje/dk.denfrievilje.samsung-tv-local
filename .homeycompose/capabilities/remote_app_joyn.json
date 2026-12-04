@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Joyn",
+    "nl": "Joyn",
+    "de": "Joyn",
+    "fr": "Joyn",
+    "it": "Joyn",
+    "sv": "Joyn",
+    "no": "Joyn",
+    "es": "Joyn",
+    "da": "Joyn",
+    "ru": "Joyn",
+    "pl": "Joyn",
+    "ko": "Joyn",
+    "ar": "Joyn"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/joyn.svg"
+}

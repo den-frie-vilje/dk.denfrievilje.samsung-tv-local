@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Deezer",
+    "nl": "Deezer",
+    "de": "Deezer",
+    "fr": "Deezer",
+    "it": "Deezer",
+    "sv": "Deezer",
+    "no": "Deezer",
+    "es": "Deezer",
+    "da": "Deezer",
+    "ru": "Deezer",
+    "pl": "Deezer",
+    "ko": "Deezer",
+    "ar": "Deezer"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/deezer.svg"
+}

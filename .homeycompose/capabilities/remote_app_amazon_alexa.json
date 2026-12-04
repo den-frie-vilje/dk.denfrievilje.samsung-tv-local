@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Amazon Alexa",
+    "nl": "Amazon Alexa",
+    "de": "Amazon Alexa",
+    "fr": "Amazon Alexa",
+    "it": "Amazon Alexa",
+    "sv": "Amazon Alexa",
+    "no": "Amazon Alexa",
+    "es": "Amazon Alexa",
+    "da": "Amazon Alexa",
+    "ru": "Amazon Alexa",
+    "pl": "Amazon Alexa",
+    "ko": "Amazon Alexa",
+    "ar": "Amazon Alexa"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/amazon_alexa.svg"
+}

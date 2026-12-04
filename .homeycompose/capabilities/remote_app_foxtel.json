@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Foxtel",
+    "nl": "Foxtel",
+    "de": "Foxtel",
+    "fr": "Foxtel",
+    "it": "Foxtel",
+    "sv": "Foxtel",
+    "no": "Foxtel",
+    "es": "Foxtel",
+    "da": "Foxtel",
+    "ru": "Foxtel",
+    "pl": "Foxtel",
+    "ko": "Foxtel",
+    "ar": "Foxtel"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/foxtel.svg"
+}

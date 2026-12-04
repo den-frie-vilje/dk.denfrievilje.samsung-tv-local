@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "BBC News",
+    "nl": "BBC News",
+    "de": "BBC News",
+    "fr": "BBC News",
+    "it": "BBC News",
+    "sv": "BBC News",
+    "no": "BBC News",
+    "es": "BBC News",
+    "da": "BBC News",
+    "ru": "BBC News",
+    "pl": "BBC News",
+    "ko": "BBC News",
+    "ar": "BBC News"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/bbc_news.svg"
+}

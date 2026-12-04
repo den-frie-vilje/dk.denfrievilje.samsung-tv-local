@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Plex",
+    "nl": "Plex",
+    "de": "Plex",
+    "fr": "Plex",
+    "it": "Plex",
+    "sv": "Plex",
+    "no": "Plex",
+    "es": "Plex",
+    "da": "Plex",
+    "ru": "Plex",
+    "pl": "Plex",
+    "ko": "Plex",
+    "ar": "Plex"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/plex.svg"
+}

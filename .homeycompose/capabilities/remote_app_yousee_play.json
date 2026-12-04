@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "YouSee Play",
+    "nl": "YouSee Play",
+    "de": "YouSee Play",
+    "fr": "YouSee Play",
+    "it": "YouSee Play",
+    "sv": "YouSee Play",
+    "no": "YouSee Play",
+    "es": "YouSee Play",
+    "da": "YouSee Play",
+    "ru": "YouSee Play",
+    "pl": "YouSee Play",
+    "ko": "YouSee Play",
+    "ar": "YouSee Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/yousee_play.svg"
+}

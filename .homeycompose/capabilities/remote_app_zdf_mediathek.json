@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "ZDF Mediathek",
+    "nl": "ZDF Mediathek",
+    "de": "ZDF Mediathek",
+    "fr": "ZDF Mediathek",
+    "it": "ZDF Mediathek",
+    "sv": "ZDF Mediathek",
+    "no": "ZDF Mediathek",
+    "es": "ZDF Mediathek",
+    "da": "ZDF Mediathek",
+    "ru": "ZDF Mediathek",
+    "pl": "ZDF Mediathek",
+    "ko": "ZDF Mediathek",
+    "ar": "ZDF Mediathek"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/zdf_mediathek.svg"
+}

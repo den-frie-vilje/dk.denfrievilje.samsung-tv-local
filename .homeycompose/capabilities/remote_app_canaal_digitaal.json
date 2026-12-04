@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Canaal Digitaal",
+    "nl": "Canaal Digitaal",
+    "de": "Canaal Digitaal",
+    "fr": "Canaal Digitaal",
+    "it": "Canaal Digitaal",
+    "sv": "Canaal Digitaal",
+    "no": "Canaal Digitaal",
+    "es": "Canaal Digitaal",
+    "da": "Canaal Digitaal",
+    "ru": "Canaal Digitaal",
+    "pl": "Canaal Digitaal",
+    "ko": "Canaal Digitaal",
+    "ar": "Canaal Digitaal"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/canaal_digitaal.svg"
+}

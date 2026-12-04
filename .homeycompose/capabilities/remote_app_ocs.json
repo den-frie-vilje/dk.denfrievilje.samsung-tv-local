@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "OCS",
+    "nl": "OCS",
+    "de": "OCS",
+    "fr": "OCS",
+    "it": "OCS",
+    "sv": "OCS",
+    "no": "OCS",
+    "es": "OCS",
+    "da": "OCS",
+    "ru": "OCS",
+    "pl": "OCS",
+    "ko": "OCS",
+    "ar": "OCS"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/ocs.svg"
+}

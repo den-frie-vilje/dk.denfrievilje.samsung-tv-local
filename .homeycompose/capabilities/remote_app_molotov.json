@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Molotov",
+    "nl": "Molotov",
+    "de": "Molotov",
+    "fr": "Molotov",
+    "it": "Molotov",
+    "sv": "Molotov",
+    "no": "Molotov",
+    "es": "Molotov",
+    "da": "Molotov",
+    "ru": "Molotov",
+    "pl": "Molotov",
+    "ko": "Molotov",
+    "ar": "Molotov"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/molotov.svg"
+}

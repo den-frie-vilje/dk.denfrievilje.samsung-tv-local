@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Telecine",
+    "nl": "Telecine",
+    "de": "Telecine",
+    "fr": "Telecine",
+    "it": "Telecine",
+    "sv": "Telecine",
+    "no": "Telecine",
+    "es": "Telecine",
+    "da": "Telecine",
+    "ru": "Telecine",
+    "pl": "Telecine",
+    "ko": "Telecine",
+    "ar": "Telecine"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/telecine.svg"
+}

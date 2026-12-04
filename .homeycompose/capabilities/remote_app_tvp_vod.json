@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TVP VOD",
+    "nl": "TVP VOD",
+    "de": "TVP VOD",
+    "fr": "TVP VOD",
+    "it": "TVP VOD",
+    "sv": "TVP VOD",
+    "no": "TVP VOD",
+    "es": "TVP VOD",
+    "da": "TVP VOD",
+    "ru": "TVP VOD",
+    "pl": "TVP VOD",
+    "ko": "TVP VOD",
+    "ar": "TVP VOD"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tvp_vod.svg"
+}

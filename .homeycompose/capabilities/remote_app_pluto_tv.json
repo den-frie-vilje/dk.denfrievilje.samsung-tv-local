@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Pluto TV",
+    "nl": "Pluto TV",
+    "de": "Pluto TV",
+    "fr": "Pluto TV",
+    "it": "Pluto TV",
+    "sv": "Pluto TV",
+    "no": "Pluto TV",
+    "es": "Pluto TV",
+    "da": "Pluto TV",
+    "ru": "Pluto TV",
+    "pl": "Pluto TV",
+    "ko": "Pluto TV",
+    "ar": "Pluto TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/pluto_tv.svg"
+}

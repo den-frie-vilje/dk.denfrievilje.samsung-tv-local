@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Copilot",
+    "nl": "Copilot",
+    "de": "Copilot",
+    "fr": "Copilot",
+    "it": "Copilot",
+    "sv": "Copilot",
+    "no": "Copilot",
+    "es": "Copilot",
+    "da": "Copilot",
+    "ru": "Copilot",
+    "pl": "Copilot",
+    "ko": "Copilot",
+    "ar": "Copilot"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/copilot.svg"
+}

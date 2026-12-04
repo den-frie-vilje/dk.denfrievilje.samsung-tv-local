@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "NRK TV",
+    "nl": "NRK TV",
+    "de": "NRK TV",
+    "fr": "NRK TV",
+    "it": "NRK TV",
+    "sv": "NRK TV",
+    "no": "NRK TV",
+    "es": "NRK TV",
+    "da": "NRK TV",
+    "ru": "NRK TV",
+    "pl": "NRK TV",
+    "ko": "NRK TV",
+    "ar": "NRK TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/nrk_tv.svg"
+}

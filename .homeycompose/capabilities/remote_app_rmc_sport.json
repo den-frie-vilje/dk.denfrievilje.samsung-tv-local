@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "RMC Sport",
+    "nl": "RMC Sport",
+    "de": "RMC Sport",
+    "fr": "RMC Sport",
+    "it": "RMC Sport",
+    "sv": "RMC Sport",
+    "no": "RMC Sport",
+    "es": "RMC Sport",
+    "da": "RMC Sport",
+    "ru": "RMC Sport",
+    "pl": "RMC Sport",
+    "ko": "RMC Sport",
+    "ar": "RMC Sport"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/rmc_sport.svg"
+}

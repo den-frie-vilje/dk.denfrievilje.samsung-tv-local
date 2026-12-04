@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "CTV",
+    "nl": "CTV",
+    "de": "CTV",
+    "fr": "CTV",
+    "it": "CTV",
+    "sv": "CTV",
+    "no": "CTV",
+    "es": "CTV",
+    "da": "CTV",
+    "ru": "CTV",
+    "pl": "CTV",
+    "ko": "CTV",
+    "ar": "CTV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/ctv.svg"
+}

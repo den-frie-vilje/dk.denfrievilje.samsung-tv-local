@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "La7Play",
+    "nl": "La7Play",
+    "de": "La7Play",
+    "fr": "La7Play",
+    "it": "La7Play",
+    "sv": "La7Play",
+    "no": "La7Play",
+    "es": "La7Play",
+    "da": "La7Play",
+    "ru": "La7Play",
+    "pl": "La7Play",
+    "ko": "La7Play",
+    "ar": "La7Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/la7play.svg"
+}

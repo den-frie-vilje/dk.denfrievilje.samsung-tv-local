@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Apple Music",
+    "nl": "Apple Music",
+    "de": "Apple Music",
+    "fr": "Apple Music",
+    "it": "Apple Music",
+    "sv": "Apple Music",
+    "no": "Apple Music",
+    "es": "Apple Music",
+    "da": "Apple Music",
+    "ru": "Apple Music",
+    "pl": "Apple Music",
+    "ko": "Apple Music",
+    "ar": "Apple Music"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/apple_music.svg"
+}

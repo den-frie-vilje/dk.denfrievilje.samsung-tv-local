@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Xbox",
+    "nl": "Xbox",
+    "de": "Xbox",
+    "fr": "Xbox",
+    "it": "Xbox",
+    "sv": "Xbox",
+    "no": "Xbox",
+    "es": "Xbox",
+    "da": "Xbox",
+    "ru": "Xbox",
+    "pl": "Xbox",
+    "ko": "Xbox",
+    "ar": "Xbox"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/xbox.svg"
+}

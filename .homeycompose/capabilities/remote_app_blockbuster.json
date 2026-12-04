@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Blockbuster",
+    "nl": "Blockbuster",
+    "de": "Blockbuster",
+    "fr": "Blockbuster",
+    "it": "Blockbuster",
+    "sv": "Blockbuster",
+    "no": "Blockbuster",
+    "es": "Blockbuster",
+    "da": "Blockbuster",
+    "ru": "Blockbuster",
+    "pl": "Blockbuster",
+    "ko": "Blockbuster",
+    "ar": "Blockbuster"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/blockbuster.svg"
+}

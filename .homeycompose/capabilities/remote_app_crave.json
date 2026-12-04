@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Crave",
+    "nl": "Crave",
+    "de": "Crave",
+    "fr": "Crave",
+    "it": "Crave",
+    "sv": "Crave",
+    "no": "Crave",
+    "es": "Crave",
+    "da": "Crave",
+    "ru": "Crave",
+    "pl": "Crave",
+    "ko": "Crave",
+    "ar": "Crave"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/crave.svg"
+}

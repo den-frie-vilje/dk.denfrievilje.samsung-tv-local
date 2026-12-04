@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Estadio TNT Sports",
+    "nl": "Estadio TNT Sports",
+    "de": "Estadio TNT Sports",
+    "fr": "Estadio TNT Sports",
+    "it": "Estadio TNT Sports",
+    "sv": "Estadio TNT Sports",
+    "no": "Estadio TNT Sports",
+    "es": "Estadio TNT Sports",
+    "da": "Estadio TNT Sports",
+    "ru": "Estadio TNT Sports",
+    "pl": "Estadio TNT Sports",
+    "ko": "Estadio TNT Sports",
+    "ar": "Estadio TNT Sports"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/estadio_tnt_sports.svg"
+}

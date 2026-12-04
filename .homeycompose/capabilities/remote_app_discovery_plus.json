@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Discovery+",
+    "nl": "Discovery+",
+    "de": "Discovery+",
+    "fr": "Discovery+",
+    "it": "Discovery+",
+    "sv": "Discovery+",
+    "no": "Discovery+",
+    "es": "Discovery+",
+    "da": "Discovery+",
+    "ru": "Discovery+",
+    "pl": "Discovery+",
+    "ko": "Discovery+",
+    "ar": "Discovery+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/discovery_plus.svg"
+}

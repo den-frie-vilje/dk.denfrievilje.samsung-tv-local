@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Bloomberg",
+    "nl": "Bloomberg",
+    "de": "Bloomberg",
+    "fr": "Bloomberg",
+    "it": "Bloomberg",
+    "sv": "Bloomberg",
+    "no": "Bloomberg",
+    "es": "Bloomberg",
+    "da": "Bloomberg",
+    "ru": "Bloomberg",
+    "pl": "Bloomberg",
+    "ko": "Bloomberg",
+    "ar": "Bloomberg"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/bloomberg.svg"
+}

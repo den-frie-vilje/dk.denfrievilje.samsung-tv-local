@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "BBC Sounds",
+    "nl": "BBC Sounds",
+    "de": "BBC Sounds",
+    "fr": "BBC Sounds",
+    "it": "BBC Sounds",
+    "sv": "BBC Sounds",
+    "no": "BBC Sounds",
+    "es": "BBC Sounds",
+    "da": "BBC Sounds",
+    "ru": "BBC Sounds",
+    "pl": "BBC Sounds",
+    "ko": "BBC Sounds",
+    "ar": "BBC Sounds"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/bbc_sounds.svg"
+}

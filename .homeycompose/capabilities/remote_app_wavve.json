@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "wavve",
+    "nl": "wavve",
+    "de": "wavve",
+    "fr": "wavve",
+    "it": "wavve",
+    "sv": "wavve",
+    "no": "wavve",
+    "es": "wavve",
+    "da": "wavve",
+    "ru": "wavve",
+    "pl": "wavve",
+    "ko": "wavve",
+    "ar": "wavve"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/wavve.svg"
+}

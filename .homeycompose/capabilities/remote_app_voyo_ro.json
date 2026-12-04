@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "VOYO.RO",
+    "nl": "VOYO.RO",
+    "de": "VOYO.RO",
+    "fr": "VOYO.RO",
+    "it": "VOYO.RO",
+    "sv": "VOYO.RO",
+    "no": "VOYO.RO",
+    "es": "VOYO.RO",
+    "da": "VOYO.RO",
+    "ru": "VOYO.RO",
+    "pl": "VOYO.RO",
+    "ko": "VOYO.RO",
+    "ar": "VOYO.RO"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/voyo_ro.svg"
+}

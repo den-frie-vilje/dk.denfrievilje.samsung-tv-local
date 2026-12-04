@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Telefoot",
+    "nl": "Telefoot",
+    "de": "Telefoot",
+    "fr": "Telefoot",
+    "it": "Telefoot",
+    "sv": "Telefoot",
+    "no": "Telefoot",
+    "es": "Telefoot",
+    "da": "Telefoot",
+    "ru": "Telefoot",
+    "pl": "Telefoot",
+    "ko": "Telefoot",
+    "ar": "Telefoot"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/telefoot.svg"
+}

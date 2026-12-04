@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Telstra TV Box Office",
+    "nl": "Telstra TV Box Office",
+    "de": "Telstra TV Box Office",
+    "fr": "Telstra TV Box Office",
+    "it": "Telstra TV Box Office",
+    "sv": "Telstra TV Box Office",
+    "no": "Telstra TV Box Office",
+    "es": "Telstra TV Box Office",
+    "da": "Telstra TV Box Office",
+    "ru": "Telstra TV Box Office",
+    "pl": "Telstra TV Box Office",
+    "ko": "Telstra TV Box Office",
+    "ar": "Telstra TV Box Office"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/telstra_tv_box_office.svg"
+}

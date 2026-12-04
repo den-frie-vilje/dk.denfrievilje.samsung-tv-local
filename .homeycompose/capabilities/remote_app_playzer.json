@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Playzer",
+    "nl": "Playzer",
+    "de": "Playzer",
+    "fr": "Playzer",
+    "it": "Playzer",
+    "sv": "Playzer",
+    "no": "Playzer",
+    "es": "Playzer",
+    "da": "Playzer",
+    "ru": "Playzer",
+    "pl": "Playzer",
+    "ko": "Playzer",
+    "ar": "Playzer"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/playzer.svg"
+}

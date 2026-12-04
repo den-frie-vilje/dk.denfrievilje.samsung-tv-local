@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Nifty Gateway",
+    "nl": "Nifty Gateway",
+    "de": "Nifty Gateway",
+    "fr": "Nifty Gateway",
+    "it": "Nifty Gateway",
+    "sv": "Nifty Gateway",
+    "no": "Nifty Gateway",
+    "es": "Nifty Gateway",
+    "da": "Nifty Gateway",
+    "ru": "Nifty Gateway",
+    "pl": "Nifty Gateway",
+    "ko": "Nifty Gateway",
+    "ar": "Nifty Gateway"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/nifty_gateway.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Movistar TV Chile",
+    "nl": "Movistar TV Chile",
+    "de": "Movistar TV Chile",
+    "fr": "Movistar TV Chile",
+    "it": "Movistar TV Chile",
+    "sv": "Movistar TV Chile",
+    "no": "Movistar TV Chile",
+    "es": "Movistar TV Chile",
+    "da": "Movistar TV Chile",
+    "ru": "Movistar TV Chile",
+    "pl": "Movistar TV Chile",
+    "ko": "Movistar TV Chile",
+    "ar": "Movistar TV Chile"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/movistar_tv_chile.svg"
+}

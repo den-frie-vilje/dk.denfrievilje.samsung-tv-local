@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "ITV Hub",
+    "nl": "ITV Hub",
+    "de": "ITV Hub",
+    "fr": "ITV Hub",
+    "it": "ITV Hub",
+    "sv": "ITV Hub",
+    "no": "ITV Hub",
+    "es": "ITV Hub",
+    "da": "ITV Hub",
+    "ru": "ITV Hub",
+    "pl": "ITV Hub",
+    "ko": "ITV Hub",
+    "ar": "ITV Hub"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/itv_hub.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "waipu.tv",
+    "nl": "waipu.tv",
+    "de": "waipu.tv",
+    "fr": "waipu.tv",
+    "it": "waipu.tv",
+    "sv": "waipu.tv",
+    "no": "waipu.tv",
+    "es": "waipu.tv",
+    "da": "waipu.tv",
+    "ru": "waipu.tv",
+    "pl": "waipu.tv",
+    "ko": "waipu.tv",
+    "ar": "waipu.tv"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/waipu_tv.svg"
+}

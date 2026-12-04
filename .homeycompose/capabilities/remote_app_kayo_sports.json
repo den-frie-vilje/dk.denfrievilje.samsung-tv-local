@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Kayo Sports",
+    "nl": "Kayo Sports",
+    "de": "Kayo Sports",
+    "fr": "Kayo Sports",
+    "it": "Kayo Sports",
+    "sv": "Kayo Sports",
+    "no": "Kayo Sports",
+    "es": "Kayo Sports",
+    "da": "Kayo Sports",
+    "ru": "Kayo Sports",
+    "pl": "Kayo Sports",
+    "ko": "Kayo Sports",
+    "ar": "Kayo Sports"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/kayo_sports.svg"
+}

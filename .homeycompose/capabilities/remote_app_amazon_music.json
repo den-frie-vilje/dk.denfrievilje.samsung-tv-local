@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Amazon Music",
+    "nl": "Amazon Music",
+    "de": "Amazon Music",
+    "fr": "Amazon Music",
+    "it": "Amazon Music",
+    "sv": "Amazon Music",
+    "no": "Amazon Music",
+    "es": "Amazon Music",
+    "da": "Amazon Music",
+    "ru": "Amazon Music",
+    "pl": "Amazon Music",
+    "ko": "Amazon Music",
+    "ar": "Amazon Music"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/amazon_music.svg"
+}

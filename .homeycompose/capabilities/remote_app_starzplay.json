@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "STARZPLAY",
+    "nl": "STARZPLAY",
+    "de": "STARZPLAY",
+    "fr": "STARZPLAY",
+    "it": "STARZPLAY",
+    "sv": "STARZPLAY",
+    "no": "STARZPLAY",
+    "es": "STARZPLAY",
+    "da": "STARZPLAY",
+    "ru": "STARZPLAY",
+    "pl": "STARZPLAY",
+    "ko": "STARZPLAY",
+    "ar": "STARZPLAY"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/starzplay.svg"
+}

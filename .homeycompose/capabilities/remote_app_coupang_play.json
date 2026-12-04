@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Coupang Play",
+    "nl": "Coupang Play",
+    "de": "Coupang Play",
+    "fr": "Coupang Play",
+    "it": "Coupang Play",
+    "sv": "Coupang Play",
+    "no": "Coupang Play",
+    "es": "Coupang Play",
+    "da": "Coupang Play",
+    "ru": "Coupang Play",
+    "pl": "Coupang Play",
+    "ko": "Coupang Play",
+    "ar": "Coupang Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/coupang_play.svg"
+}

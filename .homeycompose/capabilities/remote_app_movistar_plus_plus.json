@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Movistar Plus+",
+    "nl": "Movistar Plus+",
+    "de": "Movistar Plus+",
+    "fr": "Movistar Plus+",
+    "it": "Movistar Plus+",
+    "sv": "Movistar Plus+",
+    "no": "Movistar Plus+",
+    "es": "Movistar Plus+",
+    "da": "Movistar Plus+",
+    "ru": "Movistar Plus+",
+    "pl": "Movistar Plus+",
+    "ko": "Movistar Plus+",
+    "ar": "Movistar Plus+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/movistar_plus_plus.svg"
+}

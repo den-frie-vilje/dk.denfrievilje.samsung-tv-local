@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TMobile TV",
+    "nl": "TMobile TV",
+    "de": "TMobile TV",
+    "fr": "TMobile TV",
+    "it": "TMobile TV",
+    "sv": "TMobile TV",
+    "no": "TMobile TV",
+    "es": "TMobile TV",
+    "da": "TMobile TV",
+    "ru": "TMobile TV",
+    "pl": "TMobile TV",
+    "ko": "TMobile TV",
+    "ar": "TMobile TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tmobile_tv.svg"
+}

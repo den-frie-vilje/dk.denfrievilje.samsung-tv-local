@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Love Nature 4K",
+    "nl": "Love Nature 4K",
+    "de": "Love Nature 4K",
+    "fr": "Love Nature 4K",
+    "it": "Love Nature 4K",
+    "sv": "Love Nature 4K",
+    "no": "Love Nature 4K",
+    "es": "Love Nature 4K",
+    "da": "Love Nature 4K",
+    "ru": "Love Nature 4K",
+    "pl": "Love Nature 4K",
+    "ko": "Love Nature 4K",
+    "ar": "Love Nature 4K"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/love_nature_4k.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Emby",
+    "nl": "Emby",
+    "de": "Emby",
+    "fr": "Emby",
+    "it": "Emby",
+    "sv": "Emby",
+    "no": "Emby",
+    "es": "Emby",
+    "da": "Emby",
+    "ru": "Emby",
+    "pl": "Emby",
+    "ko": "Emby",
+    "ar": "Emby"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/emby.svg"
+}

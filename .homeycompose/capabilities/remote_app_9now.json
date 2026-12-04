@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "9Now",
+    "nl": "9Now",
+    "de": "9Now",
+    "fr": "9Now",
+    "it": "9Now",
+    "sv": "9Now",
+    "no": "9Now",
+    "es": "9Now",
+    "da": "9Now",
+    "ru": "9Now",
+    "pl": "9Now",
+    "ko": "9Now",
+    "ar": "9Now"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/9now.svg"
+}

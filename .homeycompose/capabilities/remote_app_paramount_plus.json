@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Paramount+",
+    "nl": "Paramount+",
+    "de": "Paramount+",
+    "fr": "Paramount+",
+    "it": "Paramount+",
+    "sv": "Paramount+",
+    "no": "Paramount+",
+    "es": "Paramount+",
+    "da": "Paramount+",
+    "ru": "Paramount+",
+    "pl": "Paramount+",
+    "ko": "Paramount+",
+    "ar": "Paramount+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/paramount_plus.svg"
+}

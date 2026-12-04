@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Security Center",
+    "nl": "Security Center",
+    "de": "Security Center",
+    "fr": "Security Center",
+    "it": "Security Center",
+    "sv": "Security Center",
+    "no": "Security Center",
+    "es": "Security Center",
+    "da": "Security Center",
+    "ru": "Security Center",
+    "pl": "Security Center",
+    "ko": "Security Center",
+    "ar": "Security Center"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/security_center.svg"
+}

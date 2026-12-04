@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Viaplay",
+    "nl": "Viaplay",
+    "de": "Viaplay",
+    "fr": "Viaplay",
+    "it": "Viaplay",
+    "sv": "Viaplay",
+    "no": "Viaplay",
+    "es": "Viaplay",
+    "da": "Viaplay",
+    "ru": "Viaplay",
+    "pl": "Viaplay",
+    "ko": "Viaplay",
+    "ar": "Viaplay"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/viaplay.svg"
+}

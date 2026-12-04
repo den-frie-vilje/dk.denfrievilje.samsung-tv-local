@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "hayu",
+    "nl": "hayu",
+    "de": "hayu",
+    "fr": "hayu",
+    "it": "hayu",
+    "sv": "hayu",
+    "no": "hayu",
+    "es": "hayu",
+    "da": "hayu",
+    "ru": "hayu",
+    "pl": "hayu",
+    "ko": "hayu",
+    "ar": "hayu"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/hayu.svg"
+}

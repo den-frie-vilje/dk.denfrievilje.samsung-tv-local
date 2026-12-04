@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "CANAL+",
+    "nl": "CANAL+",
+    "de": "CANAL+",
+    "fr": "CANAL+",
+    "it": "CANAL+",
+    "sv": "CANAL+",
+    "no": "CANAL+",
+    "es": "CANAL+",
+    "da": "CANAL+",
+    "ru": "CANAL+",
+    "pl": "CANAL+",
+    "ko": "CANAL+",
+    "ar": "CANAL+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/canal_plus.svg"
+}

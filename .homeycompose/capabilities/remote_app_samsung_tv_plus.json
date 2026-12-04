@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Samsung TV Plus",
+    "nl": "Samsung TV Plus",
+    "de": "Samsung TV Plus",
+    "fr": "Samsung TV Plus",
+    "it": "Samsung TV Plus",
+    "sv": "Samsung TV Plus",
+    "no": "Samsung TV Plus",
+    "es": "Samsung TV Plus",
+    "da": "Samsung TV Plus",
+    "ru": "Samsung TV Plus",
+    "pl": "Samsung TV Plus",
+    "ko": "Samsung TV Plus",
+    "ar": "Samsung TV Plus"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/samsung_tv_plus.svg"
+}

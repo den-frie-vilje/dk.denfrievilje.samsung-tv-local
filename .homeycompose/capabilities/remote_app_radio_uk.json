@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Radio UK",
+    "nl": "Radio UK",
+    "de": "Radio UK",
+    "fr": "Radio UK",
+    "it": "Radio UK",
+    "sv": "Radio UK",
+    "no": "Radio UK",
+    "es": "Radio UK",
+    "da": "Radio UK",
+    "ru": "Radio UK",
+    "pl": "Radio UK",
+    "ko": "Radio UK",
+    "ar": "Radio UK"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/radio_uk.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Tele2 Play",
+    "nl": "Tele2 Play",
+    "de": "Tele2 Play",
+    "fr": "Tele2 Play",
+    "it": "Tele2 Play",
+    "sv": "Tele2 Play",
+    "no": "Tele2 Play",
+    "es": "Tele2 Play",
+    "da": "Tele2 Play",
+    "ru": "Tele2 Play",
+    "pl": "Tele2 Play",
+    "ko": "Tele2 Play",
+    "ar": "Tele2 Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tele2_play.svg"
+}

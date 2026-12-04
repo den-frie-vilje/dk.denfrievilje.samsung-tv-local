@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "7plus",
+    "nl": "7plus",
+    "de": "7plus",
+    "fr": "7plus",
+    "it": "7plus",
+    "sv": "7plus",
+    "no": "7plus",
+    "es": "7plus",
+    "da": "7plus",
+    "ru": "7plus",
+    "pl": "7plus",
+    "ko": "7plus",
+    "ar": "7plus"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/7plus.svg"
+}

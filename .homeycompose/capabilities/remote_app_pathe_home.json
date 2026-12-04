@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Pathe Home",
+    "nl": "Pathe Home",
+    "de": "Pathe Home",
+    "fr": "Pathe Home",
+    "it": "Pathe Home",
+    "sv": "Pathe Home",
+    "no": "Pathe Home",
+    "es": "Pathe Home",
+    "da": "Pathe Home",
+    "ru": "Pathe Home",
+    "pl": "Pathe Home",
+    "ko": "Pathe Home",
+    "ar": "Pathe Home"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/pathe_home.svg"
+}

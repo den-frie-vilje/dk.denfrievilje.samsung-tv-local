@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "HD+",
+    "nl": "HD+",
+    "de": "HD+",
+    "fr": "HD+",
+    "it": "HD+",
+    "sv": "HD+",
+    "no": "HD+",
+    "es": "HD+",
+    "da": "HD+",
+    "ru": "HD+",
+    "pl": "HD+",
+    "ko": "HD+",
+    "ar": "HD+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/hd_plus.svg"
+}

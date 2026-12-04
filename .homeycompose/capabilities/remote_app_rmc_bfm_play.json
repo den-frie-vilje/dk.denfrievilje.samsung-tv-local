@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "RMC BFM Play",
+    "nl": "RMC BFM Play",
+    "de": "RMC BFM Play",
+    "fr": "RMC BFM Play",
+    "it": "RMC BFM Play",
+    "sv": "RMC BFM Play",
+    "no": "RMC BFM Play",
+    "es": "RMC BFM Play",
+    "da": "RMC BFM Play",
+    "ru": "RMC BFM Play",
+    "pl": "RMC BFM Play",
+    "ko": "RMC BFM Play",
+    "ar": "RMC BFM Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/rmc_bfm_play.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "My5",
+    "nl": "My5",
+    "de": "My5",
+    "fr": "My5",
+    "it": "My5",
+    "sv": "My5",
+    "no": "My5",
+    "es": "My5",
+    "da": "My5",
+    "ru": "My5",
+    "pl": "My5",
+    "ko": "My5",
+    "ar": "My5"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/my5.svg"
+}

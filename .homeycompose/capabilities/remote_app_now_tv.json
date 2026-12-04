@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "NOW TV",
+    "nl": "NOW TV",
+    "de": "NOW TV",
+    "fr": "NOW TV",
+    "it": "NOW TV",
+    "sv": "NOW TV",
+    "no": "NOW TV",
+    "es": "NOW TV",
+    "da": "NOW TV",
+    "ru": "NOW TV",
+    "pl": "NOW TV",
+    "ko": "NOW TV",
+    "ar": "NOW TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/now_tv.svg"
+}

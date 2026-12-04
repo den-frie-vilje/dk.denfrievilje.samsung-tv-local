@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Yle Areena",
+    "nl": "Yle Areena",
+    "de": "Yle Areena",
+    "fr": "Yle Areena",
+    "it": "Yle Areena",
+    "sv": "Yle Areena",
+    "no": "Yle Areena",
+    "es": "Yle Areena",
+    "da": "Yle Areena",
+    "ru": "Yle Areena",
+    "pl": "Yle Areena",
+    "ko": "Yle Areena",
+    "ar": "Yle Areena"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/yle_areena.svg"
+}

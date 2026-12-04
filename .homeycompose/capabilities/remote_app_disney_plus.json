@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Disney+",
+    "nl": "Disney+",
+    "de": "Disney+",
+    "fr": "Disney+",
+    "it": "Disney+",
+    "sv": "Disney+",
+    "no": "Disney+",
+    "es": "Disney+",
+    "da": "Disney+",
+    "ru": "Disney+",
+    "pl": "Disney+",
+    "ko": "Disney+",
+    "ar": "Disney+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/disney_plus.svg"
+}

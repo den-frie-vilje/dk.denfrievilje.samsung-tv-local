@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "HBO GO Asia",
+    "nl": "HBO GO Asia",
+    "de": "HBO GO Asia",
+    "fr": "HBO GO Asia",
+    "it": "HBO GO Asia",
+    "sv": "HBO GO Asia",
+    "no": "HBO GO Asia",
+    "es": "HBO GO Asia",
+    "da": "HBO GO Asia",
+    "ru": "HBO GO Asia",
+    "pl": "HBO GO Asia",
+    "ko": "HBO GO Asia",
+    "ar": "HBO GO Asia"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/hbo_go_asia.svg"
+}

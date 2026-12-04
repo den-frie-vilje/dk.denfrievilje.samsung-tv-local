@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Peacock TV",
+    "nl": "Peacock TV",
+    "de": "Peacock TV",
+    "fr": "Peacock TV",
+    "it": "Peacock TV",
+    "sv": "Peacock TV",
+    "no": "Peacock TV",
+    "es": "Peacock TV",
+    "da": "Peacock TV",
+    "ru": "Peacock TV",
+    "pl": "Peacock TV",
+    "ko": "Peacock TV",
+    "ar": "Peacock TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/peacock_tv.svg"
+}

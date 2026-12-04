@@ -11,3 +11,4 @@ art/build/
 .venv/
 # fetched by tools/fonts.py
 art/sources/fonts/
+art/sources/simple-icons/

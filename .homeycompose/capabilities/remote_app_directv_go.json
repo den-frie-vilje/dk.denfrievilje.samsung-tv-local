@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "DIRECTV GO",
+    "nl": "DIRECTV GO",
+    "de": "DIRECTV GO",
+    "fr": "DIRECTV GO",
+    "it": "DIRECTV GO",
+    "sv": "DIRECTV GO",
+    "no": "DIRECTV GO",
+    "es": "DIRECTV GO",
+    "da": "DIRECTV GO",
+    "ru": "DIRECTV GO",
+    "pl": "DIRECTV GO",
+    "ko": "DIRECTV GO",
+    "ar": "DIRECTV GO"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/directv_go.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "BINGE",
+    "nl": "BINGE",
+    "de": "BINGE",
+    "fr": "BINGE",
+    "it": "BINGE",
+    "sv": "BINGE",
+    "no": "BINGE",
+    "es": "BINGE",
+    "da": "BINGE",
+    "ru": "BINGE",
+    "pl": "BINGE",
+    "ko": "BINGE",
+    "ar": "BINGE"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/binge.svg"
+}

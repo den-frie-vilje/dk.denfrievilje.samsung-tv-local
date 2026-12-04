@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "DigiOnline",
+    "nl": "DigiOnline",
+    "de": "DigiOnline",
+    "fr": "DigiOnline",
+    "it": "DigiOnline",
+    "sv": "DigiOnline",
+    "no": "DigiOnline",
+    "es": "DigiOnline",
+    "da": "DigiOnline",
+    "ru": "DigiOnline",
+    "pl": "DigiOnline",
+    "ko": "DigiOnline",
+    "ar": "DigiOnline"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/digionline.svg"
+}

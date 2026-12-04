@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Stan",
+    "nl": "Stan",
+    "de": "Stan",
+    "fr": "Stan",
+    "it": "Stan",
+    "sv": "Stan",
+    "no": "Stan",
+    "es": "Stan",
+    "da": "Stan",
+    "ru": "Stan",
+    "pl": "Stan",
+    "ko": "Stan",
+    "ar": "Stan"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/stan.svg"
+}

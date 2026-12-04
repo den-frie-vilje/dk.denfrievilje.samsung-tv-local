@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "RaiPlay",
+    "nl": "RaiPlay",
+    "de": "RaiPlay",
+    "fr": "RaiPlay",
+    "it": "RaiPlay",
+    "sv": "RaiPlay",
+    "no": "RaiPlay",
+    "es": "RaiPlay",
+    "da": "RaiPlay",
+    "ru": "RaiPlay",
+    "pl": "RaiPlay",
+    "ko": "RaiPlay",
+    "ar": "RaiPlay"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/raiplay.svg"
+}

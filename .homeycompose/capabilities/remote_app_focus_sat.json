@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Focus Sat",
+    "nl": "Focus Sat",
+    "de": "Focus Sat",
+    "fr": "Focus Sat",
+    "it": "Focus Sat",
+    "sv": "Focus Sat",
+    "no": "Focus Sat",
+    "es": "Focus Sat",
+    "da": "Focus Sat",
+    "ru": "Focus Sat",
+    "pl": "Focus Sat",
+    "ko": "Focus Sat",
+    "ar": "Focus Sat"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/focus_sat.svg"
+}

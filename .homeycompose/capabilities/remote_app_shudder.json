@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Shudder",
+    "nl": "Shudder",
+    "de": "Shudder",
+    "fr": "Shudder",
+    "it": "Shudder",
+    "sv": "Shudder",
+    "no": "Shudder",
+    "es": "Shudder",
+    "da": "Shudder",
+    "ru": "Shudder",
+    "pl": "Shudder",
+    "ko": "Shudder",
+    "ar": "Shudder"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/shudder.svg"
+}

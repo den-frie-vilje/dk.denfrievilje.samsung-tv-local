@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "B.tv",
+    "nl": "B.tv",
+    "de": "B.tv",
+    "fr": "B.tv",
+    "it": "B.tv",
+    "sv": "B.tv",
+    "no": "B.tv",
+    "es": "B.tv",
+    "da": "B.tv",
+    "ru": "B.tv",
+    "pl": "B.tv",
+    "ko": "B.tv",
+    "ar": "B.tv"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/b_tv.svg"
+}

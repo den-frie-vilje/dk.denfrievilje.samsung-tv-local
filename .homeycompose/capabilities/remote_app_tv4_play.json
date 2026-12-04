@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TV4 Play",
+    "nl": "TV4 Play",
+    "de": "TV4 Play",
+    "fr": "TV4 Play",
+    "it": "TV4 Play",
+    "sv": "TV4 Play",
+    "no": "TV4 Play",
+    "es": "TV4 Play",
+    "da": "TV4 Play",
+    "ru": "TV4 Play",
+    "pl": "TV4 Play",
+    "ko": "TV4 Play",
+    "ar": "TV4 Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tv4_play.svg"
+}

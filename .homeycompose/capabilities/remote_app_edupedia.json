@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "EduPedia",
+    "nl": "EduPedia",
+    "de": "EduPedia",
+    "fr": "EduPedia",
+    "it": "EduPedia",
+    "sv": "EduPedia",
+    "no": "EduPedia",
+    "es": "EduPedia",
+    "da": "EduPedia",
+    "ru": "EduPedia",
+    "pl": "EduPedia",
+    "ko": "EduPedia",
+    "ar": "EduPedia"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/edupedia.svg"
+}

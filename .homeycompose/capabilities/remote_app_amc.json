@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "AMC",
+    "nl": "AMC",
+    "de": "AMC",
+    "fr": "AMC",
+    "it": "AMC",
+    "sv": "AMC",
+    "no": "AMC",
+    "es": "AMC",
+    "da": "AMC",
+    "ru": "AMC",
+    "pl": "AMC",
+    "ko": "AMC",
+    "ar": "AMC"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/amc.svg"
+}

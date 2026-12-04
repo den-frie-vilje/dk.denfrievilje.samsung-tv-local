@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Benshi",
+    "nl": "Benshi",
+    "de": "Benshi",
+    "fr": "Benshi",
+    "it": "Benshi",
+    "sv": "Benshi",
+    "no": "Benshi",
+    "es": "Benshi",
+    "da": "Benshi",
+    "ru": "Benshi",
+    "pl": "Benshi",
+    "ko": "Benshi",
+    "ar": "Benshi"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/benshi.svg"
+}

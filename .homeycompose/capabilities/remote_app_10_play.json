@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "10 play",
+    "nl": "10 play",
+    "de": "10 play",
+    "fr": "10 play",
+    "it": "10 play",
+    "sv": "10 play",
+    "no": "10 play",
+    "es": "10 play",
+    "da": "10 play",
+    "ru": "10 play",
+    "pl": "10 play",
+    "ko": "10 play",
+    "ar": "10 play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/10_play.svg"
+}

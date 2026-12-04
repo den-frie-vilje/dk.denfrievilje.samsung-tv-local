@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "KPN iTV",
+    "nl": "KPN iTV",
+    "de": "KPN iTV",
+    "fr": "KPN iTV",
+    "it": "KPN iTV",
+    "sv": "KPN iTV",
+    "no": "KPN iTV",
+    "es": "KPN iTV",
+    "da": "KPN iTV",
+    "ru": "KPN iTV",
+    "pl": "KPN iTV",
+    "ko": "KPN iTV",
+    "ar": "KPN iTV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/kpn_itv.svg"
+}

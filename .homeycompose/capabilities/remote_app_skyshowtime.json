@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "SkyShowtime",
+    "nl": "SkyShowtime",
+    "de": "SkyShowtime",
+    "fr": "SkyShowtime",
+    "it": "SkyShowtime",
+    "sv": "SkyShowtime",
+    "no": "SkyShowtime",
+    "es": "SkyShowtime",
+    "da": "SkyShowtime",
+    "ru": "SkyShowtime",
+    "pl": "SkyShowtime",
+    "ko": "SkyShowtime",
+    "ar": "SkyShowtime"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/skyshowtime.svg"
+}

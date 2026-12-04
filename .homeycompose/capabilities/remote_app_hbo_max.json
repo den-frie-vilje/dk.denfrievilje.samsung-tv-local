@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "HBO Max",
+    "nl": "HBO Max",
+    "de": "HBO Max",
+    "fr": "HBO Max",
+    "it": "HBO Max",
+    "sv": "HBO Max",
+    "no": "HBO Max",
+    "es": "HBO Max",
+    "da": "HBO Max",
+    "ru": "HBO Max",
+    "pl": "HBO Max",
+    "ko": "HBO Max",
+    "ar": "HBO Max"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/hbo_max.svg"
+}

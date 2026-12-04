@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "OSN+",
+    "nl": "OSN+",
+    "de": "OSN+",
+    "fr": "OSN+",
+    "it": "OSN+",
+    "sv": "OSN+",
+    "no": "OSN+",
+    "es": "OSN+",
+    "da": "OSN+",
+    "ru": "OSN+",
+    "pl": "OSN+",
+    "ko": "OSN+",
+    "ar": "OSN+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/osn_plus.svg"
+}

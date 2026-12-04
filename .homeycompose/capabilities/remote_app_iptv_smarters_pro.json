@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "IPTV Smarters Pro",
+    "nl": "IPTV Smarters Pro",
+    "de": "IPTV Smarters Pro",
+    "fr": "IPTV Smarters Pro",
+    "it": "IPTV Smarters Pro",
+    "sv": "IPTV Smarters Pro",
+    "no": "IPTV Smarters Pro",
+    "es": "IPTV Smarters Pro",
+    "da": "IPTV Smarters Pro",
+    "ru": "IPTV Smarters Pro",
+    "pl": "IPTV Smarters Pro",
+    "ko": "IPTV Smarters Pro",
+    "ar": "IPTV Smarters Pro"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/iptv_smarters_pro.svg"
+}

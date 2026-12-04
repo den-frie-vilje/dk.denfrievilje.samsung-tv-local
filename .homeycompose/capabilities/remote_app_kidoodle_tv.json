@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Kidoodle.TV",
+    "nl": "Kidoodle.TV",
+    "de": "Kidoodle.TV",
+    "fr": "Kidoodle.TV",
+    "it": "Kidoodle.TV",
+    "sv": "Kidoodle.TV",
+    "no": "Kidoodle.TV",
+    "es": "Kidoodle.TV",
+    "da": "Kidoodle.TV",
+    "ru": "Kidoodle.TV",
+    "pl": "Kidoodle.TV",
+    "ko": "Kidoodle.TV",
+    "ar": "Kidoodle.TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/kidoodle_tv.svg"
+}

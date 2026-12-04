@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Ziggo GO",
+    "nl": "Ziggo GO",
+    "de": "Ziggo GO",
+    "fr": "Ziggo GO",
+    "it": "Ziggo GO",
+    "sv": "Ziggo GO",
+    "no": "Ziggo GO",
+    "es": "Ziggo GO",
+    "da": "Ziggo GO",
+    "ru": "Ziggo GO",
+    "pl": "Ziggo GO",
+    "ko": "Ziggo GO",
+    "ar": "Ziggo GO"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/ziggo_go.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TIDAL",
+    "nl": "TIDAL",
+    "de": "TIDAL",
+    "fr": "TIDAL",
+    "it": "TIDAL",
+    "sv": "TIDAL",
+    "no": "TIDAL",
+    "es": "TIDAL",
+    "da": "TIDAL",
+    "ru": "TIDAL",
+    "pl": "TIDAL",
+    "ko": "TIDAL",
+    "ar": "TIDAL"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tidal.svg"
+}

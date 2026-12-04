@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TVING",
+    "nl": "TVING",
+    "de": "TVING",
+    "fr": "TVING",
+    "it": "TVING",
+    "sv": "TVING",
+    "no": "TVING",
+    "es": "TVING",
+    "da": "TVING",
+    "ru": "TVING",
+    "pl": "TVING",
+    "ko": "TVING",
+    "ar": "TVING"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tving.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Videoland",
+    "nl": "Videoland",
+    "de": "Videoland",
+    "fr": "Videoland",
+    "it": "Videoland",
+    "sv": "Videoland",
+    "no": "Videoland",
+    "es": "Videoland",
+    "da": "Videoland",
+    "ru": "Videoland",
+    "pl": "Videoland",
+    "ko": "Videoland",
+    "ar": "Videoland"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/videoland.svg"
+}

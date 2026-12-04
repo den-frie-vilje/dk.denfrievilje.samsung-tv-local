@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Blackdove Video Art",
+    "nl": "Blackdove Video Art",
+    "de": "Blackdove Video Art",
+    "fr": "Blackdove Video Art",
+    "it": "Blackdove Video Art",
+    "sv": "Blackdove Video Art",
+    "no": "Blackdove Video Art",
+    "es": "Blackdove Video Art",
+    "da": "Blackdove Video Art",
+    "ru": "Blackdove Video Art",
+    "pl": "Blackdove Video Art",
+    "ko": "Blackdove Video Art",
+    "ar": "Blackdove Video Art"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/blackdove_video_art.svg"
+}

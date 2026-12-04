@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "YouTube TV",
+    "nl": "YouTube TV",
+    "de": "YouTube TV",
+    "fr": "YouTube TV",
+    "it": "YouTube TV",
+    "sv": "YouTube TV",
+    "no": "YouTube TV",
+    "es": "YouTube TV",
+    "da": "YouTube TV",
+    "ru": "YouTube TV",
+    "pl": "YouTube TV",
+    "ko": "YouTube TV",
+    "ar": "YouTube TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/youtube_tv.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Kan11",
+    "nl": "Kan11",
+    "de": "Kan11",
+    "fr": "Kan11",
+    "it": "Kan11",
+    "sv": "Kan11",
+    "no": "Kan11",
+    "es": "Kan11",
+    "da": "Kan11",
+    "ru": "Kan11",
+    "pl": "Kan11",
+    "ko": "Kan11",
+    "ar": "Kan11"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/kan11.svg"
+}

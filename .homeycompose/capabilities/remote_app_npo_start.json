@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "NPO Start",
+    "nl": "NPO Start",
+    "de": "NPO Start",
+    "fr": "NPO Start",
+    "it": "NPO Start",
+    "sv": "NPO Start",
+    "no": "NPO Start",
+    "es": "NPO Start",
+    "da": "NPO Start",
+    "ru": "NPO Start",
+    "pl": "NPO Start",
+    "ko": "NPO Start",
+    "ar": "NPO Start"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/npo_start.svg"
+}

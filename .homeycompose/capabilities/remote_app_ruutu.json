@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Ruutu",
+    "nl": "Ruutu",
+    "de": "Ruutu",
+    "fr": "Ruutu",
+    "it": "Ruutu",
+    "sv": "Ruutu",
+    "no": "Ruutu",
+    "es": "Ruutu",
+    "da": "Ruutu",
+    "ru": "Ruutu",
+    "pl": "Ruutu",
+    "ko": "Ruutu",
+    "ar": "Ruutu"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/ruutu.svg"
+}

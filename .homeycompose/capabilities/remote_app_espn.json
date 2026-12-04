@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "ESPN",
+    "nl": "ESPN",
+    "de": "ESPN",
+    "fr": "ESPN",
+    "it": "ESPN",
+    "sv": "ESPN",
+    "no": "ESPN",
+    "es": "ESPN",
+    "da": "ESPN",
+    "ru": "ESPN",
+    "pl": "ESPN",
+    "ko": "ESPN",
+    "ar": "ESPN"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/espn.svg"
+}

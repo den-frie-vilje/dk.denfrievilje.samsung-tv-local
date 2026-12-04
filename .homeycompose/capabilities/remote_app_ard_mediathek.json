@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "ARD Mediathek",
+    "nl": "ARD Mediathek",
+    "de": "ARD Mediathek",
+    "fr": "ARD Mediathek",
+    "it": "ARD Mediathek",
+    "sv": "ARD Mediathek",
+    "no": "ARD Mediathek",
+    "es": "ARD Mediathek",
+    "da": "ARD Mediathek",
+    "ru": "ARD Mediathek",
+    "pl": "ARD Mediathek",
+    "ko": "ARD Mediathek",
+    "ar": "ARD Mediathek"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/ard_mediathek.svg"
+}

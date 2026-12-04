@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "TF1+",
+    "nl": "TF1+",
+    "de": "TF1+",
+    "fr": "TF1+",
+    "it": "TF1+",
+    "sv": "TF1+",
+    "no": "TF1+",
+    "es": "TF1+",
+    "da": "TF1+",
+    "ru": "TF1+",
+    "pl": "TF1+",
+    "ko": "TF1+",
+    "ar": "TF1+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tf1_plus.svg"
+}

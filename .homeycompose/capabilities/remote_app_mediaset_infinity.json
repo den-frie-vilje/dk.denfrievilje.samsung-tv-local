@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Mediaset Infinity",
+    "nl": "Mediaset Infinity",
+    "de": "Mediaset Infinity",
+    "fr": "Mediaset Infinity",
+    "it": "Mediaset Infinity",
+    "sv": "Mediaset Infinity",
+    "no": "Mediaset Infinity",
+    "es": "Mediaset Infinity",
+    "da": "Mediaset Infinity",
+    "ru": "Mediaset Infinity",
+    "pl": "Mediaset Infinity",
+    "ko": "Mediaset Infinity",
+    "ar": "Mediaset Infinity"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mediaset_infinity.svg"
+}

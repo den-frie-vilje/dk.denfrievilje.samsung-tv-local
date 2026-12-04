@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Kijk",
+    "nl": "Kijk",
+    "de": "Kijk",
+    "fr": "Kijk",
+    "it": "Kijk",
+    "sv": "Kijk",
+    "no": "Kijk",
+    "es": "Kijk",
+    "da": "Kijk",
+    "ru": "Kijk",
+    "pl": "Kijk",
+    "ko": "Kijk",
+    "ar": "Kijk"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/kijk.svg"
+}

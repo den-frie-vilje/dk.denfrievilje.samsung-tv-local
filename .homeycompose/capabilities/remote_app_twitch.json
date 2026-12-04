@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Twitch",
+    "nl": "Twitch",
+    "de": "Twitch",
+    "fr": "Twitch",
+    "it": "Twitch",
+    "sv": "Twitch",
+    "no": "Twitch",
+    "es": "Twitch",
+    "da": "Twitch",
+    "ru": "Twitch",
+    "pl": "Twitch",
+    "ko": "Twitch",
+    "ar": "Twitch"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/twitch.svg"
+}

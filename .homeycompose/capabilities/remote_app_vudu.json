@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "VUDU",
+    "nl": "VUDU",
+    "de": "VUDU",
+    "fr": "VUDU",
+    "it": "VUDU",
+    "sv": "VUDU",
+    "no": "VUDU",
+    "es": "VUDU",
+    "da": "VUDU",
+    "ru": "VUDU",
+    "pl": "VUDU",
+    "ko": "VUDU",
+    "ar": "VUDU"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/vudu.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Tubi Free Movies ＆ TV",
+    "nl": "Tubi Free Movies ＆ TV",
+    "de": "Tubi Free Movies ＆ TV",
+    "fr": "Tubi Free Movies ＆ TV",
+    "it": "Tubi Free Movies ＆ TV",
+    "sv": "Tubi Free Movies ＆ TV",
+    "no": "Tubi Free Movies ＆ TV",
+    "es": "Tubi Free Movies ＆ TV",
+    "da": "Tubi Free Movies ＆ TV",
+    "ru": "Tubi Free Movies ＆ TV",
+    "pl": "Tubi Free Movies ＆ TV",
+    "ko": "Tubi Free Movies ＆ TV",
+    "ar": "Tubi Free Movies ＆ TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/tubi_free_movies_tv.svg"
+}

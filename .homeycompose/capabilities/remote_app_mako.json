@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Mako",
+    "nl": "Mako",
+    "de": "Mako",
+    "fr": "Mako",
+    "it": "Mako",
+    "sv": "Mako",
+    "no": "Mako",
+    "es": "Mako",
+    "da": "Mako",
+    "ru": "Mako",
+    "pl": "Mako",
+    "ko": "Mako",
+    "ar": "Mako"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mako.svg"
+}

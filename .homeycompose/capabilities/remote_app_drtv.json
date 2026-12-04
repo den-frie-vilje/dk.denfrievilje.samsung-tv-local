@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "DRTV",
+    "nl": "DRTV",
+    "de": "DRTV",
+    "fr": "DRTV",
+    "it": "DRTV",
+    "sv": "DRTV",
+    "no": "DRTV",
+    "es": "DRTV",
+    "da": "DRTV",
+    "ru": "DRTV",
+    "pl": "DRTV",
+    "ko": "DRTV",
+    "ar": "DRTV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/drtv.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "RTL+",
+    "nl": "RTL+",
+    "de": "RTL+",
+    "fr": "RTL+",
+    "it": "RTL+",
+    "sv": "RTL+",
+    "no": "RTL+",
+    "es": "RTL+",
+    "da": "RTL+",
+    "ru": "RTL+",
+    "pl": "RTL+",
+    "ko": "RTL+",
+    "ar": "RTL+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/rtl_plus.svg"
+}

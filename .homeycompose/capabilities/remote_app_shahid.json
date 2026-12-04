@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Shahid",
+    "nl": "Shahid",
+    "de": "Shahid",
+    "fr": "Shahid",
+    "it": "Shahid",
+    "sv": "Shahid",
+    "no": "Shahid",
+    "es": "Shahid",
+    "da": "Shahid",
+    "ru": "Shahid",
+    "pl": "Shahid",
+    "ko": "Shahid",
+    "ar": "Shahid"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/shahid.svg"
+}

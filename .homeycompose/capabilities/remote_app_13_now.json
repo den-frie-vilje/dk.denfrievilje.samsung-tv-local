@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "13 Now",
+    "nl": "13 Now",
+    "de": "13 Now",
+    "fr": "13 Now",
+    "it": "13 Now",
+    "sv": "13 Now",
+    "no": "13 Now",
+    "es": "13 Now",
+    "da": "13 Now",
+    "ru": "13 Now",
+    "pl": "13 Now",
+    "ko": "13 Now",
+    "ar": "13 Now"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/13_now.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "SmartThings",
+    "nl": "SmartThings",
+    "de": "SmartThings",
+    "fr": "SmartThings",
+    "it": "SmartThings",
+    "sv": "SmartThings",
+    "no": "SmartThings",
+    "es": "SmartThings",
+    "da": "SmartThings",
+    "ru": "SmartThings",
+    "pl": "SmartThings",
+    "ko": "SmartThings",
+    "ar": "SmartThings"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/smartthings.svg"
+}

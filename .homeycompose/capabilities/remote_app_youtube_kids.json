@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "YouTube Kids",
+    "nl": "YouTube Kids",
+    "de": "YouTube Kids",
+    "fr": "YouTube Kids",
+    "it": "YouTube Kids",
+    "sv": "YouTube Kids",
+    "no": "YouTube Kids",
+    "es": "YouTube Kids",
+    "da": "YouTube Kids",
+    "ru": "YouTube Kids",
+    "pl": "YouTube Kids",
+    "ko": "YouTube Kids",
+    "ar": "YouTube Kids"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/youtube_kids.svg"
+}

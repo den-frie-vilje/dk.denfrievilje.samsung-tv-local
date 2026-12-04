@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "AntenaPlay.ro",
+    "nl": "AntenaPlay.ro",
+    "de": "AntenaPlay.ro",
+    "fr": "AntenaPlay.ro",
+    "it": "AntenaPlay.ro",
+    "sv": "AntenaPlay.ro",
+    "no": "AntenaPlay.ro",
+    "es": "AntenaPlay.ro",
+    "da": "AntenaPlay.ro",
+    "ru": "AntenaPlay.ro",
+    "pl": "AntenaPlay.ro",
+    "ko": "AntenaPlay.ro",
+    "ar": "AntenaPlay.ro"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/antenaplay_ro.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Gallery",
+    "nl": "Gallery",
+    "de": "Gallery",
+    "fr": "Gallery",
+    "it": "Gallery",
+    "sv": "Gallery",
+    "no": "Gallery",
+    "es": "Gallery",
+    "da": "Gallery",
+    "ru": "Gallery",
+    "pl": "Gallery",
+    "ko": "Gallery",
+    "ar": "Gallery"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/gallery.svg"
+}

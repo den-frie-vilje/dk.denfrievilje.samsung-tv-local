@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "MLB",
+    "nl": "MLB",
+    "de": "MLB",
+    "fr": "MLB",
+    "it": "MLB",
+    "sv": "MLB",
+    "no": "MLB",
+    "es": "MLB",
+    "da": "MLB",
+    "ru": "MLB",
+    "pl": "MLB",
+    "ko": "MLB",
+    "ar": "MLB"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mlb.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "ABC iview",
+    "nl": "ABC iview",
+    "de": "ABC iview",
+    "fr": "ABC iview",
+    "it": "ABC iview",
+    "sv": "ABC iview",
+    "no": "ABC iview",
+    "es": "ABC iview",
+    "da": "ABC iview",
+    "ru": "ABC iview",
+    "pl": "ABC iview",
+    "ko": "ABC iview",
+    "ar": "ABC iview"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/abc_iview.svg"
+}

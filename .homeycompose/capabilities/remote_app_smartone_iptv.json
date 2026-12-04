@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "SmartOne IPTV",
+    "nl": "SmartOne IPTV",
+    "de": "SmartOne IPTV",
+    "fr": "SmartOne IPTV",
+    "it": "SmartOne IPTV",
+    "sv": "SmartOne IPTV",
+    "no": "SmartOne IPTV",
+    "es": "SmartOne IPTV",
+    "da": "SmartOne IPTV",
+    "ru": "SmartOne IPTV",
+    "pl": "SmartOne IPTV",
+    "ko": "SmartOne IPTV",
+    "ar": "SmartOne IPTV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/smartone_iptv.svg"
+}

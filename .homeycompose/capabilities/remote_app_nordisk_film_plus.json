@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Nordisk Film+",
+    "nl": "Nordisk Film+",
+    "de": "Nordisk Film+",
+    "fr": "Nordisk Film+",
+    "it": "Nordisk Film+",
+    "sv": "Nordisk Film+",
+    "no": "Nordisk Film+",
+    "es": "Nordisk Film+",
+    "da": "Nordisk Film+",
+    "ru": "Nordisk Film+",
+    "pl": "Nordisk Film+",
+    "ko": "Nordisk Film+",
+    "ar": "Nordisk Film+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/nordisk_film_plus.svg"
+}

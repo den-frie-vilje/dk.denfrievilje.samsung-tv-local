@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Pathe Thuis",
+    "nl": "Pathe Thuis",
+    "de": "Pathe Thuis",
+    "fr": "Pathe Thuis",
+    "it": "Pathe Thuis",
+    "sv": "Pathe Thuis",
+    "no": "Pathe Thuis",
+    "es": "Pathe Thuis",
+    "da": "Pathe Thuis",
+    "ru": "Pathe Thuis",
+    "pl": "Pathe Thuis",
+    "ko": "Pathe Thuis",
+    "ar": "Pathe Thuis"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/pathe_thuis.svg"
+}

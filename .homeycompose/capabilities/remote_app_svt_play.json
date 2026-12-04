@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "SVT Play",
+    "nl": "SVT Play",
+    "de": "SVT Play",
+    "fr": "SVT Play",
+    "it": "SVT Play",
+    "sv": "SVT Play",
+    "no": "SVT Play",
+    "es": "SVT Play",
+    "da": "SVT Play",
+    "ru": "SVT Play",
+    "pl": "SVT Play",
+    "ko": "SVT Play",
+    "ar": "SVT Play"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/svt_play.svg"
+}

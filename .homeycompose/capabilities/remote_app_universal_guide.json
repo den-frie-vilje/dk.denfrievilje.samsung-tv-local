@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Universal Guide",
+    "nl": "Universal Guide",
+    "de": "Universal Guide",
+    "fr": "Universal Guide",
+    "it": "Universal Guide",
+    "sv": "Universal Guide",
+    "no": "Universal Guide",
+    "es": "Universal Guide",
+    "da": "Universal Guide",
+    "ru": "Universal Guide",
+    "pl": "Universal Guide",
+    "ko": "Universal Guide",
+    "ar": "Universal Guide"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/universal_guide.svg"
+}

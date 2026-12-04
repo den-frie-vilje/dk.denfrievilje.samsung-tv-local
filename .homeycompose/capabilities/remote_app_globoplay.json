@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "globoplay",
+    "nl": "globoplay",
+    "de": "globoplay",
+    "fr": "globoplay",
+    "it": "globoplay",
+    "sv": "globoplay",
+    "no": "globoplay",
+    "es": "globoplay",
+    "da": "globoplay",
+    "ru": "globoplay",
+    "pl": "globoplay",
+    "ko": "globoplay",
+    "ar": "globoplay"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/globoplay.svg"
+}

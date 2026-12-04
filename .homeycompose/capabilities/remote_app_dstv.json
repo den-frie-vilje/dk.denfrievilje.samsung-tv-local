@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "DStv",
+    "nl": "DStv",
+    "de": "DStv",
+    "fr": "DStv",
+    "it": "DStv",
+    "sv": "DStv",
+    "no": "DStv",
+    "es": "DStv",
+    "da": "DStv",
+    "ru": "DStv",
+    "pl": "DStv",
+    "ko": "DStv",
+    "ar": "DStv"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/dstv.svg"
+}

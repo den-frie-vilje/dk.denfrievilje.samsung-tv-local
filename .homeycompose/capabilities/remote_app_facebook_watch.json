@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Facebook Watch",
+    "nl": "Facebook Watch",
+    "de": "Facebook Watch",
+    "fr": "Facebook Watch",
+    "it": "Facebook Watch",
+    "sv": "Facebook Watch",
+    "no": "Facebook Watch",
+    "es": "Facebook Watch",
+    "da": "Facebook Watch",
+    "ru": "Facebook Watch",
+    "pl": "Facebook Watch",
+    "ko": "Facebook Watch",
+    "ar": "Facebook Watch"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/facebook_watch.svg"
+}

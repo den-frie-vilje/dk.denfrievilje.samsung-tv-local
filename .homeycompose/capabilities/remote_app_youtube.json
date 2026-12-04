@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "YouTube",
+    "nl": "YouTube",
+    "de": "YouTube",
+    "fr": "YouTube",
+    "it": "YouTube",
+    "sv": "YouTube",
+    "no": "YouTube",
+    "es": "YouTube",
+    "da": "YouTube",
+    "ru": "YouTube",
+    "pl": "YouTube",
+    "ko": "YouTube",
+    "ar": "YouTube"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/youtube.svg"
+}

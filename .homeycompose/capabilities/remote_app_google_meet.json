@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Google Meet",
+    "nl": "Google Meet",
+    "de": "Google Meet",
+    "fr": "Google Meet",
+    "it": "Google Meet",
+    "sv": "Google Meet",
+    "no": "Google Meet",
+    "es": "Google Meet",
+    "da": "Google Meet",
+    "ru": "Google Meet",
+    "pl": "Google Meet",
+    "ko": "Google Meet",
+    "ar": "Google Meet"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/google_meet.svg"
+}

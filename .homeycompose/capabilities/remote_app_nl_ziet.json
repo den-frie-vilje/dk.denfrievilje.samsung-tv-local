@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "NL Ziet",
+    "nl": "NL Ziet",
+    "de": "NL Ziet",
+    "fr": "NL Ziet",
+    "it": "NL Ziet",
+    "sv": "NL Ziet",
+    "no": "NL Ziet",
+    "es": "NL Ziet",
+    "da": "NL Ziet",
+    "ru": "NL Ziet",
+    "pl": "NL Ziet",
+    "ko": "NL Ziet",
+    "ar": "NL Ziet"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/nl_ziet.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "HBO GO",
+    "nl": "HBO GO",
+    "de": "HBO GO",
+    "fr": "HBO GO",
+    "it": "HBO GO",
+    "sv": "HBO GO",
+    "no": "HBO GO",
+    "es": "HBO GO",
+    "da": "HBO GO",
+    "ru": "HBO GO",
+    "pl": "HBO GO",
+    "ko": "HBO GO",
+    "ar": "HBO GO"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/hbo_go.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Netflix",
+    "nl": "Netflix",
+    "de": "Netflix",
+    "fr": "Netflix",
+    "it": "Netflix",
+    "sv": "Netflix",
+    "no": "Netflix",
+    "es": "Netflix",
+    "da": "Netflix",
+    "ru": "Netflix",
+    "pl": "Netflix",
+    "ko": "Netflix",
+    "ar": "Netflix"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/netflix.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Viu",
+    "nl": "Viu",
+    "de": "Viu",
+    "fr": "Viu",
+    "it": "Viu",
+    "sv": "Viu",
+    "no": "Viu",
+    "es": "Viu",
+    "da": "Viu",
+    "ru": "Viu",
+    "pl": "Viu",
+    "ko": "Viu",
+    "ar": "Viu"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/viu.svg"
+}

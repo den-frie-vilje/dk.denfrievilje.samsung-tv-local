@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "SBS On Demand",
+    "nl": "SBS On Demand",
+    "de": "SBS On Demand",
+    "fr": "SBS On Demand",
+    "it": "SBS On Demand",
+    "sv": "SBS On Demand",
+    "no": "SBS On Demand",
+    "es": "SBS On Demand",
+    "da": "SBS On Demand",
+    "ru": "SBS On Demand",
+    "pl": "SBS On Demand",
+    "ko": "SBS On Demand",
+    "ar": "SBS On Demand"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/sbs_on_demand.svg"
+}

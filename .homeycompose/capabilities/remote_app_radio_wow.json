@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Radio WOW",
+    "nl": "Radio WOW",
+    "de": "Radio WOW",
+    "fr": "Radio WOW",
+    "it": "Radio WOW",
+    "sv": "Radio WOW",
+    "no": "Radio WOW",
+    "es": "Radio WOW",
+    "da": "Radio WOW",
+    "ru": "Radio WOW",
+    "pl": "Radio WOW",
+    "ko": "Radio WOW",
+    "ar": "Radio WOW"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/radio_wow.svg"
+}

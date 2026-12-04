@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "ARTE",
+    "nl": "ARTE",
+    "de": "ARTE",
+    "fr": "ARTE",
+    "it": "ARTE",
+    "sv": "ARTE",
+    "no": "ARTE",
+    "es": "ARTE",
+    "da": "ARTE",
+    "ru": "ARTE",
+    "pl": "ARTE",
+    "ko": "ARTE",
+    "ar": "ARTE"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/arte.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "iWantTFC",
+    "nl": "iWantTFC",
+    "de": "iWantTFC",
+    "fr": "iWantTFC",
+    "it": "iWantTFC",
+    "sv": "iWantTFC",
+    "no": "iWantTFC",
+    "es": "iWantTFC",
+    "da": "iWantTFC",
+    "ru": "iWantTFC",
+    "pl": "iWantTFC",
+    "ko": "iWantTFC",
+    "ar": "iWantTFC"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/iwanttfc.svg"
+}

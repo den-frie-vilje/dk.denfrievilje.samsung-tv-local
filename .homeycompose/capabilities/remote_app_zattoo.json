@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Zattoo",
+    "nl": "Zattoo",
+    "de": "Zattoo",
+    "fr": "Zattoo",
+    "it": "Zattoo",
+    "sv": "Zattoo",
+    "no": "Zattoo",
+    "es": "Zattoo",
+    "da": "Zattoo",
+    "ru": "Zattoo",
+    "pl": "Zattoo",
+    "ko": "Zattoo",
+    "ar": "Zattoo"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/zattoo.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Mi Perro Chocolo",
+    "nl": "Mi Perro Chocolo",
+    "de": "Mi Perro Chocolo",
+    "fr": "Mi Perro Chocolo",
+    "it": "Mi Perro Chocolo",
+    "sv": "Mi Perro Chocolo",
+    "no": "Mi Perro Chocolo",
+    "es": "Mi Perro Chocolo",
+    "da": "Mi Perro Chocolo",
+    "ru": "Mi Perro Chocolo",
+    "pl": "Mi Perro Chocolo",
+    "ko": "Mi Perro Chocolo",
+    "ar": "Mi Perro Chocolo"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mi_perro_chocolo.svg"
+}

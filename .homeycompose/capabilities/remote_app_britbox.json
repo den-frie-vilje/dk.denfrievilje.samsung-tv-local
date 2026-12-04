@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "BritBox",
+    "nl": "BritBox",
+    "de": "BritBox",
+    "fr": "BritBox",
+    "it": "BritBox",
+    "sv": "BritBox",
+    "no": "BritBox",
+    "es": "BritBox",
+    "da": "BritBox",
+    "ru": "BritBox",
+    "pl": "BritBox",
+    "ko": "BritBox",
+    "ar": "BritBox"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/britbox.svg"
+}

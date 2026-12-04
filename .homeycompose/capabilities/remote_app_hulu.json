@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Hulu",
+    "nl": "Hulu",
+    "de": "Hulu",
+    "fr": "Hulu",
+    "it": "Hulu",
+    "sv": "Hulu",
+    "no": "Hulu",
+    "es": "Hulu",
+    "da": "Hulu",
+    "ru": "Hulu",
+    "pl": "Hulu",
+    "ko": "Hulu",
+    "ar": "Hulu"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/hulu.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Orange TV",
+    "nl": "Orange TV",
+    "de": "Orange TV",
+    "fr": "Orange TV",
+    "it": "Orange TV",
+    "sv": "Orange TV",
+    "no": "Orange TV",
+    "es": "Orange TV",
+    "da": "Orange TV",
+    "ru": "Orange TV",
+    "pl": "Orange TV",
+    "ko": "Orange TV",
+    "ar": "Orange TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/orange_tv.svg"
+}

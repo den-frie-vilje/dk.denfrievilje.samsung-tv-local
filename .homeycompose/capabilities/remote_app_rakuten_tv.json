@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Rakuten TV",
+    "nl": "Rakuten TV",
+    "de": "Rakuten TV",
+    "fr": "Rakuten TV",
+    "it": "Rakuten TV",
+    "sv": "Rakuten TV",
+    "no": "Rakuten TV",
+    "es": "Rakuten TV",
+    "da": "Rakuten TV",
+    "ru": "Rakuten TV",
+    "pl": "Rakuten TV",
+    "ko": "Rakuten TV",
+    "ar": "Rakuten TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/rakuten_tv.svg"
+}

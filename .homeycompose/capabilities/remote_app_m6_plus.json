@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "M6+",
+    "nl": "M6+",
+    "de": "M6+",
+    "fr": "M6+",
+    "it": "M6+",
+    "sv": "M6+",
+    "no": "M6+",
+    "es": "M6+",
+    "da": "M6+",
+    "ru": "M6+",
+    "pl": "M6+",
+    "ko": "M6+",
+    "ar": "M6+"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/m6_plus.svg"
+}

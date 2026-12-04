@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Explore Google Assistant",
+    "nl": "Explore Google Assistant",
+    "de": "Explore Google Assistant",
+    "fr": "Explore Google Assistant",
+    "it": "Explore Google Assistant",
+    "sv": "Explore Google Assistant",
+    "no": "Explore Google Assistant",
+    "es": "Explore Google Assistant",
+    "da": "Explore Google Assistant",
+    "ru": "Explore Google Assistant",
+    "pl": "Explore Google Assistant",
+    "ko": "Explore Google Assistant",
+    "ar": "Explore Google Assistant"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/explore_google_assistant.svg"
+}

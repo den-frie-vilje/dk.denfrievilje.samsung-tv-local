@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Polsat Box Go",
+    "nl": "Polsat Box Go",
+    "de": "Polsat Box Go",
+    "fr": "Polsat Box Go",
+    "it": "Polsat Box Go",
+    "sv": "Polsat Box Go",
+    "no": "Polsat Box Go",
+    "es": "Polsat Box Go",
+    "da": "Polsat Box Go",
+    "ru": "Polsat Box Go",
+    "pl": "Polsat Box Go",
+    "ko": "Polsat Box Go",
+    "ar": "Polsat Box Go"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/polsat_box_go.svg"
+}

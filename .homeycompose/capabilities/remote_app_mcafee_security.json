@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "McAfee Security",
+    "nl": "McAfee Security",
+    "de": "McAfee Security",
+    "fr": "McAfee Security",
+    "it": "McAfee Security",
+    "sv": "McAfee Security",
+    "no": "McAfee Security",
+    "es": "McAfee Security",
+    "da": "McAfee Security",
+    "ru": "McAfee Security",
+    "pl": "McAfee Security",
+    "ko": "McAfee Security",
+    "ar": "McAfee Security"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/mcafee_security.svg"
+}

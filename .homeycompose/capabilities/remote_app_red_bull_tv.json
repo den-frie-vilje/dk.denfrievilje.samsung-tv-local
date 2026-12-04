@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Red Bull TV",
+    "nl": "Red Bull TV",
+    "de": "Red Bull TV",
+    "fr": "Red Bull TV",
+    "it": "Red Bull TV",
+    "sv": "Red Bull TV",
+    "no": "Red Bull TV",
+    "es": "Red Bull TV",
+    "da": "Red Bull TV",
+    "ru": "Red Bull TV",
+    "pl": "Red Bull TV",
+    "ko": "Red Bull TV",
+    "ar": "Red Bull TV"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/red_bull_tv.svg"
+}

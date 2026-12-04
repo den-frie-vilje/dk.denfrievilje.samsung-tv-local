@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Allente",
+    "nl": "Allente",
+    "de": "Allente",
+    "fr": "Allente",
+    "it": "Allente",
+    "sv": "Allente",
+    "no": "Allente",
+    "es": "Allente",
+    "da": "Allente",
+    "ru": "Allente",
+    "pl": "Allente",
+    "ko": "Allente",
+    "ar": "Allente"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/allente.svg"
+}

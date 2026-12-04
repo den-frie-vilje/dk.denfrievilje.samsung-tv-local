@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Eurosport Player",
+    "nl": "Eurosport Player",
+    "de": "Eurosport Player",
+    "fr": "Eurosport Player",
+    "it": "Eurosport Player",
+    "sv": "Eurosport Player",
+    "no": "Eurosport Player",
+    "es": "Eurosport Player",
+    "da": "Eurosport Player",
+    "ru": "Eurosport Player",
+    "pl": "Eurosport Player",
+    "ko": "Eurosport Player",
+    "ar": "Eurosport Player"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/eurosport_player.svg"
+}

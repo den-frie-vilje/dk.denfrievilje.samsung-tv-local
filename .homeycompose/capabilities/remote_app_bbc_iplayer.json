@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "BBC iPlayer",
+    "nl": "BBC iPlayer",
+    "de": "BBC iPlayer",
+    "fr": "BBC iPlayer",
+    "it": "BBC iPlayer",
+    "sv": "BBC iPlayer",
+    "no": "BBC iPlayer",
+    "es": "BBC iPlayer",
+    "da": "BBC iPlayer",
+    "ru": "BBC iPlayer",
+    "pl": "BBC iPlayer",
+    "ko": "BBC iPlayer",
+    "ar": "BBC iPlayer"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/bbc_iplayer.svg"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "RTL XL (nieuw)",
+    "nl": "RTL XL (nieuw)",
+    "de": "RTL XL (nieuw)",
+    "fr": "RTL XL (nieuw)",
+    "it": "RTL XL (nieuw)",
+    "sv": "RTL XL (nieuw)",
+    "no": "RTL XL (nieuw)",
+    "es": "RTL XL (nieuw)",
+    "da": "RTL XL (nieuw)",
+    "ru": "RTL XL (nieuw)",
+    "pl": "RTL XL (nieuw)",
+    "ko": "RTL XL (nieuw)",
+    "ar": "RTL XL (nieuw)"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/apps/rtl_xl_nieuw.svg"
+}
