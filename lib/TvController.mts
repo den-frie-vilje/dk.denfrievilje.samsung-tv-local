@@ -360,7 +360,10 @@ export class TvController {
     const shown = this.state === 'tv';
     await Promise.all(apps.map(async (app) => {
       const button = remoteAppButtons([app]).capabilities[0];
-      if (button && this.has(button)) this.set(button, shown && await this.tv.appVisible(app.id));
+      if (!button || !this.has(button)) return;
+      // the TV drops a connection now and then (docs/protocol.md, App probe): a light stays until it answers
+      const visible = shown ? await this.tv.appVisible(app.id) : false;
+      if (visible !== undefined) this.set(button, visible);
     }));
   }
 

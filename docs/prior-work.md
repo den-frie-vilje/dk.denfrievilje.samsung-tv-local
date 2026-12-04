@@ -84,6 +84,9 @@ card needs a SmartThings token. No Homey app with Frame art control was found.
   reset. This app switches art mode on the art channel only.
 - TVs can forget a token after a long power-off, and IP Control keeps a single token per TV.
 - One report has a 2024 set refusing the websocket ports altogether while port 1516 stays open.
+- The tuned channel is not shown. IP Control's `getTVStates` has no channel field while the TV shows
+  an HDMI input or art; whether it carries one while the TV shows its own tuner has not been
+  checked (`node tools/tv.mts <address> ip` prints the reply).
 
 ## Hospitality features and on-screen text
 

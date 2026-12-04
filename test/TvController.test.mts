@@ -353,6 +353,20 @@ describe('app buttons', () => {
     assert.deepEqual([host.capabilities.get('remote_app_youtube'), host.capabilities.get('remote_app_internet')], [true, false]);
   });
 
+  it('keep their light when the TV drops the question', async () => {
+    const { controller, host, fake } = setup(['onoff', 'remote_app_youtube']);
+    host.store.set('remoteApps', apps);
+    const httpReply = fake.httpReply;
+    fake.httpReply = (url, request) => (url.includes('/applications/') ? { body: JSON.stringify({ visible: true }) } : httpReply(url, request));
+    await controller.poll();
+    fake.httpReply = (url, request) => {
+      if (url.includes('/applications/')) throw new Error('ECONNRESET');
+      return httpReply(url, request);
+    };
+    await controller.poll();
+    assert.equal(host.capabilities.get('remote_app_youtube'), true);
+  });
+
   it('close their app when pressed while lit', async () => {
     const { controller, host, fake } = setup(['onoff', 'remote_app_youtube']);
     host.store.set('remoteApps', apps);

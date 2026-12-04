@@ -320,12 +320,12 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
-  /** Whether the app is on screen; an app can run in the background without being visible. */
-  async appVisible(appId: string): Promise<boolean> {
+  /** Whether the app is on screen (it can run unseen in the background); undefined when the TV did not answer. */
+  async appVisible(appId: string): Promise<boolean | undefined> {
     try {
       return (await this.appRequest(appId, 'GET', PROBE_TIMEOUT))['visible'] === true;
     } catch {
-      return false;
+      return undefined;
     }
   }
 
