@@ -31,7 +31,7 @@ On a QE43LS03BAUXXC (2022 Frame, wired, art API 6.0.0.0), 2026-12-03, with `tool
 | Mattes | `change_matte` changes what the TV records, and the screen follows once the artwork is selected again. On one photo, `panoramic`, `triptych`, `mix` and `squares` are kept for good: later requests change only their colour, `none` gives the same type in black, and no form of the request (upper case, `portrait_matte_id`, both) releases them. `none`, `modernthin`, `modern`, `modernwide`, `flexible` and `shadowbox` go both ways. Samsung's own app composes the photos of the multi-image mats into one image (Create Mat). |
 | Favourites and thumbnails | `change_favorite` on one of the person's own photos is refused (-7), as owners of 2022 Frames report since a firmware update; favourites hold Samsung's art. `get_content_list` gives each item a `category_id` (`MY-C0002` own photos, `MY-C0004` favourites, `MY-C0008` Samsung's art) and returns every category whatever is asked. A thumbnail is the picture alone: it is byte for byte the same with and without a mat. Samsung's own art (`SAM-…`) takes a mat. |
 | Homey web API | A request body over about 1 MB is refused with "Payload Too Large" (1000 KB arrived, 1024 KB did not), so the art widget sends a photo in 512 KB parts of base64. A widget's routes are served at `/api/app/<app id>/widget/<widget id>/api/<path>`, and `Homey.getDeviceIds()` gives the id that `Device#getId()` returns. |
-| IP Control | `createAccessToken`, `getTVStates`, `inputSourceControl` (read, and set to a connected input), `powerControl` off and on. Selecting an input with nothing connected answers "Server error". After `powerOn` the Frame comes up in art mode. In art mode on this firmware `getTVStates` still answers: `speakerSelect`, `volume`, `mute` (`muteOff`), `pictureSize`, `pictureMode` (`Ambient` in art mode), `soundMode` and `inputSource` (`HDMI1`), and no channel. |
+| IP Control | `createAccessToken`, `getTVStates`, `inputSourceControl` (read, and set to a connected input), `powerControl` off and on. Selecting an input with nothing connected answers "Server error". After `powerOn` the Frame comes up in what it showed before standby. In art mode on this firmware `getTVStates` still answers: `speakerSelect`, `volume`, `mute` (`muteOff`), `pictureSize`, `pictureMode` (`Ambient` in art mode), `soundMode` and `inputSource` (`HDMI1`), and no channel. |
 | App status | `GET /api/v2/applications/<id>` answers `running` and `visible` separately: in art mode YouTube and Netflix were running and not visible. The app lights an app's button on `visible`; `visible: true` has not yet been seen with an app on screen. |
 
 Not exercised on the set: text entry, app launch and close, Wake-on-LAN from powered down, the held power key, and a TV
@@ -100,6 +100,31 @@ header is `{num, total, fileLength, fileName, fileType, secKey, version}`; the T
 
 Events the TV pushes on its own include `art_mode_changed`, `image_selected`, `image_added`,
 `slideshow_image_changed` and `favorite_changed`.
+
+## States, as seen on screen
+
+On 2026-12-04 the 2022 Frame was walked through its states with `tools/states.mts`, one command at a
+time, while its owner said what the screen showed.
+
+| From | Command | Screen | What the TV reports |
+|---|---|---|---|
+| Art | `set_artmode_status` off | The Art Store, every time; Home and Back do not leave it, on-screen navigation does | REST `on`, art `off`, picture mode `Gen_327705` |
+| Art | Short press of `KEY_POWER` | Television, on the input it last showed | REST `on`, art `off`, the input's picture mode (`FilmmakerMode`) |
+| Art Store, an app, or television | `set_artmode_status` on | The artwork | REST `on`, art `on`, picture mode `Ambient` |
+| Art | `set_artmode_status` on again | No change, and no reply | |
+| Art or television | IP Control `powerOff` | Dark | REST `standby`; the art status keeps its last value |
+| Standby | IP Control `powerOn` | What it showed before standby: art wakes into art, television into television | REST `on` |
+| Standby | `set_artmode_status` on | Dark; the TV refuses, yet the next wake into art leaves the screen dark | REST `standby`, picture mode turns `Ambient` |
+| Dark art | `select_image` with `show: true` | The artwork | Unchanged: dark art and lit art read the same |
+| Standby | Wake-on-LAN | Dark; it does not wake | REST `standby` |
+| The home screen | `ed.apps.launch` (deep link) of the Browser | No change | The Browser `running`, not `visible` |
+| The home screen | `POST /api/v2/applications/<id>` | The Browser | The Browser `visible: true` |
+| An app | `set_artmode_status` on | The artwork | The app no longer `visible` |
+
+- The picture mode tells the screens apart where the art status does not: `Ambient` in art,
+  `Gen_327705` in the Art Store and on the home screen, the input's own mode on an input.
+- With the TV showing anything but art, its sound goes to the external speaker
+  (`speakerSelect: external`), where UPnP mute changes nothing.
 
 ## Power state
 

@@ -12,3 +12,5 @@ art/build/
 # fetched by tools/fonts.py
 art/sources/fonts/
 art/sources/simple-icons/
+.tv-states.jsonl
+.tv-states-answers.txt

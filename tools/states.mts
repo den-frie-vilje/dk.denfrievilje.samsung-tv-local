@@ -1,0 +1,105 @@
+// Walks a TV through its states one command at a time, for a person at the TV to say what the screen shows.
+// Each run sends one command, waits for the TV to settle, and records everything the TV reports, with the
+// fields of its REST answer that changed since the last run. Readings are appended to .tv-states.jsonl.
+//
+//   node tools/states.mts <address> <command> [argument]
+//
+// Raw commands, one request each: read, art-on, art-off, ip-on, ip-off, wol, key <KEY_…>, hold <KEY_…>,
+// browser (ed.apps.launch), browser-rest (POST to the app's REST address), show <content id>, mute, unmute.
+// The app's own transitions (lib/TvController.mts): app-on-art, app-on-tv, app-art, app-tv, app-off.
+
+import { appendFile, readFile } from 'node:fs/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+import { SamsungTv } from '../lib/SamsungTv.mts';
+import { memoryHost, TvController } from '../lib/TvController.mts';
+
+const [address, command = 'read', argument] = process.argv.slice(2);
+if (!address) throw new Error('Usage: node tools/states.mts <address> <command> [argument]');
+
+const state = JSON.parse(await readFile(new URL('../.tv.json', import.meta.url), 'utf8').catch(() => '{}')) as { token?: string; ipControlToken?: string };
+const tv = new SamsungTv({ address, token: state.token ?? null, ipControlToken: state.ipControlToken ?? null, name: 'Homey (test)' });
+const log = new URL('../.tv-states.jsonl', import.meta.url);
+const raw = tv as unknown as { art(request: string): Promise<Record<string, unknown>>; appRequest(id: string, method: string): Promise<Record<string, unknown>> };
+
+const APPS = { Browser: '3202010022079', YouTube: '111299001912', Netflix: '3201907018807' };
+const SETTLE = 6000;
+
+const attempt = async <T,>(read: () => Promise<T>) => {
+  try {
+    return await Promise.race([read(), sleep(8000).then(() => 'no answer in 8 s')]);
+  } catch (error) {
+    return `error: ${(error as Error).message}`;
+  }
+};
+
+function controller(mac: string | null): TvController {
+  const host = memoryHost(['onoff', 'remote_power', 'remote_art', 'art_mode', 'media_input'], mac ? { mac } : {});
+  return new TvController(tv, host, {
+    sleep: (milliseconds) => sleep(milliseconds).then(() => undefined),
+    now: () => Date.now(),
+    onArtworkChanged: () => undefined,
+    translate: (key) => key,
+    drawMessage: () => Promise.reject(new Error('not here')),
+    publish: () => Promise.reject(new Error('not here')),
+    later: () => undefined,
+  });
+}
+
+const rest = async () => (await tv.info()) as Record<string, unknown> | null;
+const mac = String((await rest())?.['wifiMac'] ?? '') || null;
+
+const commands: Record<string, () => Promise<unknown>> = {
+  read: async () => 'nothing sent',
+  'art-on': () => tv.setArtMode(true),
+  'art-off': () => tv.setArtMode(false),
+  'ip-on': () => tv.ipControl('powerControl', { power: 'powerOn' }),
+  'ip-off': () => tv.ipControl('powerControl', { power: 'powerOff' }),
+  wol: () => (mac ? tv.wake(mac) : Promise.reject(new Error('no MAC address known'))),
+  key: () => tv.key(argument ?? 'KEY_RETURN'),
+  hold: () => tv.hold(argument ?? 'KEY_POWER', 3500),
+  browser: () => tv.launch({ id: APPS.Browser, type: 2 }),
+  'browser-rest': () => raw.appRequest(APPS.Browser, 'POST'),
+  show: () => tv.selectArtwork(argument ?? '', true),
+  mute: () => tv.setMuted(true),
+  unmute: () => tv.setMuted(false),
+  'app-on-art': () => controller(mac).turnOn('art'),
+  'app-on-tv': () => controller(mac).turnOn('tv'),
+  'app-art': () => controller(mac).setArtMode(true),
+  'app-tv': () => controller(mac).setArtMode(false),
+  'app-off': () => controller(mac).setOn(false),
+};
+const run = commands[command];
+if (!run) throw new Error(`Unknown command ${command}. Known: ${Object.keys(commands).join(', ')}`);
+
+const sent = await attempt(run);
+if (command !== 'read') await sleep(SETTLE);
+
+const device = await rest();
+const reading = {
+  at: new Date().toISOString(),
+  command: argument ? `${command} ${argument}` : command,
+  answer: sent ?? 'done',
+  power: device ? device['PowerState'] ?? '(none)' : 'no answer',
+  art: await attempt(async () => (await raw.art('get_artmode_status'))['value']),
+  artwork: await attempt(async () => (await raw.art('get_current_artwork'))['content_id']),
+  artSettings: await attempt(() => tv.artSettings()),
+  ipControl: await attempt(() => tv.ipControl('getTVStates')),
+  muted: await attempt(() => tv.muted()),
+  apps: Object.fromEntries(await Promise.all(Object.entries(APPS).map(async ([name, id]) => {
+    const status = await attempt(() => raw.appRequest(id, 'GET'));
+    return [name, typeof status === 'object' ? `running ${status['running']}, visible ${status['visible']}` : status];
+  }))),
+  device,
+};
+
+// what changed in the REST answer since the last reading, to find a field that tells one screen from another
+const previous = (await readFile(log, 'utf8').catch(() => '')).trim().split('\n').filter(Boolean).pop();
+const before = previous ? (JSON.parse(previous) as { device: Record<string, unknown> | null }).device ?? {} : {};
+const changed = Object.keys({ ...before, ...(device ?? {}) })
+  .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(device?.[key]))
+  .map((key) => `${key}: ${JSON.stringify(before[key])} → ${JSON.stringify(device?.[key])}`);
+
+await appendFile(log, `${JSON.stringify(reading)}\n`);
+console.log(JSON.stringify({ ...reading, device: undefined, restChanged: changed }, null, 2));
+tv.close();
