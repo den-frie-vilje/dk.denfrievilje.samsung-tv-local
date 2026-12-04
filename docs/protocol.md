@@ -131,7 +131,12 @@ on its Art tab: Samsung's art menus and store.
   tells dark art from lit art, or home from an input. Picture modes are the owner's own settings and
   are not read as a sign of the screen.
 - `lib/states.mts` holds these states and the next step from each toward each goal; every transition
-  the app makes goes through it, one step at a time, reading the TV after each.
+  the app makes goes through it, one step at a time, reading the TV after each. Walked again through
+  the app on the same day, each transition reached what its owner saw: on into art and into television
+  from either kind of standby, an app opened from standby, art from an app, and television from art.
+  `KEY_SOURCE` opens the sources menu.
+- With the owner on the TV's own remote, Homey's device page followed within its 10-second poll: a
+  short press into art, Home, an app opened from home (its button lit), and a long press off.
 - With the TV showing anything but art, its sound goes to the external speaker
   (`speakerSelect: external`), where UPnP mute changes nothing.
 
