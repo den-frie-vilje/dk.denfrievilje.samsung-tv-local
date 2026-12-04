@@ -387,8 +387,9 @@ export class TvController {
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
     this.set('art_mode', this.state === 'art');
-    this.set('onoff', this.state === 'tv' || this.state === 'art');
-    this.set('remote_power', this.state === 'tv' || this.state === 'art');
+    // one step of the ladder each: On and Power for television, Art for art
+    this.set('onoff', this.state === 'tv');
+    this.set('remote_power', this.state === 'tv');
     this.set('remote_art', this.state === 'art');
     if (!powered) {
       this.swept = false;
@@ -491,7 +492,7 @@ export class TvController {
       // the prompt shows only on a TV that is on; IP Control wakes it, while the power key would need the very
       // permission being asked for
       if (!this.tv.ipControlToken) throw new Error(this.options.translate('pair.tv_not_on'));
-      await this.reachThen({ to: 'on' }).catch(() => {
+      await this.reachThen({ to: 'awake' }).catch(() => {
         throw new Error(this.options.translate('pair.tv_not_on'));
       });
     }
@@ -522,14 +523,17 @@ export class TvController {
     return derivePowerState(await this.tv.info(), null) === 'tv';
   }
 
+  /**
+   * On is the top of the ladder (off, standby, art, on): television. A Frame showing art is taken up to it, and off
+   * takes a TV down to standby from either; a TV that is off already stays off, as the power key toggles.
+   */
   async setOn(on: boolean): Promise<void> {
-    // a TV that is off already stays off, as the table says: the power key toggles
-    return this.reach(on ? { to: 'on' } : { to: 'standby' });
+    return this.reach(on ? { to: 'tv' } : { to: 'standby' });
   }
 
   /** Turns the TV on from standby or from powered down, then into the screen mode asked for. */
   async turnOn(mode: ScreenMode | null): Promise<void> {
-    return this.reach(mode && this.has('art_mode') ? { to: mode } : { to: 'on' });
+    return this.reach(mode && this.has('art_mode') ? { to: mode } : { to: 'tv' });
   }
 
   /** Opens a web page in the TV's browser, from any state: television first. */
@@ -772,7 +776,7 @@ export class TvController {
     // drawn while the TV wakes; the transition is not followed by a poll the message would wait for
     const drawing = this.options.drawMessage(text);
     drawing.catch(() => undefined);
-    if (woken) await this.reachThen(this.has('art_mode') ? { to: 'art' } : { to: 'on' });
+    if (woken) await this.reachThen(this.has('art_mode') ? { to: 'art' } : { to: 'tv' });
     // a Frame woken for the message has just been seen in art
     const artMode = this.has('art_mode') && (woken || await this.tv.artMode().catch(() => false));
     const png = await drawing;

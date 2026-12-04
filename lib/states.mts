@@ -1,5 +1,6 @@
 // The TV's states and the way between them, as the 2022 Frame showed them with its owner watching
-// (docs/protocol.md, States as seen on screen). The controller reads the state, takes the next step toward
+// (docs/protocol.md, States as seen on screen). A Frame's states form a ladder: off (unpowered), standby, art, on
+// (television); a TV without art mode skips the art step. The controller reads the state, takes the next step toward
 // its goal, lets the TV settle, and reads again, until it arrives; capabilities, Flow cards and widgets
 // all go through it.
 
@@ -17,7 +18,8 @@ export interface TvState {
 }
 
 export type Goal =
-  | { readonly to: 'on' }
+  /** Whatever the TV wakes into, art or television: only for showing the Allow prompt. */
+  | { readonly to: 'awake' }
   | { readonly to: 'art' }
   | { readonly to: 'tv' }
   | { readonly to: 'standby' }
@@ -39,7 +41,7 @@ export function nextStep(state: TvState, goal: Goal): Step | null {
   if (goal.to === 'standby') return state.power === 'art' || state.power === 'tv' ? 'power off' : null;
   if (state.power === 'off' || state.power === 'standby') return 'wake';
   switch (goal.to) {
-    case 'on': return null;
+    case 'awake': return null;
     case 'art': return state.power === 'art' ? null : 'art on';
     case 'tv': return state.power === 'art' ? 'press power' : null;
     case 'app': return state.app === goal.app.id ? null : 'launch';

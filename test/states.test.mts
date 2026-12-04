@@ -15,7 +15,7 @@ const STATES: Record<string, TvState> = {
 };
 
 const GOALS: Record<string, Goal> = {
-  on: { to: 'on' },
+  awake: { to: 'awake' },
   art: { to: 'art' },
   tv: { to: 'tv' },
   standby: { to: 'standby' },
@@ -27,11 +27,11 @@ describe('the way between states', () => {
     const table = Object.fromEntries(Object.entries(STATES).map(([from, state]) => [from,
       Object.fromEntries(Object.entries(GOALS).map(([to, goal]) => [to, nextStep(state, goal)]))]));
     assert.deepEqual(table, {
-      off: { on: 'wake', art: 'wake', tv: 'wake', standby: null, youtube: 'wake' },
-      standby: { on: 'wake', art: 'wake', tv: 'wake', standby: null, youtube: 'wake' },
-      art: { on: null, art: null, tv: 'press power', standby: 'power off', youtube: 'launch' },
-      tv: { on: null, art: 'art on', tv: null, standby: 'power off', youtube: 'launch' },
-      youtube: { on: null, art: 'art on', tv: null, standby: 'power off', youtube: null },
+      off: { awake: 'wake', art: 'wake', tv: 'wake', standby: null, youtube: 'wake' },
+      standby: { awake: 'wake', art: 'wake', tv: 'wake', standby: null, youtube: 'wake' },
+      art: { awake: null, art: null, tv: 'press power', standby: 'power off', youtube: 'launch' },
+      tv: { awake: null, art: 'art on', tv: null, standby: 'power off', youtube: 'launch' },
+      youtube: { awake: null, art: 'art on', tv: null, standby: 'power off', youtube: null },
     });
   });
 

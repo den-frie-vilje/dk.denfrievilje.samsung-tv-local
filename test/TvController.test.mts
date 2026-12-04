@@ -306,10 +306,25 @@ describe('polling', () => {
 });
 
 describe('what on and off mean', () => {
-  it('counts art mode as on while off means fully off, which it does unless the switch says otherwise', async () => {
+  it('counts art as a step below on, so On is off while a Frame shows art', async () => {
     const { controller, host } = setup(FRAME, { artMode: true });
     await controller.poll();
-    assert.equal(host.capabilities.get('onoff'), true);
+    assert.equal(host.capabilities.get('onoff'), false);
+    assert.equal(host.capabilities.get('art_mode'), true);
+  });
+
+  it('takes a Frame from art up to television when switched on', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true });
+    await controller.setOn(true);
+    assert.equal(world.artMode, false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
+  });
+
+  it('switches a Frame in standby on into television, also when it went to standby from art', async () => {
+    const { controller, world } = setup(FRAME, { power: 'standby', artMode: true }, { ipControlToken: 'abc' });
+    await controller.setOn(true);
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, false);
   });
 
   it('powers a Frame fully off on off, also while it shows art', async () => {
@@ -521,13 +536,13 @@ describe('the remote buttons', () => {
       'Click KEY_RETURN', 'Click KEY_HOME', 'Click KEY_SOURCE']);
   });
 
-  it('lights Power while the TV is on, showing television or art, and Art only in art mode', async () => {
+  it('lights Power while the TV shows television, and Art while it shows art: one step of the ladder each', async () => {
     const tv = setup(FRAME);
     await tv.controller.poll();
     assert.deepEqual([tv.host.capabilities.get('remote_power'), tv.host.capabilities.get('remote_art')], [true, false]);
     const art = setup(FRAME, { artMode: true });
     await art.controller.poll();
-    assert.deepEqual([art.host.capabilities.get('remote_power'), art.host.capabilities.get('remote_art')], [true, true]);
+    assert.deepEqual([art.host.capabilities.get('remote_power'), art.host.capabilities.get('remote_art')], [false, true]);
     const off = setup(FRAME, { power: 'standby' });
     await off.controller.poll();
     assert.deepEqual([off.host.capabilities.get('remote_power'), off.host.capabilities.get('remote_art')], [false, false]);
