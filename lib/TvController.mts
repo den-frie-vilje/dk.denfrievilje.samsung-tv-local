@@ -12,7 +12,7 @@ import type { Artwork, Features, SamsungTv, TvApp, TvError } from './SamsungTv.m
 /** The part of a Homey device the controller uses; a `Homey.Device` satisfies it as it is. */
 export type TvHost = Pick<Homey.Device,
   'hasCapability' | 'getCapabilityValue' | 'setCapabilityValue' | 'getStoreValue' | 'setStoreValue'
-  | 'getSetting' | 'setAvailable' | 'setUnavailable' | 'error'>;
+  | 'getSetting' | 'getAvailable' | 'setAvailable' | 'setUnavailable' | 'error'>;
 
 export interface TvControllerOptions {
   sleep(milliseconds: number): Promise<void>;
@@ -117,6 +117,7 @@ export function memoryHost(capabilities: readonly string[], store: Record<string
       store[key] = value;
     },
     getSetting: () => null,
+    getAvailable: () => true,
     setAvailable: async () => undefined,
     setUnavailable: async () => undefined,
     error: () => undefined,
@@ -154,6 +155,8 @@ export class TvController {
   private appListing: { at: number; apps: Promise<TvApp[]> } | null = null;
   /** Whether message leftovers were cleared since the TV last came on, and the message on show now. */
   private swept = false;
+  /** The TV refused the permission Homey holds; the device stays unavailable until Repair asks again. */
+  private refused = false;
   private messageOnShow: string | null = null;
 
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
@@ -269,6 +272,10 @@ export class TvController {
         artMode = this.host.getCapabilityValue('art_mode') === true;
       }
     }
+    // a TV is available whether it is on, in standby or off the network, also after Homey's discovery lost it
+    // (a TV in deep standby, or restarting), so Homey can always switch it on; only a TV that refused its
+    // permission is unavailable, until Repair asks again
+    if (!this.refused && this.pairing.paired && !this.host.getAvailable()) await this.host.setAvailable();
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
     this.set('art_mode', this.state === 'art');
@@ -337,6 +344,7 @@ export class TvController {
   }
 
   private async needsRepair(): Promise<void> {
+    this.refused = true;
     await this.host.setUnavailable(this.options.translate('pair.repair_needed'));
   }
 
@@ -350,6 +358,7 @@ export class TvController {
     } catch (error) {
       throw new Error(this.options.translate((error as TvError).code === 'unauthorized' ? 'pair.denied' : 'pair.not_allowed'));
     }
+    this.refused = false;
     await this.host.setAvailable();
     await this.poll();
   }

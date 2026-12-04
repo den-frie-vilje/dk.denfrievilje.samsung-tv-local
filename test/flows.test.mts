@@ -31,6 +31,7 @@ const host: TvHost = {
   getStoreValue: () => null,
   setStoreValue: async () => undefined,
   getSetting: () => null,
+  getAvailable: () => true,
   setAvailable: async () => undefined,
   setUnavailable: async () => undefined,
   error: () => undefined,

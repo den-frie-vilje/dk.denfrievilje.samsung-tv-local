@@ -31,6 +31,7 @@ class FakeHost implements TvHost {
   getStoreValue(key: string) { return this.store.get(key) ?? null; }
   async setStoreValue(key: string, value: unknown) { this.store.set(key, value); }
   getSetting(key: string) { return this.settings.get(key) ?? null; }
+  getAvailable() { return this.unavailable === null; }
   async setAvailable() { this.unavailable = null; }
   async setUnavailable(message?: string | null) { this.unavailable = message ?? ''; }
   error(...values: unknown[]) { this.errors.push(values); }
@@ -790,12 +791,38 @@ describe('pairing', () => {
   });
 
   it('points to Repair when the TV no longer accepts the permission it gave', async () => {
-    const { controller, host, fake } = setup(FRAME);
+    const { controller, host, fake, world } = setup(FRAME);
     fake.acceptSockets = false;
     const polled = controller.poll();
     (await fake.socket(0)).receive({ event: 'ms.channel.unauthorized' });
     await polled;
     assert.equal(host.unavailable, 'pair.repair_needed');
+    // in standby the TV is not asked, and the refusal still stands
+    world.power = 'standby';
+    await controller.poll();
+    assert.equal(host.unavailable, 'pair.repair_needed');
+  });
+
+  it('comes back when the TV answers, after Homey lost it from discovery', async () => {
+    const { controller, host } = setup(FRAME);
+    host.unavailable = '';
+    await controller.poll();
+    assert.equal(host.unavailable, null);
+  });
+
+  it('stays available while the TV is off the network, in standby without art, so Homey can wake it', async () => {
+    const { controller, host } = setup(['onoff'], { power: null });
+    host.unavailable = '';
+    await controller.poll();
+    assert.equal(host.unavailable, null);
+    assert.equal(host.capabilities.get('onoff'), false);
+  });
+
+  it('comes back while the TV is in standby too, so Homey can switch it on', async () => {
+    const { controller, host } = setup(FRAME, { power: 'standby' });
+    host.unavailable = '';
+    await controller.poll();
+    assert.equal(host.unavailable, null);
   });
 
   it('asks the TV without the old permission, then stores the new one and makes the device available', async () => {
