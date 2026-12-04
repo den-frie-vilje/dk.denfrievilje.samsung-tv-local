@@ -45,6 +45,7 @@ export class FakeSocket implements TvSocket {
     const message = JSON.parse(data) as Json;
     this.sent.push(message);
     const params = message['params'] as Json | undefined;
+    if (params?.['TypeOfRemote'] === 'SendRemoteKey') this.fake.onKey(String(params['Cmd']), String(params['DataOfCmd']));
     if (params?.['event'] !== 'art_app_request') return;
     const request = JSON.parse(String(params['data'])) as Json;
     this.fake.artRequests.push(request);
@@ -95,6 +96,8 @@ export class FakeTransports implements Transports {
   artReply: (request: Json) => Json | undefined = () => undefined;
   httpReply: (url: string, request: HttpRequest) => { status?: number; body?: string; headers?: Record<string, string> } | Error = () => ({});
   rpcReply: (request: Json) => Json | Error = () => ({ result: {} });
+  /** A key the TV received on the remote channel, for a test's scripted TV to act on. */
+  onKey: (command: string, key: string) => void = () => undefined;
 
   openSocket(url: string): TvSocket {
     const socket = new FakeSocket(url, this);

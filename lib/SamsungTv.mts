@@ -435,10 +435,16 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
-  launch(app: Pick<TvApp, 'id' | 'type'>, metaTag = ''): Promise<void> {
-    return this.emitToHost('ed.apps.launch', {
-      action_type: app.type === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH', appId: app.id, metaTag,
-    });
+  /**
+   * Opens an app by REST POST, which a 2022 Frame obeys from art, home and television where it ignores the
+   * deep link (docs/protocol.md, States as seen on screen); a native app with an address goes on the remote channel.
+   */
+  async launch(app: Pick<TvApp, 'id' | 'type'>, metaTag = ''): Promise<void> {
+    if (app.type === 2 && !metaTag) {
+      await this.appRequest(app.id, 'POST');
+      return;
+    }
+    await this.emitToHost('ed.apps.launch', { action_type: app.type === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH', appId: app.id, metaTag });
   }
 
   openUrl(url: string): Promise<void> {

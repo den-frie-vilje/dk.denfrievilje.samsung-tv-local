@@ -290,13 +290,18 @@ describe('apps', () => {
     assert.deepEqual(await listed, [{ id: '111299001912', name: 'YouTube', type: 2 }]);
   });
 
-  it('launches a deep-link app and a native app with the right action type', async () => {
+  it('opens an app by REST POST, which a 2022 Frame obeys where it ignores the deep link', async () => {
     const { tv, fake } = setup();
     await tv.launch({ id: '111299001912', type: 2 });
+    assert.equal(fake.httpRequests.at(-1)?.url, 'http://10.0.0.2:8001/api/v2/applications/111299001912');
+    assert.equal(fake.httpRequests.at(-1)?.request.method, 'POST');
+    assert.equal(fake.sockets.length, 0);
+  });
+
+  it('opens a native app with an address on the remote channel', async () => {
+    const { tv, fake } = setup();
     await tv.launch({ id: 'org.tizen.browser', type: 4 }, 'https://example.com');
-    const [first, second] = fake.sockets[0]?.sent ?? [];
-    assert.deepEqual(paramsOf(first)['data'], { action_type: 'DEEP_LINK', appId: '111299001912', metaTag: '' });
-    assert.deepEqual(paramsOf(second)['data'], {
+    assert.deepEqual(paramsOf(fake.sockets[0]?.sent[0])['data'], {
       action_type: 'NATIVE_LAUNCH', appId: 'org.tizen.browser', metaTag: 'https://example.com',
     });
   });

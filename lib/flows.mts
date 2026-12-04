@@ -87,7 +87,7 @@ export const actions: Readonly<Record<string, FlowAction>> = {
   send_key: ({ tv }, args) => tv.key(text(args, 'key')),
   send_keys: ({ tv }, args) => tv.keys(text(args, 'keys')),
   send_text: ({ tv }, args) => tv.text(text(args, 'text')),
-  launch_app: ({ tv }, args) => tv.launch({ id: chosen(args, 'app').id, type: chosen(args, 'app').type ?? 2 }),
+  launch_app: ({ controller }, args) => controller.launchApp({ id: chosen(args, 'app').id, type: chosen(args, 'app').type ?? 2 }),
   close_app: ({ tv }, args) => tv.closeApp(chosen(args, 'app').id),
   open_url: ({ tv }, args) => tv.openUrl(text(args, 'url')),
 

@@ -127,11 +127,10 @@ describe('remote and app cards', () => {
     assert.deepEqual(fake.keys, ['Click KEY_HOME', 'Click KEY_DOWN', 'Click KEY_DOWN']);
   });
 
-  it('launches the app chosen from autocomplete', async () => {
+  it('opens the app chosen from autocomplete, as the app buttons do', async () => {
     const { context, fake } = setup();
     await run('launch_app', context, { app: { id: '111299001912', name: 'YouTube', type: 2 } });
-    const params = fake.sockets[0]?.sent[0]?.['params'] as Json;
-    assert.deepEqual(params['data'], { action_type: 'DEEP_LINK', appId: '111299001912', metaTag: '' });
+    assert.ok(fake.httpRequests.some(({ url, request }) => request.method === 'POST' && url.endsWith('/api/v2/applications/111299001912')));
   });
 
   it('opens a web page in the TV browser', async () => {
@@ -402,10 +401,15 @@ describe('art cards', () => {
       if (sent['request'] === 'set_artmode_status') artMode = sent['value'] === 'on';
       return { value: artMode ? 'on' : 'off' };
     };
+    // the TV leaves art for television on a short press of the power key
+    fake.onKey = (command, key) => {
+      if (command === 'Click' && key === 'KEY_POWER') artMode = !artMode;
+    };
     await run('set_art_mode', context, { mode: 'on' });
     assert.equal(artMode, true);
     await run('turn_on_in_mode', context, { mode: 'tv' });
     assert.equal(artMode, false);
+    assert.deepEqual(fake.keys, ['Click KEY_POWER']);
   });
 
   it('tells whether art mode is on', async () => {

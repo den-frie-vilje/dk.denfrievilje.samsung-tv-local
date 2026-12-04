@@ -253,7 +253,7 @@ export class TvController {
       const apps = (this.host.getStoreValue('remoteApps') ?? []) as TvApp[];
       const app = apps.find((candidate) => remoteAppButtons([candidate]).capabilities[0] === button);
       // an app button is lit while its app is on screen; pressing it lit closes the app
-      if (app) await (value ? this.tv.launch(app) : this.tv.closeApp(app.id));
+      if (app) await (value ? this.launchApp(app) : this.tv.closeApp(app.id));
       return;
     }
     const key = REMOTE_KEYS[button];
@@ -474,6 +474,13 @@ export class TvController {
     throw new Error(this.options.translate('error.did_not_turn_on'));
   }
 
+  /** Opens an app from any state; a TV in standby is woken first, as an app opens only on a TV that is on. */
+  async launchApp(app: Pick<TvApp, 'id' | 'type'>): Promise<void> {
+    if (!(await this.powered())) await this.powerOn();
+    await this.tv.launch(app);
+    await this.poll();
+  }
+
   async turnOff(): Promise<void> {
     if (!(await this.ipControlPower('powerOff'))) {
       // a short press only toggles art mode on a Frame
@@ -508,17 +515,24 @@ export class TvController {
   }
 
   /**
-   * Brings a TV that is on into art mode or out of it, and checks that it got there.
-   * A Frame that is still starting ignores the request, and one that leaves art mode can
-   * drop to standby instead of showing television; both are retried.
+   * Brings a TV that is on into art mode or out of it, and checks that it got there. Art comes by request;
+   * television comes by a short press of the power key, as leaving art by request lands on home
+   * (docs/protocol.md, States as seen on screen). A Frame that is still starting ignores the request, and
+   * one that leaves art mode can drop to standby instead of showing television; both are retried.
    */
   private async reachArtMode(on: boolean): Promise<void> {
     for (let attempt = 0; attempt < ART_MODE_ATTEMPTS; attempt++) {
       let asked = true;
-      try {
-        asked = await this.tv.setArtMode(on);
-      } catch {
-        // still starting, or the request went unanswered: the checks below tell
+      if (on) {
+        try {
+          asked = await this.tv.setArtMode(true);
+        } catch {
+          // still starting, or the request went unanswered: the checks below tell
+        }
+      } else {
+        // the press toggles, so it goes only to a TV the art channel says shows art
+        asked = await this.tv.artMode().catch(() => null) === true;
+        if (asked) await this.tv.key('KEY_POWER');
       }
       if (!on && asked && !(await this.staysOn())) {
         // a TV that will not wake is the answer, so its error is not retried
