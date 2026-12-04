@@ -32,7 +32,8 @@ export class FakeSocket implements TvSocket {
   constructor(url: string, fake: FakeTransports) {
     this.url = url;
     this.fake = fake;
-    if (fake.acceptSockets) setImmediate(() => this.accept());
+    if (fake.refuses(this.channel)) setImmediate(() => this.fail(new Error('The TV did not accept the connection in time.')));
+    else if (fake.acceptSockets) setImmediate(() => this.accept());
   }
 
   get channel(): string {
@@ -106,6 +107,8 @@ export class FakeTransports implements Transports {
   readonly openPorts = new Set<number>();
 
   acceptSockets = true;
+  /** A channel whose service has hung on the TV, such as the art channel after a wake: it fails at once here. */
+  refuses: (channel: string) => boolean = () => false;
   receivedFile: Buffer = Buffer.alloc(0);
   artReply: (request: Json) => Json | undefined = () => undefined;
   httpReply: (url: string, request: HttpRequest) => { status?: number; body?: string; headers?: Record<string, string> } | Error = () => ({});

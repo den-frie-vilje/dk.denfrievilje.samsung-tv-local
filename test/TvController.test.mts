@@ -68,6 +68,8 @@ interface Scene {
   artRequestsInStandby?: number;
   /** The apps the TV lists as installed. */
   installed?: { appId: string; name: string; app_type: number }[];
+  /** The art service has hung: the art channel does not connect until the TV restarts. */
+  artSilent?: boolean;
   /** The artwork on show, and the photos in My Photos. */
   current?: string;
   photos?: { content_id: string; image_date: string }[];
@@ -76,7 +78,8 @@ interface Scene {
 function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { token?: string | null; ipControlToken?: string | null } = {}) {
   const fake = new FakeTransports();
   const world: Required<Scene> = { power: 'on', artMode: false, volume: 10, muted: false, input: 'HDMI1', externalSpeaker: false,
-    sleepsOnLeavingArtMode: 0, wakesInArtMode: false, current: 'MY-F0001', photos: [], screen: 'input', artRequestsInStandby: 0, installed: [], ...scene };
+    sleepsOnLeavingArtMode: 0, wakesInArtMode: false, current: 'MY-F0001', photos: [], screen: 'input', artRequestsInStandby: 0, installed: [], artSilent: false, ...scene };
+  fake.refuses = (channel) => channel === 'com.samsung.art-app' && world.artSilent;
   fake.onEmit = (event, data) => {
     if (event === 'ed.installedApp.get') return { event, data: { data: world.installed } };
     if (event === '/sec/tv/appdata/mobilebff') return tiles(data, world.installed.map((app) => ({ appId: `d/webapp@${app.appId}`, title: app.name })));
@@ -146,6 +149,12 @@ function setup(capabilities: string[] = FRAME, scene: Scene = {}, tokens: { toke
   };
   fake.rpcReply = (request) => {
     const params = request['params'] as Json;
+    if (request['method'] === 'powerControl' && params['power'] === 'reboot') {
+      // a restart clears a hung art service; the Frame came back in standby
+      world.artSilent = false;
+      world.power = 'standby';
+      return { result: {} };
+    }
     if (request['method'] === 'powerControl') {
       if (params['power'] === 'powerOn' && world.power !== 'on' && world.wakesInArtMode) world.artMode = true;
       world.power = params['power'] === 'powerOn' ? 'on' : 'standby';
@@ -712,7 +721,7 @@ describe('art mode', () => {
   it('presses nothing while the art channel cannot say the TV shows art, as a press would toggle television into art', async () => {
     const { controller, fake } = setup(FRAME, { artMode: true });
     fake.artReply = () => ({ event: 'error', error_code: '-1' });
-    await assert.rejects(controller.setArtMode(false), /error.art_mode_not_reached/);
+    await assert.rejects(controller.setArtMode(false), /art.art_silent/);
     assert.deepEqual(fake.keys, []);
   });
 
@@ -759,6 +768,22 @@ describe('art mode', () => {
     await Promise.all([controller.press('remote_art', false), controller.press('remote_art', false)]);
     assert.deepEqual(fake.keys, ['Click KEY_POWER']);
     assert.equal(world.artMode, false);
+  });
+
+  it('restarts a Frame whose art service has hung, when it woke it for art, and carries on to art', async () => {
+    const { controller, world, fake } = setup(FRAME, { power: 'standby', artSilent: true }, { ipControlToken: 'abc' });
+    await controller.turnOn('art');
+    assert.ok(fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'reboot'));
+    assert.equal(world.power, 'on');
+    assert.equal(world.artMode, true);
+  });
+
+  it('does not restart a Frame showing television when its art service has hung, and says so at once', async () => {
+    const { controller, world, fake } = setup(FRAME, { artSilent: true }, { ipControlToken: 'abc' });
+    controller.state = 'tv';
+    await assert.rejects(controller.setArtMode(true), /art.art_silent/);
+    assert.ok(!fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'reboot'));
+    assert.equal(world.power, 'on');
   });
 
   it('does not ask for the art mode the TV is already in, which the TV would not answer', async () => {

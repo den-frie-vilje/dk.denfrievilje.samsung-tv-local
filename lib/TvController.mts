@@ -46,6 +46,8 @@ const TRANSITION_ROUNDS = 8;
 /** How long the TV takes to show a step, and a press, after which a Frame may also drop to standby. */
 const SETTLE = 2000;
 const PRESS_SETTLE = 4000;
+/** A restart takes a Frame off the network for about a minute (docs/protocol.md, Art service). */
+const RESTART_WITHIN = 150_000;
 const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
@@ -542,10 +544,24 @@ export class TvController {
 
   private async drive(goal: Goal): Promise<void> {
     this.driving = true;
+    // nobody watches a TV that was off, in standby or showing art: only then may a hung art service be restarted
+    const unwatched = this.state !== 'tv';
+    let restarted = false;
+    let silent = 0;
     try {
       let pressedAt = -Infinity;
       for (let round = 0; round < TRANSITION_ROUNDS; round++) {
         const state = await this.readState(goal);
+        // the art channel does not answer a Frame that is on: twice in a row, its art service has hung, which only
+        // a restart has cleared (docs/protocol.md, Art service)
+        silent = state ? 0 : silent + 1;
+        if (silent >= 2) {
+          if (!unwatched || restarted || !(await this.ipControlPower('reboot'))) throw new Error(this.options.translate('art.art_silent'));
+          restarted = true;
+          silent = 0;
+          await this.awaitRestart();
+          continue;
+        }
         const step = state && nextStep(state, goal);
         if (state && !step) return;
         // the art channel could not say whether a Frame shows art, or a press may not have shown yet: the
@@ -617,8 +633,19 @@ export class TvController {
     throw new Error(this.options.translate('error.did_not_turn_on'));
   }
 
+  /** Waits for a restarting TV to leave the network and to come back to it. */
+  private async awaitRestart(): Promise<void> {
+    const deadline = this.options.now() + RESTART_WITHIN;
+    for (let second = 0; second < 20 && await this.tv.info(); second += 2) await this.options.sleep(2000);
+    while (this.options.now() < deadline) {
+      if (await this.tv.info()) return;
+      await this.options.sleep(5000);
+    }
+    throw new Error(this.options.translate('error.did_not_turn_on'));
+  }
+
   /** False when IP Control is not paired, switched off on the TV, or holds a token the TV no longer knows. */
-  private async ipControlPower(power: 'powerOn' | 'powerOff'): Promise<boolean> {
+  private async ipControlPower(power: 'powerOn' | 'powerOff' | 'reboot'): Promise<boolean> {
     if (!this.tv.ipControlToken) return false;
     try {
       await this.tv.ipControl('powerControl', { power });

@@ -7,12 +7,14 @@
 // Raw commands, one request each: read, art-on, art-off, ip-on, ip-off, wol, key <KEY_…>, hold <KEY_…>,
 // launch <app> (ed.apps.launch), post <app> (POST to the app's REST address), input <source> (IP Control),
 // show <content id>, mute, unmute. An app is Browser, YouTube or Netflix.
-// The app's own transitions (lib/TvController.mts): app-on-art, app-on-tv, app-art, app-tv, app-off, app-launch <app>.
+// The app's own transitions (lib/TvController.mts): app-on-art, app-on-tv, app-art, app-tv, app-off, app-launch <app>,
+// app-message <seconds> (a message that turns the TV on for itself, waited out to its end).
 
 import { appendFile, readFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { SamsungTv } from '../lib/SamsungTv.mts';
+import { drawPng, messageSvg } from '../lib/message.mts';
 import { memoryHost, TvController } from '../lib/TvController.mts';
 
 const [address, command = 'read', argument] = process.argv.slice(2);
@@ -39,6 +41,9 @@ const attempt = async <T,>(read: () => Promise<T>) => {
   }
 };
 
+/** What a message leaves to do after its time; the tool waits for it before reading the TV. */
+const afterwards: Promise<void>[] = [];
+
 function controller(mac: string | null): TvController {
   const host = memoryHost(['onoff', 'remote_power', 'remote_art', 'art_mode', 'media_input'], mac ? { mac } : {});
   return new TvController(tv, host, {
@@ -46,9 +51,9 @@ function controller(mac: string | null): TvController {
     now: () => Date.now(),
     onArtworkChanged: () => undefined,
     translate: (key) => key,
-    drawMessage: () => Promise.reject(new Error('not here')),
-    publish: () => Promise.reject(new Error('not here')),
-    later: () => undefined,
+    drawMessage: (text) => drawPng(messageSvg(text)),
+    publish: () => Promise.reject(new Error('A message on television needs the Homey to serve it; test in art mode.')),
+    later: (milliseconds, run) => { afterwards.push(sleep(milliseconds).then(run)); },
   });
 }
 
@@ -76,6 +81,13 @@ const commands: Record<string, () => Promise<unknown>> = {
   'app-tv': () => controller(mac).setArtMode(false),
   'app-off': () => controller(mac).setOn(false),
   'app-launch': () => controller(mac).launchApp({ id: app(argument), type: 2 }),
+  'app-message': async () => {
+    const started = Date.now();
+    const shown = await controller(mac).showMessage('Test fra Homey', Number(argument ?? 10), true);
+    const up = Date.now() - started;
+    await Promise.all(afterwards);
+    return { shown, upAfterMilliseconds: up };
+  },
 };
 const run = commands[command];
 if (!run) throw new Error(`Unknown command ${command}. Known: ${Object.keys(commands).join(', ')}`);
