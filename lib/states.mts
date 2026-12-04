@@ -97,7 +97,12 @@ export interface TransitionIo {
 }
 
 /** `watched`: whether the TV showed television when last read, or null when it has not been read yet. */
-export interface TransitionEvent { type: 'goal'; goal: Goal; watched: boolean | null; waiter: Waiter }
+export interface TransitionEvent {
+  type: 'goal';
+  goal: Goal;
+  watched: boolean | null;
+  waiter: Waiter;
+}
 
 interface TransitionContext {
   /** The goal under way, and the presses waiting for it. */
@@ -144,12 +149,16 @@ export function transitionMachine(io: TransitionIo) {
     types: { context: {} as TransitionContext, events: {} as TransitionEvent },
     actors: {
       read: fromPromise<TvState | null, Goal>(({ input }) => io.read(input)),
-      take: fromPromise<void, { step: Step; goal: Goal }>(({ input }) =>
-        io.take(input.step, input.goal),
-      ),
-      pause: fromPromise<void, number>(({ input }) => io.sleep(input)),
+      take: fromPromise<undefined, { step: Step; goal: Goal }>(async ({ input }) => {
+        await io.take(input.step, input.goal);
+      }),
+      pause: fromPromise<undefined, number>(async ({ input }) => {
+        await io.sleep(input);
+      }),
       restart: fromPromise<boolean>(() => io.restart()),
-      awaitRestart: fromPromise<void>(() => io.awaitRestart()),
+      awaitRestart: fromPromise<undefined>(async () => {
+        await io.awaitRestart();
+      }),
     },
     guards: {
       asked: ({ context }) => context.next !== null,

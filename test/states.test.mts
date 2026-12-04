@@ -9,21 +9,21 @@ import type { Goal, Step, TransitionIo, TvState } from '../lib/states.mts';
 
 const YOUTUBE = { id: '111299001912', type: 2 };
 
-const STATES: Record<string, TvState> = {
+const STATES = {
   off: { power: 'off', app: null },
   standby: { power: 'standby', app: null },
   art: { power: 'art', app: null },
   tv: { power: 'tv', app: null },
   youtube: { power: 'tv', app: YOUTUBE.id },
-};
+} satisfies Record<string, TvState>;
 
-const GOALS: Record<string, Goal> = {
+const GOALS = {
   awake: { to: 'awake' },
   art: { to: 'art' },
   tv: { to: 'tv' },
   standby: { to: 'standby' },
   youtube: { to: 'app', app: YOUTUBE },
-};
+} satisfies Record<string, Goal>;
 
 describe('the way between states', () => {
   it('takes, from every state toward every goal, the step the Frame showed works', () => {
@@ -43,8 +43,8 @@ describe('the way between states', () => {
   });
 
   it('leaves a dark TV dark for a goal that does not wake it, as art off on a TV in standby', () => {
-    assert.equal(nextStep(STATES['standby']!, { to: 'tv', wake: false }), null);
-    assert.equal(nextStep(STATES['art']!, { to: 'tv', wake: false }), 'press power');
+    assert.equal(nextStep(STATES.standby, { to: 'tv', wake: false }), null);
+    assert.equal(nextStep(STATES.art, { to: 'tv', wake: false }), 'press power');
   });
 
   it('presses the power key only from art, as the press toggles', () => {
@@ -60,16 +60,16 @@ describe('the way between states', () => {
     const after = (state: TvState, step: string, goal: Goal): TvState =>
       (
         ({
-          wake: STATES['art'],
-          'art on': STATES['art'],
-          'press power': STATES['tv'],
-          'power off': STATES['standby'],
+          wake: STATES.art,
+          'art on': STATES.art,
+          'press power': STATES.tv,
+          'power off': STATES.standby,
           launch: goal.to === 'app' ? { power: 'tv', app: goal.app.id } : state,
         }) as Record<string, TvState>
       )[step] ?? state;
     for (const [from, start] of Object.entries(STATES)) {
       for (const [to, goal] of Object.entries(GOALS)) {
-        let state = start;
+        let state: TvState = start;
         let steps = 0;
         for (let step = nextStep(state, goal); step; step = nextStep(state, goal)) {
           state = after(state, step, goal);
@@ -100,8 +100,8 @@ function restingStates(node: AnyStateNode): string[] {
 }
 
 function valueOf(path: string): string | Record<string, string> {
-  const [parent, child] = path.split('.');
-  return child ? { [parent!]: child } : (parent!);
+  const [parent = '', child] = path.split('.');
+  return child ? { [parent]: child } : parent;
 }
 
 describe('the transition machine', () => {
@@ -124,7 +124,7 @@ describe('the transition machine', () => {
         type: 'goal',
         goal: { to: 'tv' },
         watched: false,
-        waiter: { resolve() {}, reject() {} },
+        waiter: { resolve: () => undefined, reject: () => undefined },
       });
       assert.deepEqual(after.value, at.value, path);
       assert.deepEqual(
@@ -142,7 +142,7 @@ describe('the transition machine', () => {
       type: 'goal',
       goal: { to: 'tv' },
       watched: false,
-      waiter: { resolve() {}, reject() {} },
+      waiter: { resolve: () => undefined, reject: () => undefined },
     });
     assert.deepEqual([after.value, after.context.goal], ['reading', { to: 'tv' }]);
   });
@@ -160,8 +160,9 @@ describe('the transition machine', () => {
         },
       }),
     ).start();
-    const reached = new Promise<void>((resolve, reject) => { actor.send({ type: 'goal', goal: { to: 'tv' }, watched: false, waiter: { resolve, reject } }); },
-    );
+    const reached = new Promise<void>((resolve, reject) => {
+      actor.send({ type: 'goal', goal: { to: 'tv' }, watched: false, waiter: { resolve, reject } });
+    });
     await assert.rejects(reached, /the remote channel did not answer/);
     assert.deepEqual(taken, ['press power', 'press power']);
   });
@@ -193,7 +194,7 @@ function simulatedFrame(seed: number, slowest: number) {
     changes.push({ at: world.clock + 200 + random() * (slowest - 200), apply });
   // one thing at a time: a step, a reading or a pause, never two at once
   const alone = async <T,>(run: () => T): Promise<T> => {
-    await null;
+    await Promise.resolve();
     busy += 1;
     assert.equal(busy, 1, 'two requests at once');
     try {
@@ -204,7 +205,10 @@ function simulatedFrame(seed: number, slowest: number) {
   };
   const io: TransitionIo = {
     now: () => world.clock,
-    sleep: (milliseconds) => alone(() => { pass(milliseconds); }),
+    sleep: (milliseconds) =>
+      alone(() => {
+        pass(milliseconds);
+      }),
     read: (goal) =>
       alone(() => {
         pass(100);

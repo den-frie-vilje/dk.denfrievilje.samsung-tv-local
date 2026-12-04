@@ -32,6 +32,8 @@ export default defineConfig([
         'error',
         {
           publicOnly: true,
+          // an empty block says nothing; the comment is written, not generated
+          enableFixer: false,
           require: { FunctionDeclaration: true, ClassDeclaration: true, MethodDefinition: true },
           contexts: [
             'TSInterfaceDeclaration',
@@ -46,6 +48,14 @@ export default defineConfig([
       // types come from TypeScript, and a doc comment names its parameters in its sentences
       'jsdoc/require-param': 'off',
       'jsdoc/require-returns': 'off',
+      // Homey's own templates declare the SDK's hooks async without awaiting anything (homey CLI,
+      // assets/templates/app/drivers/device.ts), and so do these
+      '@typescript-eslint/require-await': 'off',
+      // the TV answers an empty string for a value it does not have, as for a matte it does not use
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true } },
+      ],
       // a number reads as itself in a message
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },

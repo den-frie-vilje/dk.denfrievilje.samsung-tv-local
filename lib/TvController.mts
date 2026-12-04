@@ -283,9 +283,7 @@ export class TvController {
   /** Takes the message on show down, as its time running out does; runs once, whichever comes first. */
   private messageEnd: (() => Promise<void>) | null = null;
 
-  /**
-   *
-   */
+  /** Mirrors one TV into its Homey device, and moves the TV through the transition machine. */
   constructor(tv: SamsungTv, host: TvHost, options: TvControllerOptions) {
     this.tv = tv;
     this.host = host;
@@ -309,7 +307,9 @@ export class TvController {
       moving = !rests;
     });
     this.transitions.start();
-    tv.on('token', (token) => { this.store('token', token); });
+    tv.on('token', (token) => {
+      this.store('token', token);
+    });
     tv.on('art', (message) => {
       if (message.event === 'art_mode_changed') {
         void this.poll();
@@ -322,9 +322,7 @@ export class TvController {
     });
   }
 
-  /**
-   *
-   */
+  /** Closes the connections to the TV. */
   close(): void {
     this.tv.close();
   }
@@ -334,9 +332,7 @@ export class TvController {
     return this.tv.detectFeatures();
   }
 
-  /**
-   *
-   */
+  /** Homey's translation of a key in the app's locales. */
   translate(key: string): string {
     return this.options.translate(key);
   }
@@ -347,13 +343,15 @@ export class TvController {
 
   private set(capability: string, value: boolean | number | string): void {
     if (this.has(capability))
-      this.host
-        .setCapabilityValue(capability, value)
-        .catch((error: unknown) => { this.host.error(error); });
+      this.host.setCapabilityValue(capability, value).catch((error: unknown) => {
+        this.host.error(error);
+      });
   }
 
   private store(key: string, value: unknown): void {
-    this.host.setStoreValue(key, value).catch((error: unknown) => { this.host.error(error); });
+    this.host.setStoreValue(key, value).catch((error: unknown) => {
+      this.host.error(error);
+    });
   }
 
   /**
@@ -561,9 +559,7 @@ export class TvController {
 
   // --- Permissions: asked for on the permission screen, when adding a TV and under Repair ---
 
-  /**
-   *
-   */
+  /** Which permissions Homey holds: the TV's own, and IP Control's on a TV that has it. */
   get pairing(): Pairing {
     return {
       paired: this.tv.token !== null || !this.tv.secure,
@@ -606,6 +602,7 @@ export class TvController {
         this.options.translate(
           (error as TvError).code === 'unauthorized' ? 'pair.denied' : 'pair.not_allowed',
         ),
+        { cause: error },
       );
     }
     this.refused = false;
@@ -664,16 +661,12 @@ export class TvController {
     return this.reach({ to: 'app', app });
   }
 
-  /**
-   *
-   */
+  /** Takes the TV down to standby, from art or from television. */
   async turnOff(): Promise<void> {
     return this.reach({ to: 'standby' });
   }
 
-  /**
-   *
-   */
+  /** Art mode on a Frame: on takes it to art from anywhere; off takes it from art to television, and leaves a dark TV dark. */
   async setArtMode(on: boolean): Promise<void> {
     // a dark TV has no art to leave, and an art request sent in standby changes what a 2022 Frame wakes into (the Art
     // Store after "off", a dark screen after "on"; docs/protocol.md), so art off leaves it dark; the goal is queued at
@@ -731,7 +724,8 @@ export class TvController {
       case 'wake':
         return this.powerOn();
       case 'art on':
-        return void (await this.tv.setArtMode(true).catch(() => undefined));
+        await this.tv.setArtMode(true).catch(() => undefined);
+        return;
       case 'press power':
         return this.tv.key('KEY_POWER');
       case 'launch':
@@ -900,9 +894,7 @@ export class TvController {
 
   // --- The art widget: a Frame's own photos, the artwork on show and what can be set ---
 
-  /**
-   *
-   */
+  /** The Frame's artworks, mattes, filters and art settings, as the art widget shows them. */
   async artGallery(): Promise<ArtGallery> {
     const [current, everything, mattes, filters, settings, slideshow] = await Promise.all([
       this.tv.currentArtwork(),
@@ -987,8 +979,8 @@ export class TvController {
     const known = this.thumbnails.get(artwork);
     if (known) return known;
     const image = `data:image/jpeg;base64,${(await this.tv.thumbnail(artwork)).data.toString('base64')}`;
-    if (this.thumbnails.size >= 100)
-      this.thumbnails.delete(this.thumbnails.keys().next().value!);
+    const oldest = this.thumbnails.size >= 100 ? this.thumbnails.keys().next().value : undefined;
+    if (oldest !== undefined) this.thumbnails.delete(oldest);
     this.thumbnails.set(artwork, image);
     return image;
   }
@@ -998,12 +990,11 @@ export class TvController {
     await this.tv.selectArtwork(await this.listedArtwork(id), this.state === 'art');
   }
 
-  /**
-   *
-   */
+  /** Changes an artwork's mount and filter, as far as the TV offers them for that artwork. */
   async setArtworkLook(id: unknown, look: { matte?: unknown; filter?: unknown }): Promise<void> {
     const artwork = await this.listedArtwork(id);
-    const gallery = this.gallery!;
+    const gallery = this.gallery;
+    if (!gallery) throw this.outOfDate();
     if (look.matte !== undefined) {
       const [type, colour] = typeof look.matte === 'string' ? look.matte.split('_') : [];
       const offered =
@@ -1025,9 +1016,7 @@ export class TvController {
       await this.tv.selectArtwork(artwork, this.state === 'art');
   }
 
-  /**
-   *
-   */
+  /** Sets one of the art widget's settings (colour temperature, motion timer and sensitivity, the brightness sensor or the slideshow), when the value is one the TV takes. */
   async setArtOption(key: unknown, value: unknown): Promise<void> {
     if (key === 'colour_temperature' && Number.isInteger(value) && Math.abs(value as number) <= 5) {
       return this.tv.setArtSetting('color_temperature', value as number);
@@ -1099,9 +1088,7 @@ export class TvController {
     return new Error(this.options.translate('art.out_of_date'));
   }
 
-  /**
-   *
-   */
+  /** Sets the brightness of the art on show. */
   async setArtBrightness(brightness: number): Promise<void> {
     await this.tv.setArtSetting('brightness', brightness);
     this.set('art_brightness', brightness);
@@ -1112,9 +1099,7 @@ export class TvController {
   // With sound on a soundbar or receiver the TV accepts volume requests and ignores them,
   // so both setters read back what the TV kept and show that.
 
-  /**
-   *
-   */
+  /** Sets the volume, Homey's fraction of the TV's own steps from 0 to 100. */
   async setVolume(fraction: number): Promise<void> {
     await this.tv.setVolume(fraction * 100);
     const volume = await this.tv.volume();
@@ -1123,9 +1108,7 @@ export class TvController {
       throw new Error(this.options.translate('error.volume_not_applied'));
   }
 
-  /**
-   *
-   */
+  /** Mutes the TV, or turns its sound back on. */
   async setMuted(muted: boolean): Promise<void> {
     await this.tv.setMuted(muted);
     const kept = await this.tv.muted();
@@ -1133,9 +1116,7 @@ export class TvController {
     if (kept !== muted) throw new Error(this.options.translate('error.volume_not_applied'));
   }
 
-  /**
-   *
-   */
+  /** Switches to one of the TV's inputs by IP Control, bringing the TV to television first. */
   async setInput(input: string): Promise<void> {
     if (!this.tv.ipControlToken)
       throw new Error(this.options.translate('error.ip_control_not_paired'));

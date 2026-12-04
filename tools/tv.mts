@@ -65,8 +65,12 @@ const commands: Record<string, () => Promise<unknown>> = {
   media: () => tv.currentMediaUrl(),
   listen: () =>
     new Promise(() => {
-      tv.on('art', (message) => { console.log(JSON.stringify(message.body)); });
-      void tv.artMode().then((on) => { console.log('art mode', on); });
+      tv.on('art', (message) => {
+        console.log(JSON.stringify(message.body));
+      });
+      void tv.artMode().then((on) => {
+        console.log('art mode', on);
+      });
     }),
 };
 

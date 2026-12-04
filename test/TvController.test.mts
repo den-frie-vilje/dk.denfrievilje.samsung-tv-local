@@ -1478,7 +1478,7 @@ describe('messages', () => {
     const { controller, published, pending, fake } = setup(FRAME);
     assert.equal(await controller.showMessage('Godnat', 10), true);
     assert.equal(published[0]?.type, 'image/png');
-    assert.ok((published[0]?.lifetime ?? 0) >= 10_000);
+    assert.ok((published.at(0)?.lifetime ?? 0) >= 10_000);
     assert.match(mediaUrl(fake), /http:\/\/10\.0\.0\.4:40000\/media\/0\.png/);
     assert.match(mediaUrl(fake), /image\/png/);
     assert.equal(pending.length, 1);
@@ -1528,7 +1528,8 @@ describe('messages', () => {
     await shown;
     const requests = () =>
       fake.artRequests.map(
-        (request) => `${String(request['request'])} ${String(request['content_id'] ?? '')}`,
+        (request) =>
+          `${String(request['request'])} ${(request['content_id'] as string | undefined) ?? ''}`,
       );
     assert.ok(requests().includes('select_image MY_F0099'));
     assert.equal(
@@ -2007,7 +2008,7 @@ describe('the art widget', () => {
       shuffle: true,
     });
     const sent = fake.artRequests.map((request) =>
-      `${String(request['request'])} ${String(request['value'] ?? '')} ${String(request['type'] ?? '')}`.trim(),
+      `${String(request['request'])} ${(request['value'] as string | number | undefined) ?? ''} ${(request['type'] as string | undefined) ?? ''}`.trim(),
     );
     assert.deepEqual(
       sent.filter((line) => line.startsWith('set_')),

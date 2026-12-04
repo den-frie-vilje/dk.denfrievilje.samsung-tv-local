@@ -84,7 +84,8 @@ function controller(mac: string | null): TvController {
 }
 
 const rest = async () => (await tv.info()) as Record<string, unknown> | null;
-const mac = String((await rest())?.['wifiMac'] ?? '') || null;
+const wifiMac = (await rest())?.['wifiMac'];
+const mac = typeof wifiMac === 'string' && wifiMac !== '' ? wifiMac : null;
 
 const commands: Record<string, () => Promise<unknown>> = {
   read: async () => 'nothing sent',
@@ -129,7 +130,7 @@ const commands: Record<string, () => Promise<unknown>> = {
       (argument ?? '').split(',').map((name) =>
         goal(name)().then(
           () => `${name} ok`,
-          (error: Error) => `${name} ${error.message}`,
+          (error: unknown) => `${name} ${error instanceof Error ? error.message : String(error)}`,
         ),
       ),
     );
@@ -175,9 +176,9 @@ const reading = {
         return [
           name,
           typeof status === 'object'
-            ? `running ${status['running']}, visible ${status['visible']}`
+            ? `running ${JSON.stringify(status['running'])}, visible ${JSON.stringify(status['visible'])}`
             : status,
-        ];
+        ] as const;
       }),
     ),
   ),
