@@ -91,6 +91,9 @@ WORDS = {
     'STARZPLAY': 'STARZ',
 }
 
+# One-colour logos the broadcasters allow, derived from their own files (art/sources/logos/SOURCES.txt).
+LOGO_FILES = {'DRTV': 'drtv.svg', 'TV 2 Play': 'tv2play.svg'}
+
 # Logos that are wordmarks too wide to read at a button's size take their word instead.
 WORD_NOT_LOGO = {'YouTube TV', 'Foxtel'}
 
@@ -187,6 +190,19 @@ def material_symbol(symbol: str) -> str:
     return svg
 
 
+def logo_file(name: str) -> str:
+    """A derived logo from art/sources/logos, its proportions kept, centred in the 24-unit square."""
+    source = (ROOT / 'art' / 'sources' / 'logos' / LOGO_FILES[name]).read_text()
+    x, y, width, height = (float(value) for value in re.search(r'viewBox="([^"]+)"', source).group(1).split())
+    scale = 24 / max(width, height)
+    dx, dy = (24 - width * scale) / 2 - x * scale, (24 - height * scale) / 2 - y * scale
+    paths = ''.join(re.findall(r'<path [^>]+/>', source))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEWBOX}"><title>{name}</title>'
+           f'<g transform="translate({dx:.3f} {dy:.3f}) scale({scale:.6f})">{paths}</g></svg>\n')
+    ElementTree.fromstring(svg)
+    return svg
+
+
 def icon_svg(path: str, title: str) -> str:
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEWBOX}"><title>{title}</title><path d="{path}"/></svg>\n'
     ElementTree.fromstring(svg)  # an icon that is not well-formed XML shows nothing in Homey
@@ -227,7 +243,9 @@ def main() -> None:
         key = slug(name)
         capability = f'remote_app_{key}'
         logo = None if name in WORD_NOT_LOGO else logos.get(name.lower())
-        if name in SYMBOLS:
+        if name in LOGO_FILES:
+            svg, source = logo_file(name), 'logo, derived'
+        elif name in SYMBOLS:
             svg, source = material_symbol(SYMBOLS[name]), f'Material Symbols: {SYMBOLS[name]}'
         else:
             path, source = (logo, 'Simple Icons') if logo else (lettering.svg(word(name)), f'word: {word(name)}')

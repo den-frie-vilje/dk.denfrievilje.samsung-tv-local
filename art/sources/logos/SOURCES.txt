@@ -1,0 +1,10 @@
+One-colour button icons derived from the broadcasters' own logos, which DR and TV 2 allow to be used.
+
+drtv.svg
+  From DRTV_LOGOPAKKE.zip, SCREEN/DRTV_logo_primaer_RGB.svg (2019-11-13),
+  https://downol.dr.dk/Download/Designmanager/BRANDS/DRTV/DRTV_LOGOPAKKE.zip, linked from
+  https://www.dr.dk/om-dr/designmanager/kanaler/drtv . It keeps the triangle, the semicircle and the DR mark,
+  as DR asks. DR's own MONO versions are available from designmanager@dr.dk.
+
+tv2play.svg
+  From the TV 2 Play logo in the header of https://play.tv2.dk/ as served on 2026-12-04.
