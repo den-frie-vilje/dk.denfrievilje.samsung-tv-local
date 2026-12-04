@@ -6,6 +6,8 @@ import type Homey from 'homey';
 import { derivePowerState } from './protocol.mts';
 import type { PowerState } from './protocol.mts';
 import { APP_BUTTONS } from './appButtons.mts';
+import { MOUNTS } from './mounts.mts';
+import type { Mount } from './mounts.mts';
 import { KNOWN_APPS } from './knownApps.mts';
 import type { Artwork, Features, SamsungTv, Slideshow, TvApp, TvError } from './SamsungTv.mts';
 
@@ -156,6 +158,8 @@ export interface ArtGallery {
   readonly pieces: readonly { readonly id: string; readonly own: boolean; readonly matte: string; readonly favourite: boolean }[];
   readonly mattes: { readonly types: readonly string[]; readonly colours: readonly string[]; readonly swatches: Readonly<Record<string, string>> };
   readonly filters: readonly string[];
+  /** Where each mount's windows sit, for drawing it (lib/mounts.mts). */
+  readonly mounts: Readonly<Record<string, Mount>>;
   readonly options: {
     readonly colourTemperature: number;
     readonly motionTimer: string;
@@ -612,6 +616,7 @@ export class TvController {
       pieces,
       mattes,
       filters,
+      mounts: MOUNTS,
       options: {
         colourTemperature: Number(settings.color_temperature ?? 0),
         motionTimer: settings.motion_timer ?? 'off',

@@ -86,3 +86,36 @@ describe('the views', () => {
     assert.match(String(lookup('error.ip_control_not_paired')), /Repair/);
   });
 });
+
+describe('the art widget', async () => {
+  const page = await read('widgets/art/public/index.html');
+  const widget = JSON.parse(await read('widgets/art/widget.compose.json')) as {
+    devices: { type: string; filter: { capabilities: string } };
+    api: Record<string, { method: string; path: string }>;
+  };
+  const widgetApi = await read('widgets/art/api.mts');
+
+  it("offers only this app's TVs that have art mode", () => {
+    assert.deepEqual([widget.devices.type, widget.devices.filter.capabilities], ['app', 'art_mode']);
+  });
+
+  it('only uses texts that exist in the locale files', () => {
+    const keys = [...page.matchAll(/(?:__\(|label\([^,]+, )'([a-z_.]+[a-z_])'/g)].map((match) => match[1] ?? '');
+    assert.ok(keys.length >= 10, `only ${keys.length} texts found`);
+    for (const key of keys) assert.equal(typeof lookup(key), 'string', `no text for ${key}`);
+    // the lists the page names per value
+    for (const list of ['matte_types', 'matte_colours', 'filters', 'sensitivities', 'collections', 'durations']) {
+      assert.equal(typeof lookup(`art.${list}`), 'object', `no texts for art.${list}`);
+    }
+    for (const minutes of ['0', '5', '15', '30', '60', '120', '240', '720', '1440', '10080']) {
+      assert.equal(typeof lookup(`art.durations.${minutes}`), 'string', `no text for ${minutes} minutes`);
+    }
+  });
+
+  it('only calls routes the widget declares, each implemented in its api.mts', () => {
+    const declared = Object.values(widget.api).map((route) => `${route.method} ${route.path}`).sort();
+    const called = [...new Set([...page.matchAll(/Homey\.api\('(GET|PUT|POST|DELETE)', '(\/[a-z]+)/g)].map((match) => `${match[1]} ${match[2]}`))].sort();
+    assert.deepEqual(called, declared);
+    for (const name of Object.keys(widget.api)) assert.match(widgetApi, new RegExp(`async ${name}\\(`), `api.mts has no ${name}`);
+  });
+});

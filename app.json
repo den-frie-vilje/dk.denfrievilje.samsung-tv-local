@@ -4596,6 +4596,68 @@
       ]
     }
   ],
+  "widgets": {
+    "art": {
+      "name": {
+        "en": "Art",
+        "nl": "Kunst",
+        "de": "Kunst",
+        "fr": "Art",
+        "it": "Arte",
+        "sv": "Konst",
+        "no": "Kunst",
+        "es": "Arte",
+        "da": "Kunst",
+        "ru": "Искусство",
+        "pl": "Sztuka",
+        "ko": "아트",
+        "ar": "الفن"
+      },
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "art_mode"
+        }
+      },
+      "settings": [],
+      "api": {
+        "getGallery": {
+          "method": "GET",
+          "path": "/gallery"
+        },
+        "getThumbnail": {
+          "method": "GET",
+          "path": "/thumbnail"
+        },
+        "showArtwork": {
+          "method": "PUT",
+          "path": "/artwork"
+        },
+        "setLook": {
+          "method": "PUT",
+          "path": "/look"
+        },
+        "setOption": {
+          "method": "PUT",
+          "path": "/option"
+        },
+        "addPhotoPart": {
+          "method": "POST",
+          "path": "/photo"
+        },
+        "deletePhoto": {
+          "method": "DELETE",
+          "path": "/photo"
+        },
+        "setFavourite": {
+          "method": "PUT",
+          "path": "/favourite"
+        }
+      },
+      "id": "art"
+    }
+  },
   "capabilities": {
     "art_brightness": {
       "type": "number",

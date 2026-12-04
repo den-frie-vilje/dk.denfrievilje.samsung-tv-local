@@ -926,6 +926,7 @@ describe('the art widget', () => {
     assert.deepEqual(gallery.current, { id: 'MY_F0026', matte: 'flexible_polar' });
     assert.deepEqual(gallery.mattes, { types: ['none', 'flexible'], colours: ['polar', 'black'], swatches: { polar: '#e8e6e7', black: '#222221' } });
     assert.deepEqual(gallery.filters, ['None', 'Ink']);
+    assert.equal(gallery.mounts['triptych']?.windows.length, 3);
     assert.deepEqual(gallery.options, { colourTemperature: 0, motionTimer: 'off', motionSensitivity: '2', brightnessSensor: false,
       slideshow: { minutes: 0, category: 'MY-C0002', shuffle: false } });
     assert.equal(gallery.artMode, true);
