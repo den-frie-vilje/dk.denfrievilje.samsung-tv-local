@@ -10,7 +10,9 @@ import { MOUNTS } from './mounts.mts';
 import type { Mount } from './mounts.mts';
 import { KNOWN_APPS } from './knownApps.mts';
 import type { Artwork, Features, SamsungTv, Slideshow, TvApp, TvError } from './SamsungTv.mts';
-import { nextStep } from './states.mts';
+import { createActor } from 'xstate';
+
+import { LOOK_EVERY, SETTLE, transitionMachine } from './states.mts';
 import type { Goal, Step, TvState } from './states.mts';
 
 /** The part of a Homey device the controller uses; a `Homey.Device` satisfies it as it is. */
@@ -41,17 +43,8 @@ const HOLD_TO_POWER_OFF = 3500;
 const TURN_ON_WITHIN = 30_000;
 /** Rounds of a second between the wake-ups that are safe to repeat: IP Control power on and Wake-on-LAN. */
 const WAKE_EVERY = 10;
-/** How often a wake, and a step that takes, is looked for. */
-const LOOK_EVERY = 500;
-/** Steps a transition may take before it gives up; the longest way is three. */
-const TRANSITION_ROUNDS = 8;
-/** How long the TV takes to show a step, and a press, after which a Frame may also drop to standby. */
-const SETTLE = 2000;
-const PRESS_SETTLE = 4000;
 /** A restart takes a Frame off the network for about a minute (docs/protocol.md, Art service). */
 const RESTART_WITHIN = 150_000;
-/** A Frame just woken can take a while to open its art channel; only silence longer than this counts as hung. */
-const ART_START_WITHIN = 30_000;
 const MESSAGE_GRACE = 60_000;   // the TV may fetch the picture again while it shows it
 const ARTWORK_EVENTS = new Set(['image_selected', 'slideshow_image_changed', 'auto_rotation_image_changed']);
 
@@ -216,14 +209,8 @@ export class TvController {
   private readonly host: TvHost;
   private readonly options: TvControllerOptions;
   private polling: Promise<void> | null = null;
-  /**
-   * The goal waiting behind the transition under way: only the newest press waits, and those it replaced are told
-   * when it is reached. Whether a transition is moving the TV now, and when the power key was last pressed, as the
-   * press toggles and goes only once within its settle, also from one transition to the next.
-   */
-  private pending: { goal: Goal; waiters: { resolve: () => void; reject: (error: unknown) => void }[] } | null = null;
-  private driving = false;
-  private pressedAt = -Infinity;
+  /** Moves the TV between states (lib/states.mts); capabilities, Flow cards and widgets all go through it. */
+  private readonly transitions;
   /** The apps the TV listed last, for naming the apps chosen from that list. */
   private listedApps: TvApp[] = [];
   /** The last look at the TV's apps, shared by requests within a minute of it, as a look takes seconds. */
@@ -247,6 +234,23 @@ export class TvController {
     this.tv = tv;
     this.host = host;
     this.options = options;
+    this.transitions = createActor(transitionMachine({
+      now: () => options.now(),
+      sleep: (milliseconds) => options.sleep(milliseconds),
+      read: (goal) => this.readState(goal),
+      take: (step, goal) => this.take(step, goal),
+      restart: () => this.ipControlPower('reboot'),
+      awaitRestart: () => this.awaitRestart(),
+      translate: (key) => options.translate(key),
+    }));
+    // the poll mirrors where a transition got to, once the machine is at rest again
+    let moving = false;
+    this.transitions.subscribe((snapshot) => {
+      const rests = snapshot.matches('idle');
+      if (moving && rests) void this.poll();
+      moving = !rests;
+    });
+    this.transitions.start();
     tv.on('token', (token) => this.store('token', token));
     tv.on('art', (message) => {
       if (message.event === 'art_mode_changed') {
@@ -583,119 +587,18 @@ export class TvController {
 
   /**
    * The transition alone; the poll that mirrors where it got to follows without being waited for. Quick presses do
-   * not queue up: the newest goal replaces any still waiting, and stops the one under way at its next step.
+   * not queue up: the newest goal replaces any still waiting, and takes over from the one under way after its step.
+   * The goal is sent at once, before anything is awaited, so presses keep their order.
    */
   private reachThen(goal: Goal): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.pending = { goal, waiters: [...this.pending?.waiters ?? [], { resolve, reject }] };
-      void this.runPending();
+      this.transitions.send({ type: 'goal', goal, watched: this.state === 'tv', waiter: { resolve, reject } });
     });
   }
 
-  /** The goal waiting now; read through a call, as it changes while a transition runs. */
-  private waiting(): typeof this.pending {
-    return this.pending;
-  }
-
-  private async runPending(): Promise<void> {
-    if (this.driving) return;
-    while (this.pending) {
-      const { goal, waiters } = this.pending;
-      this.pending = null;
-      try {
-        await this.drive(goal);
-        // a newer goal that stopped this one answers its presses too
-        const newer = this.waiting();
-        if (newer) newer.waiters.push(...waiters);
-        else for (const waiter of waiters) waiter.resolve();
-      } catch (error) {
-        for (const waiter of waiters) waiter.reject(error);
-      }
-    }
-    void this.poll();
-  }
-
-  private async drive(asked: Goal): Promise<void> {
-    let goal = asked;
-    this.driving = true;
-    let pressedAt = this.pressedAt;
-    // nobody watches a TV that was off, in standby or showing art: only then may a hung art service be restarted
-    const unwatched = this.state !== 'tv';
-    let restarted = false;
-    let retried = false;
-    let silent = 0;
-    let wokeAt = this.options.now();
-    try {
-      // silent readings wait on the clock, not on the rounds, which count the readings that answered
-      for (let round = 0; round < TRANSITION_ROUNDS;) {
-        // a newer goal stops this one between steps, never within one
-        if (this.pending) return;
-        const state = await this.readState(goal);
-        if (!state) {
-          // the art channel does not answer a Frame that is on: when that lasts, its art service has hung, which only
-          // a restart has cleared (docs/protocol.md, Art service); a Frame just woken is given half a minute first
-          silent += 1;
-          if (silent >= 2 && (!unwatched || restarted)) throw new Error(this.options.translate('art.art_silent'));
-          if (silent >= 2 && this.options.now() - wokeAt >= ART_START_WITHIN) {
-            if (!(await this.ipControlPower('reboot'))) throw new Error(this.options.translate('art.art_silent'));
-            restarted = true;
-            silent = 0;
-            await this.awaitRestart();
-            wokeAt = this.options.now();
-            continue;
-          }
-          await this.options.sleep(PRESS_SETTLE);
-          continue;
-        }
-        silent = 0;
-        round += 1;
-        // art off leaves a TV that was dark when asked dark; one that drops to standby on leaving art is woken again
-        if (goal.to === 'tv' && goal.wake === false && state.power !== 'off' && state.power !== 'standby') goal = { to: 'tv' };
-        const step = nextStep(state, goal);
-        if (!step) return;
-        // a newer goal that arrived while the TV was read takes over before any step is taken
-        if (this.waiting()) return;
-        // a press may not have shown yet: the press toggles, so it never goes twice within its settle
-        if (step === 'press power' && this.options.now() - pressedAt < 2 * PRESS_SETTLE) {
-          await this.options.sleep(PRESS_SETTLE);
-          continue;
-        }
-        try {
-          await this.take(step, goal);
-        } catch (error) {
-          // a TV that will not wake is the answer; a key or request that did not get through, as the remote channel
-          // just after a wake (seen on a 2022 Frame), is tried again once the TV has been read again
-          // once: a TV that asks Allow for every new connection would only ask again
-          if (step === 'wake' || retried) throw error;
-          retried = true;
-          await this.options.sleep(SETTLE);
-          continue;
-        }
-        // a power off, and a native app's launch, cannot be read back: they go once
-        if (step === 'power off' || (step === 'launch' && goal.to === 'app' && goal.app.type !== 2)) return;
-        if (step === 'wake') wokeAt = this.options.now();
-        if (step === 'press power') {
-          pressedAt = this.options.now();
-          this.pressedAt = pressedAt;
-          await this.options.sleep(PRESS_SETTLE);
-        } else if (step !== 'wake') {
-          // a wake returns once the TV answers on; art and an app show within a second or two, looked for every half second
-          await this.settle(goal, step);
-        }
-      }
-      throw new Error(this.options.translate(goal.to === 'app' ? 'error.app_not_opened' : 'error.art_mode_not_reached'));
-    } finally {
-      this.driving = false;
-    }
-  }
-
-  /** Waits until a step has taken, or its time is up, reading the TV every half second rather than waiting it out. */
-  private async settle(goal: Goal, step: Step): Promise<void> {
-    for (let waited = 0; waited < 2 * SETTLE; waited += LOOK_EVERY) {
-      await this.options.sleep(LOOK_EVERY);
-      const state = await this.readState(goal);
-      if (!state || nextStep(state, goal) !== step) return;
-    }
+  /** Whether a transition is moving the TV now; the poll leaves the TV to it. */
+  private get driving(): boolean {
+    return !this.transitions.getSnapshot().matches('idle');
   }
 
   /** The state as far as the goal needs it; null while the art channel cannot say whether a Frame shows art. */
