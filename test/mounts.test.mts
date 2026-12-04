@@ -22,6 +22,13 @@ describe('mount geometry', () => {
     }
   });
 
+  it('shows the whole picture under Flexible, stretched to a window about 100 pixels in from every edge', () => {
+    const flexible = MOUNTS['flexible'];
+    assert.equal(flexible?.picture, 'fill');
+    const [x0, y0, x1, y1] = flexible?.windows[0] ?? [0, 0, 0, 0];
+    for (const margin of [x0 * 3840, y0 * 2160, (1 - x1) * 3840, (1 - y1) * 2160]) assert.ok(margin > 90 && margin < 115, String(margin));
+  });
+
   it('places the measured triptych as three 2:3 portrait windows, symmetric about the middle', () => {
     const [left, middle, right] = MOUNTS['triptych']?.windows ?? [];
     for (const [x0, y0, x1, y1] of [left, middle, right] as [number, number, number, number][]) {

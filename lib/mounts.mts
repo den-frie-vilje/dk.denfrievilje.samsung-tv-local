@@ -3,14 +3,15 @@
  * (QE43LS03B) from straight-on photos of tools/calibrate/picture.py under each mount (docs/mount-geometry.md).
  *
  * - `cover`: one window, and the picture is scaled to fill it, cropped to its shape.
+ * - `fill`: one window, and the whole picture is stretched to it.
  * - `under`: the picture lies at its own size under a mount with holes, so each window shows the part of
  *   the picture beneath it. A composed layout puts one photo in each window.
  *
- * Flexible and shadow box are not measured yet; the widget shows them without a drawn mount.
+ * Shadow box is not measured yet; the widget shows it without a drawn mount.
  */
 
 export interface Mount {
-  readonly picture: 'cover' | 'under';
+  readonly picture: 'cover' | 'fill' | 'under';
   readonly windows: readonly (readonly [number, number, number, number])[];
 }
 
@@ -22,6 +23,8 @@ export const MOUNTS: Readonly<Record<string, Mount>> = {
   modernthin: { picture: 'cover', windows: [fraction(156, 178, 3684, 1982)] },
   modern: { picture: 'cover', windows: [fraction(315, 324, 3525, 1836)] },
   modernwide: { picture: 'cover', windows: [fraction(450, 449, 3390, 1711)] },
+  // shortcut: measured with a 16:9 picture only; a photo of another shape may get a window of its own shape
+  flexible: { picture: 'fill', windows: [fraction(105, 101, 3736, 2059)] },
   panoramic: { picture: 'under', windows: [fraction(182, 731, 3651, 1415)] },
   mix: { picture: 'under', windows: [fraction(370, 377, 1352, 1783), fraction(1510, 377, 3470, 1783)] },
   triptych: {

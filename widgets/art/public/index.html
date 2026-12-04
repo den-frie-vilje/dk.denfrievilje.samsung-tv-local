@@ -231,7 +231,7 @@
         };
         element('overlay').hidden = !(mount && mount.picture === 'under');
         if (!mount) return place(0, 0, 1, 1, 'contain');
-        if (mount.picture === 'cover') return place(mount.windows[0][0], mount.windows[0][1], mount.windows[0][2], mount.windows[0][3], 'cover');
+        if (mount.picture !== 'under') return place(mount.windows[0][0], mount.windows[0][1], mount.windows[0][2], mount.windows[0][3], mount.picture);
         place(0, 0, 1, 1, 'cover');
         element('mount-shape').setAttribute('fill', colour);
         element('mount-shape').setAttribute('d', 'M0 0H1V1H0Z' + mount.windows.map(function (w) {

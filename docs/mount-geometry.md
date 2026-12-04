@@ -10,9 +10,11 @@ numbers live in `lib/mounts.mts`; the widget draws mounts from them, and composi
 2. It goes up as a photo of its own (a layout mount stays on a photo for good), gets the mount in polar,
    and is shown in art mode.
 3. A straight-on photo of the whole TV is measured with `tools/calibrate/measure.py` (layouts: each
-   window's picture pixels, from the yellow lines inside it) or `tools/calibrate/single.py` (single
-   mounts: the window's place on the screen, the camera's tilt averaged out). The photos stay out of the
-   repository; they show the room.
+   window's picture pixels, from the yellow lines inside it), `tools/calibrate/single.py` (single
+   mounts: the window's place on the screen, the camera's tilt averaged out) or
+   `tools/calibrate/whole.py` (a mount that shows the whole picture: the screen by brightness, which
+   moiré on the mount does not upset, and the picture's edges from its lines, checked against its red
+   edge). The photos stay out of the repository; they show the room.
 
 ## Findings
 
@@ -24,13 +26,17 @@ numbers live in `lib/mounts.mts`; the widget draws mounts from them, and composi
   - Squares: three squares of about 785, for three photos.
 - **Single mounts scale the picture to fill one window,** cropping it to the window's shape:
   - Modern thin: 3528 × 1804. Modern: 3211 × 1511. Modern wide: 2941 × 1262.
-  - Flexible and Shadow box: not measured yet.
+- **Flexible shows the whole picture,** stretched to a window about 100 pixels in from every edge:
+  3631 × 1958, wider than 16:9, so a 16:9 picture is stretched about 4 percent across. Two photos agreed
+  to 4 pixels. Only a 16:9 picture has been measured; a photo of another shape may get a window of its
+  own shape.
+- Shadow box: not measured yet.
 - The camera's angle leaves about ±12 picture pixels of uncertainty on the edges; a photo is cropped
   to fill its window, so that much does not show.
 
 ## Open
 
-- Measure Flexible and Shadow box, on the calibration copy `MY_F0053`.
+- Measure Shadow box, on the calibration copy `MY_F0053`.
 - Then remove from the TV the calibration copies `MY_F0049` to `MY_F0053`, dated 2000-01-01 00:02 and
   00:03, and the ten mock photos `MY_F0037` to `MY_F0046`, dated 2000-01-01 00:00:01 to 00:00:10, and
   set the owner's own photo as the artwork again.
