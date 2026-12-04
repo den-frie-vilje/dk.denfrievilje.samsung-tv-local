@@ -33,9 +33,3 @@ numbers live in `lib/mounts.mts`; the widget draws mounts from them, and composi
   - Only a 16:9 picture has been measured; a photo of another shape may get a window of its own shape.
 - The camera's angle leaves about ±12 picture pixels of uncertainty on the edges; a photo is cropped
   to fill its window, so that much does not show.
-
-## Open
-
-- Remove from the TV the calibration copies `MY_F0049` to `MY_F0053`, dated 2000-01-01 00:02 and
-  00:03, and the ten mock photos `MY_F0037` to `MY_F0046`, dated 2000-01-01 00:00:01 to 00:00:10, and
-  set the owner's own photo as the artwork again.
