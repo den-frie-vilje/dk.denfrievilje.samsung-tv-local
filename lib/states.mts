@@ -6,6 +6,7 @@
 
 import { assign, fromPromise, setup } from 'xstate';
 
+import { UNREADABLE_APPS } from './knownApps.mts';
 import type { PowerState } from './protocol.mts';
 import type { TvApp } from './SamsungTv.mts';
 
@@ -122,6 +123,8 @@ interface TransitionContext {
   silent: number;
   restarted: boolean;
   retried: boolean;
+  /** Launches of the app asked for: one that has not shown after two is not opening. */
+  launches: number;
   wokeAt: number;
   /** When the power key was last pressed: the press toggles, so it never goes twice within its settle, across goals too. */
   pressedAt: number;
@@ -168,8 +171,12 @@ export function transitionMachine(io: TransitionIo) {
       // a press may not have shown yet: the press toggles, so it never goes twice within its settle
       pressShowing: ({ context }) =>
         stepFrom(context) === 'press power' && io.now() - context.pressedAt < 2 * PRESS_SETTLE,
-      // a native app's launch cannot be read back: it goes once
-      nativeApp: ({ context }) => context.goal?.to === 'app' && context.goal.app.type !== 2,
+      // a native app's launch, and that of an app that never says it is on screen, cannot be read back: it goes once
+      launchNotReadBack: ({ context }) =>
+        context.goal?.to === 'app' &&
+        (context.goal.app.type !== 2 || UNREADABLE_APPS.has(context.goal.app.id)),
+      // an app that has not shown after a second launch is not opening: said within seconds, not after every round
+      launchedTwice: ({ context }) => stepFrom(context) === 'launch' && context.launches >= 2,
       retried: ({ context }) => context.retried,
       // the art channel does not answer a Frame that is on: when that lasts, its art service has hung, which only a
       // restart has cleared (docs/protocol.md, Art service); only a Frame nobody watches is restarted, and once
@@ -199,6 +206,7 @@ export function transitionMachine(io: TransitionIo) {
         silent: 0,
         restarted: false,
         retried: false,
+        launches: 0,
         wokeAt: io.now(),
         error: null,
       })),
@@ -255,6 +263,7 @@ export function transitionMachine(io: TransitionIo) {
       silent: 0,
       restarted: false,
       retried: false,
+      launches: 0,
       wokeAt: 0,
       pressedAt: -Infinity,
       looked: 0,
@@ -298,6 +307,7 @@ export function transitionMachine(io: TransitionIo) {
         always: [
           { guard: 'there', target: 'arrived' },
           { guard: 'asked', target: 'reading', actions: 'takeOver' },
+          { guard: 'launchedTwice', target: 'failed', actions: 'notReached' },
           { guard: 'pressShowing', target: 'awaitingPress' },
           {
             guard: { type: 'step', params: { step: 'wake' } },
@@ -357,7 +367,13 @@ export function transitionMachine(io: TransitionIo) {
         invoke: {
           src: 'take',
           input: ({ context }) => ({ step: 'launch' as const, goal: goalOf(context) }),
-          onDone: [{ guard: 'nativeApp', target: 'arrived' }, { target: 'settling' }],
+          onDone: [
+            { guard: 'launchNotReadBack', target: 'arrived' },
+            {
+              target: 'settling',
+              actions: assign({ launches: ({ context }) => context.launches + 1 }),
+            },
+          ],
           onError: { target: 'stepFailed', actions: assign({ error: ({ event }) => event.error }) },
         },
       },

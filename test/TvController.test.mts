@@ -102,6 +102,8 @@ interface Scene {
   installed?: { appId: string; name: string; app_type: number }[];
   /** The art service has hung: the art channel does not connect until the TV restarts. */
   artSilent?: boolean;
+  /** Apps that say they are neither running nor visible while on screen, as DRTV did on a 2022 Frame. */
+  unseenApps?: string[];
   /** The artwork on show, and the photos in My Photos. */
   current?: string;
   photos?: { content_id: string; image_date: string }[];
@@ -128,6 +130,7 @@ function setup(
     artRequestsInStandby: 0,
     installed: [],
     artSilent: false,
+    unseenApps: [],
     ...scene,
   };
   fake.refuses = (channel) => channel === 'com.samsung.art-app' && world.artSilent;
@@ -174,8 +177,12 @@ function setup(
       return {
         body: JSON.stringify({
           id: app,
-          running: true,
-          visible: world.power === 'on' && !world.artMode && world.screen === app,
+          running: !world.unseenApps.includes(app),
+          visible:
+            world.power === 'on' &&
+            !world.artMode &&
+            world.screen === app &&
+            !world.unseenApps.includes(app),
         }),
       };
     return { body: JSON.stringify({ device: { PowerState: world.power } }) };
@@ -1216,6 +1223,27 @@ describe('art mode', () => {
     await Promise.all([controller.setArtMode(false), controller.setArtMode(true)]);
     assert.equal(world.artMode, true);
     assert.deepEqual(fake.keys, []);
+  });
+
+  it('says within two launches that an app does not open, rather than launching it again and again', async () => {
+    const NETFLIX = '3201907018807';
+    const { controller, fake } = setup(FRAME, { unseenApps: [NETFLIX] });
+    await assert.rejects(controller.launchApp({ id: NETFLIX, type: 2 }), /error.app_not_opened/);
+    const launches = fake.httpRequests.filter(
+      ({ url, request }) => url.includes(`/applications/${NETFLIX}`) && request.method === 'POST',
+    );
+    assert.equal(launches.length, 2);
+  });
+
+  it('opens DRTV, which never says it is on screen, with one launch and without failing', async () => {
+    const DRTV = '3201901017732';
+    const { controller, world, fake } = setup(FRAME, { unseenApps: [DRTV] });
+    await controller.launchApp({ id: DRTV, type: 2 });
+    assert.equal(world.screen, DRTV);
+    const launches = fake.httpRequests.filter(
+      ({ url, request }) => url.includes(`/applications/${DRTV}`) && request.method === 'POST',
+    );
+    assert.equal(launches.length, 1);
   });
 
   it('runs the newest of quick presses, skipping the ones in between, and presses the power key once', async () => {

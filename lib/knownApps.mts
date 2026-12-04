@@ -4,6 +4,12 @@
 import type { TvApp } from './SamsungTv.mts';
 
 /**
+ * Apps that say they are neither running nor visible while on screen, so their launch cannot be read back: DRTV
+ * on a 2022 Frame (docs/protocol.md, App status).
+ */
+export const UNREADABLE_APPS: ReadonlySet<string> = new Set(['3201901017732']);
+
+/**
  * The apps the app knows by id, for naming what the TV runs and for their buttons; an app can have
  * more than one id.
  */
