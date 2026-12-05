@@ -142,34 +142,34 @@
       {
         "id": "power_state_is",
         "title": {
-          "en": "The screen !{{shows|does not show}}...",
-          "nl": "Het scherm !{{toont|toont niet}}...",
-          "de": "Der Bildschirm !{{zeigt|zeigt nicht}}...",
-          "fr": "L'écran !{{affiche|n'affiche pas}}...",
-          "it": "Lo schermo !{{mostra|non mostra}}...",
-          "sv": "Skärmen !{{visar|visar inte}}...",
-          "no": "Skjermen !{{viser|viser ikke}}...",
-          "es": "La pantalla !{{muestra|no muestra}}...",
-          "da": "Skærmen !{{viser|viser ikke}}...",
-          "ru": "Экран !{{показывает|не показывает}}...",
-          "pl": "Ekran !{{wyświetla|nie wyświetla}}...",
-          "ko": "화면이 다음 상태!{{이면|가 아니면}}...",
-          "ar": "الشاشة !{{تعرض|لا تعرض}}..."
+          "en": "The TV !{{is|isn't}}...",
+          "nl": "De tv !{{is|is niet}}...",
+          "de": "Der TV !{{ist|ist nicht}}...",
+          "fr": "La TV !{{est|n'est pas}}...",
+          "it": "La TV !{{è|non è}}...",
+          "sv": "TV:n !{{är|är inte}}...",
+          "no": "TV-en !{{er|er ikke}}...",
+          "es": "La TV !{{está|no está}}...",
+          "da": "TV'et !{{er|er ikke}}...",
+          "ru": "Телевизор !{{|не}}...",
+          "pl": "Telewizor !{{jest|nie jest}}...",
+          "ko": "TV가 다음 !{{상태이면|상태가 아니면}}...",
+          "ar": "التلفزيون !{{|ليس}}..."
         },
         "titleFormatted": {
-          "en": "The screen !{{shows|does not show}} [[state]]",
-          "nl": "Het scherm !{{toont|toont niet}} [[state]]",
-          "de": "Der Bildschirm !{{zeigt|zeigt nicht}} [[state]]",
-          "fr": "L'écran !{{affiche|n'affiche pas}} [[state]]",
-          "it": "Lo schermo !{{mostra|non mostra}} [[state]]",
-          "sv": "Skärmen !{{visar|visar inte}} [[state]]",
-          "no": "Skjermen !{{viser|viser ikke}} [[state]]",
-          "es": "La pantalla !{{muestra|no muestra}} [[state]]",
-          "da": "Skærmen !{{viser|viser ikke}} [[state]]",
-          "ru": "Экран !{{показывает|не показывает}} [[state]]",
-          "pl": "Ekran !{{wyświetla|nie wyświetla}}: [[state]]",
-          "ko": "화면이 [[state]] 상태!{{이면|가 아니면}}",
-          "ar": "الشاشة !{{تعرض|لا تعرض}} [[state]]"
+          "en": "The TV !{{is|isn't}} [[state]]",
+          "nl": "De tv !{{is|is niet}} [[state]]",
+          "de": "Der TV !{{ist|ist nicht}} [[state]]",
+          "fr": "La TV !{{est|n'est pas}} [[state]]",
+          "it": "La TV !{{è|non è}} [[state]]",
+          "sv": "TV:n !{{är|är inte}} [[state]]",
+          "no": "TV-en !{{er|er ikke}} [[state]]",
+          "es": "La TV !{{está|no está}} [[state]]",
+          "da": "TV'et !{{er|er ikke}} [[state]]",
+          "ru": "Телевизор !{{|не}} [[state]]",
+          "pl": "Telewizor !{{jest|nie jest}} [[state]]",
+          "ko": "TV가 [[state]] !{{상태이면|상태가 아니면}}",
+          "ar": "التلفزيون !{{|ليس}} [[state]]"
         },
         "args": [
           {
@@ -181,91 +181,91 @@
             "name": "state",
             "type": "dropdown",
             "title": {
-              "en": "Screen",
-              "nl": "Scherm",
-              "de": "Bildschirm",
-              "fr": "Écran",
-              "it": "Schermo",
-              "sv": "Skärm",
-              "no": "Skjerm",
-              "es": "Pantalla",
-              "da": "Skærm",
-              "ru": "Экран",
-              "pl": "Ekran",
-              "ko": "화면",
-              "ar": "الشاشة"
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "it": "Stato",
+              "sv": "Läge",
+              "no": "Tilstand",
+              "es": "Estado",
+              "da": "Tilstand",
+              "ru": "Состояние",
+              "pl": "Stan",
+              "ko": "상태",
+              "ar": "الحالة"
             },
             "values": [
               {
                 "id": "tv",
                 "title": {
-                  "en": "Television",
-                  "nl": "Televisie",
-                  "de": "Fernsehen",
-                  "fr": "Télévision",
-                  "it": "Televisione",
-                  "sv": "TV",
-                  "no": "TV",
-                  "es": "Televisión",
-                  "da": "Fjernsyn",
-                  "ru": "ТВ",
-                  "pl": "Telewizja",
-                  "ko": "TV",
-                  "ar": "التلفاز"
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Eingeschaltet",
+                  "fr": "Allumée",
+                  "it": "Accesa",
+                  "sv": "På",
+                  "no": "På",
+                  "es": "Encendida",
+                  "da": "Tændt",
+                  "ru": "Включен",
+                  "pl": "Włączony",
+                  "ko": "켜짐",
+                  "ar": "مُشغَّل"
                 }
               },
               {
                 "id": "art",
                 "title": {
-                  "en": "Art",
-                  "nl": "Kunst",
-                  "de": "Kunst",
-                  "fr": "Art",
-                  "it": "Arte",
-                  "sv": "Konst",
-                  "no": "Kunst",
-                  "es": "Arte",
-                  "da": "Kunst",
-                  "ru": "Искусство",
-                  "pl": "Sztuka",
-                  "ko": "아트",
-                  "ar": "الفن"
+                  "en": "In art mode",
+                  "nl": "In kunstmodus",
+                  "de": "Im Kunstmodus",
+                  "fr": "En mode Art",
+                  "it": "In modalità arte",
+                  "sv": "I konstläge",
+                  "no": "I kunstmodus",
+                  "es": "En modo arte",
+                  "da": "I kunsttilstand",
+                  "ru": "В режиме «Искусство»",
+                  "pl": "W trybie sztuki",
+                  "ko": "아트 모드",
+                  "ar": "في وضع الفن"
                 }
               },
               {
                 "id": "standby",
                 "title": {
-                  "en": "Nothing, in standby",
-                  "nl": "Niets, in stand-by",
-                  "de": "Nichts, im Standby",
-                  "fr": "Rien, en veille",
-                  "it": "Niente, in standby",
-                  "sv": "Ingenting, i viloläge",
-                  "no": "Ingenting, i hvilemodus",
-                  "es": "Nada, en espera",
-                  "da": "Ingenting, på standby",
-                  "ru": "Ничего, режим ожидания",
-                  "pl": "Nic, tryb czuwania",
-                  "ko": "표시 없음, 대기 모드",
-                  "ar": "لا شيء، في وضع الاستعداد"
+                  "en": "In standby",
+                  "nl": "In stand-by",
+                  "de": "Im Standby",
+                  "fr": "En veille",
+                  "it": "In standby",
+                  "sv": "I viloläge",
+                  "no": "I hvilemodus",
+                  "es": "En espera",
+                  "da": "På standby",
+                  "ru": "В режиме ожидания",
+                  "pl": "W trybie czuwania",
+                  "ko": "대기 모드",
+                  "ar": "في وضع الاستعداد"
                 }
               },
               {
                 "id": "off",
                 "title": {
-                  "en": "Nothing, powered down",
-                  "nl": "Niets, helemaal uit",
-                  "de": "Nichts, ganz ausgeschaltet",
-                  "fr": "Rien, hors tension",
-                  "it": "Niente, spenta del tutto",
-                  "sv": "Ingenting, helt avstängd",
-                  "no": "Ingenting, helt avslått",
-                  "es": "Nada, totalmente apagada",
-                  "da": "Ingenting, helt slukket",
-                  "ru": "Ничего, полностью выключен",
-                  "pl": "Nic, całkowicie wyłączony",
-                  "ko": "표시 없음, 전원 꺼짐",
-                  "ar": "لا شيء، مطفأ تمامًا"
+                  "en": "Fully off",
+                  "nl": "Helemaal uit",
+                  "de": "Ganz ausgeschaltet",
+                  "fr": "Hors tension",
+                  "it": "Spenta del tutto",
+                  "sv": "Helt avstängd",
+                  "no": "Helt av",
+                  "es": "Totalmente apagada",
+                  "da": "Helt slukket",
+                  "ru": "Полностью выключен",
+                  "pl": "Całkowicie wyłączony",
+                  "ko": "전원 완전히 꺼짐",
+                  "ar": "مطفأ تمامًا"
                 }
               }
             ]
@@ -275,7 +275,7 @@
       {
         "id": "app_is_running",
         "title": {
-          "en": "An app !{{is|is not}} running...",
+          "en": "An app !{{is|isn't}} running...",
           "nl": "Een app !{{draait|draait niet}}...",
           "de": "Eine App !{{läuft|läuft nicht}}...",
           "fr": "Une application !{{est|n'est pas}} en cours d'exécution...",
@@ -290,7 +290,7 @@
           "ar": "تطبيق !{{يعمل|لا يعمل}}..."
         },
         "titleFormatted": {
-          "en": "[[app]] !{{is|is not}} running",
+          "en": "[[app]] !{{is|isn't}} running",
           "nl": "[[app]] !{{draait|draait niet}}",
           "de": "[[app]] !{{läuft|läuft nicht}}",
           "fr": "[[app]] !{{est|n'est pas}} en cours d'exécution",
@@ -349,7 +349,7 @@
       {
         "id": "art_mode_is_on",
         "title": {
-          "en": "Art mode !{{is|is not}} on",
+          "en": "Art mode !{{is|isn't}} on",
           "nl": "Kunstmodus !{{staat|staat niet}} aan",
           "de": "Kunstmodus !{{ist|ist nicht}} an",
           "fr": "Le mode Art !{{est|n'est pas}} activé",
@@ -541,19 +541,19 @@
               {
                 "id": "KEY_ENTER",
                 "title": {
-                  "en": "Select",
-                  "nl": "Selecteren",
-                  "de": "Auswählen",
-                  "fr": "Sélectionner",
-                  "it": "Seleziona",
-                  "sv": "Välj",
-                  "no": "Velg",
-                  "es": "Seleccionar",
-                  "da": "Vælg",
-                  "ru": "Выбрать",
-                  "pl": "Wybierz",
-                  "ko": "선택",
-                  "ar": "تحديد"
+                  "en": "OK",
+                  "nl": "OK",
+                  "de": "OK",
+                  "fr": "OK",
+                  "it": "OK",
+                  "sv": "OK",
+                  "no": "OK",
+                  "es": "OK",
+                  "da": "OK",
+                  "ru": "OK",
+                  "pl": "OK",
+                  "ko": "OK",
+                  "ar": "OK"
                 }
               },
               {
@@ -1718,19 +1718,19 @@
           "ar": "إيقاف تشغيل الوسائط"
         },
         "hint": {
-          "en": "Stops what the TV's media player plays.",
-          "nl": "Stopt wat de mediaspeler van de tv afspeelt.",
-          "de": "Stoppt die Wiedergabe im Media Player des TVs.",
-          "fr": "Arrête ce que lit le lecteur multimédia de la TV.",
-          "it": "Interrompe ciò che il lettore multimediale della TV sta riproducendo.",
-          "sv": "Stoppar det som TV:ns mediaspelare spelar upp.",
-          "no": "Stopper det TV-ens mediespiller spiller av.",
-          "es": "Detiene lo que reproduce el reproductor multimedia de la TV.",
-          "da": "Stopper det, TV'ets medieafspiller afspiller.",
-          "ru": "Останавливает воспроизведение в медиаплеере телевизора.",
-          "pl": "Zatrzymuje to, co odtwarza odtwarzacz multimedialny telewizora.",
-          "ko": "TV의 미디어 플레이어에서 재생 중인 항목을 중지해요.",
-          "ar": "يوقف ما يشغّله مشغل الوسائط في التلفزيون."
+          "en": "Stops a media address started by a Flow.",
+          "nl": "Stopt een mediaadres dat een Flow heeft gestart.",
+          "de": "Stoppt eine Medienadresse, die ein Flow gestartet hat.",
+          "fr": "Arrête une adresse multimédia lancée par un Flow.",
+          "it": "Interrompe un indirizzo multimediale avviato da un Flow.",
+          "sv": "Stoppar en medieadress som ett Flow har startat.",
+          "no": "Stopper en medieadresse som en Flow har startet.",
+          "es": "Detiene una dirección multimedia iniciada por un Flow.",
+          "da": "Stopper en medieadresse, som et Flow har startet.",
+          "ru": "Останавливает медиаадрес, запущенный Flow.",
+          "pl": "Zatrzymuje adres multimediów uruchomiony przez Flow.",
+          "ko": "Flow에서 시작한 미디어 주소를 정지해요.",
+          "ar": "يوقف عنوان وسائط بدأه Flow."
         },
         "args": [
           {
@@ -1758,34 +1758,34 @@
           "ar": "عرض رسالة..."
         },
         "titleFormatted": {
-          "en": "Show [[text]] for [[seconds]] seconds, turn the TV on for it: [[wake]]",
-          "nl": "Toon [[text]] gedurende [[seconds]] seconden, tv ervoor aanzetten: [[wake]]",
-          "de": "[[text]] für [[seconds]] Sekunden anzeigen, TV dafür einschalten: [[wake]]",
-          "fr": "Afficher [[text]] pendant [[seconds]] secondes, allumer la TV pour l'afficher : [[wake]]",
-          "it": "Mostra [[text]] per [[seconds]] secondi, accendi la TV per mostrarlo: [[wake]]",
-          "sv": "Visa [[text]] i [[seconds]] sekunder, slå på TV:n för det: [[wake]]",
-          "no": "Vis [[text]] i [[seconds]] sekunder, slå på TV-en for den: [[wake]]",
-          "es": "Mostrar [[text]] durante [[seconds]] segundos, encender la TV para mostrarlo: [[wake]]",
-          "da": "Vis [[text]] i [[seconds]] sekunder, tænd TV'et til den: [[wake]]",
-          "ru": "Показать [[text]] на [[seconds]] сек., включить телевизор для него: [[wake]]",
-          "pl": "Wyświetl [[text]] przez [[seconds]] s, włącz telewizor na czas komunikatu: [[wake]]",
-          "ko": "[[seconds]]초 동안 [[text]] 표시, 메시지를 위해 TV 켜기: [[wake]]",
-          "ar": "عرض [[text]] لمدة [[seconds]] ثانية، تشغيل التلفزيون لعرضها: [[wake]]"
+          "en": "Show [[text]] for [[seconds]] seconds, turn on TV: [[wake]]",
+          "nl": "Toon [[text]] gedurende [[seconds]] seconden, tv aanzetten: [[wake]]",
+          "de": "[[text]] für [[seconds]] Sekunden anzeigen, TV einschalten: [[wake]]",
+          "fr": "Afficher [[text]] pendant [[seconds]] secondes, allumer la TV : [[wake]]",
+          "it": "Mostra [[text]] per [[seconds]] secondi, accendi la TV: [[wake]]",
+          "sv": "Visa [[text]] i [[seconds]] sekunder, slå på TV:n: [[wake]]",
+          "no": "Vis [[text]] i [[seconds]] sekunder, slå på TV-en: [[wake]]",
+          "es": "Mostrar [[text]] durante [[seconds]] segundos, encender la TV: [[wake]]",
+          "da": "Vis [[text]] i [[seconds]] sekunder, tænd TV'et: [[wake]]",
+          "ru": "Показать [[text]] на [[seconds]] сек., включить телевизор: [[wake]]",
+          "pl": "Wyświetl [[text]] przez [[seconds]] s, włącz telewizor: [[wake]]",
+          "ko": "[[seconds]]초 동안 [[text]] 표시, TV 켜기: [[wake]]",
+          "ar": "عرض [[text]] لمدة [[seconds]] ثانية، تشغيل التلفزيون: [[wake]]"
         },
         "hint": {
-          "en": "The message replaces what the TV shows while it is up; on a Frame in art mode it shows as an artwork. A TV that is off stays off, unless the card turns it on for the message; it then goes back to standby afterwards.",
-          "nl": "Het bericht vervangt wat de tv toont zolang het in beeld is; op The Frame in kunstmodus verschijnt het als kunstwerk. Een tv die uit staat, blijft uit, tenzij de kaart hem voor het bericht aanzet; daarna gaat hij weer op stand-by.",
-          "de": "Die Nachricht ersetzt, was der TV zeigt, solange sie zu sehen ist; auf The Frame im Kunstmodus erscheint sie als Kunstwerk. Ein ausgeschalteter TV bleibt aus, es sei denn, die Karte schaltet ihn für die Nachricht ein; danach geht er wieder in den Standby.",
-          "fr": "Le message remplace ce qu'affiche la TV tant qu'il est à l'écran ; sur The Frame en mode Art, il s'affiche comme une œuvre. Une TV éteinte reste éteinte, sauf si la carte l'allume pour le message ; elle repasse ensuite en veille.",
-          "it": "Il messaggio sostituisce ciò che la TV mostra finché resta visibile; su The Frame in modalità arte appare come un'opera d'arte. Una TV spenta resta spenta, a meno che la scheda non la accenda per il messaggio; poi torna in standby.",
-          "sv": "Meddelandet ersätter det TV:n visar så länge det syns; på en Frame i konstläge visas det som ett konstverk. En TV som är avstängd förblir avstängd, om inte kortet slår på den för meddelandet; efteråt går den tillbaka till viloläge.",
-          "no": "Meldingen erstatter det TV-en viser mens den vises; på en Frame i kunstmodus vises den som et kunstverk. En TV som er slått av, forblir slått av, med mindre kortet slår den på for meldingen; etterpå går den tilbake til hvilemodus.",
-          "es": "El mensaje sustituye a lo que muestra la TV mientras está en pantalla; en The Frame, en modo arte, aparece como una obra de arte. Una TV apagada sigue apagada, salvo que la tarjeta la encienda para el mensaje; después vuelve al modo de espera.",
-          "da": "Beskeden erstatter det, TV'et viser, mens den står der; på en Frame i kunsttilstand vises den som kunstværk. Et TV, der er slukket, forbliver slukket, medmindre kortet tænder det til beskeden; bagefter går det på standby igen.",
-          "ru": "Пока сообщение на экране, оно заменяет изображение; на The Frame в режиме «Искусство» оно показывается как картина. Выключенный телевизор остается выключенным, если карточка не включает его для сообщения; после этого он снова переходит в режим ожидания.",
-          "pl": "Komunikat zastępuje to, co wyświetla telewizor, dopóki jest widoczny; na The Frame w trybie sztuki pojawia się jako dzieło sztuki. Wyłączony telewizor pozostaje wyłączony, chyba że karta włączy go na czas komunikatu; potem wraca do trybu czuwania.",
-          "ko": "메시지가 표시되는 동안 TV 화면을 대신해요. 아트 모드인 The Frame에서는 작품으로 표시돼요. 꺼져 있는 TV는 카드가 메시지를 위해 켜지 않는 한 계속 꺼져 있어요. 켠 경우 메시지가 끝나면 다시 대기 모드로 돌아가요.",
-          "ar": "تحل الرسالة محل ما يعرضه التلفزيون طوال مدة ظهورها، وعلى The Frame في وضع الفن تظهر كعمل فني. يبقى التلفزيون المطفأ مطفأً ما لم تشغّله البطاقة لعرض الرسالة، ثم يعود إلى وضع الاستعداد بعدها."
+          "en": "On a Frame in art mode, the message shows as an artwork. A TV turned on for it goes back to standby afterwards.",
+          "nl": "Op een Frame in kunstmodus verschijnt het bericht als kunstwerk. Een tv die ervoor wordt aangezet, gaat daarna weer in stand-by.",
+          "de": "Auf einem Frame im Kunstmodus erscheint die Nachricht als Kunstwerk. Ein TV, der dafür eingeschaltet wird, geht danach wieder in den Standby.",
+          "fr": "Sur une Frame en mode Art, le message s'affiche comme une œuvre. Une TV allumée pour l'afficher repasse ensuite en veille.",
+          "it": "Su un Frame in modalità arte, il messaggio appare come un'opera. Una TV accesa per mostrarlo torna poi in standby.",
+          "sv": "På en Frame i konstläge visas meddelandet som ett konstverk. En TV som slås på för det går tillbaka till viloläge efteråt.",
+          "no": "På en Frame i kunstmodus vises meldingen som et kunstverk. En TV som slås på for den, går tilbake i hvilemodus etterpå.",
+          "es": "En una Frame en modo arte, el mensaje aparece como una obra. Una TV encendida para mostrarlo vuelve después al modo de espera.",
+          "da": "På en Frame i kunsttilstand vises beskeden som et kunstværk. Et TV, der tændes for at vise beskeden, går på standby igen bagefter.",
+          "ru": "На Frame в режиме «Искусство» сообщение показывается как произведение. Телевизор, включенный для него, затем снова переходит в режим ожидания.",
+          "pl": "Na telewizorze Frame w trybie sztuki komunikat wyświetla się jako dzieło. Telewizor włączony dla komunikatu wraca potem do trybu czuwania.",
+          "ko": "아트 모드의 Frame에서는 메시지가 작품으로 표시돼요. 메시지를 위해 켠 TV는 나중에 다시 대기 모드로 돌아가요.",
+          "ar": "على Frame في وضع الفن، تظهر الرسالة كعمل فني. ويعود التلفزيون الذي شُغّل لعرضها إلى وضع الاستعداد بعد ذلك."
         },
         "args": [
           {
@@ -1868,19 +1868,19 @@
             "type": "checkbox",
             "name": "wake",
             "title": {
-              "en": "Turn the TV on for it",
-              "da": "Tænd TV'et til den",
-              "de": "TV dafür einschalten",
-              "nl": "Tv ervoor aanzetten",
-              "fr": "Allumer la TV pour l'afficher",
-              "it": "Accendi la TV per mostrarlo",
-              "sv": "Slå på TV:n för det",
-              "no": "Slå på TV-en for den",
-              "es": "Encender la TV para mostrarlo",
-              "ru": "Включить телевизор для него",
-              "pl": "Włącz telewizor na czas komunikatu",
-              "ko": "메시지를 위해 TV 켜기",
-              "ar": "تشغيل التلفزيون لعرضها"
+              "en": "Turn on TV",
+              "nl": "Tv aanzetten",
+              "de": "TV einschalten",
+              "fr": "Allumer la TV",
+              "it": "Accendi la TV",
+              "sv": "Slå på TV:n",
+              "no": "Slå på TV-en",
+              "es": "Encender la TV",
+              "da": "Tænd TV'et",
+              "ru": "Включить телевизор",
+              "pl": "Włącz telewizor",
+              "ko": "TV 켜기",
+              "ar": "تشغيل التلفزيون"
             },
             "value": false
           }
@@ -1902,21 +1902,6 @@
           "pl": "Usuń komunikat",
           "ko": "메시지 지우기",
           "ar": "إزالة الرسالة"
-        },
-        "hint": {
-          "en": "Removes a message on show before its time, as its time running out would.",
-          "nl": "Verwijdert een getoond bericht eerder, zoals het aflopen van de tijd zou doen.",
-          "de": "Entfernt eine angezeigte Nachricht vor Ablauf ihrer Zeit, wie es das Ende ihrer Zeit täte.",
-          "fr": "Retire un message affiché avant la fin de son temps, comme le ferait la fin de ce temps.",
-          "it": "Rimuove un messaggio visualizzato prima del tempo, come farebbe la fine del tempo.",
-          "sv": "Tar bort ett meddelande som visas före tiden, som när tiden löper ut.",
-          "no": "Fjerner en melding som vises før tiden, slik som når tiden løper ut.",
-          "es": "Quita un mensaje en pantalla antes de tiempo, como lo haría el final de su tiempo.",
-          "da": "Fjerner en besked, der vises, før tid, som når tiden løber ud.",
-          "ru": "Убирает показанное сообщение раньше времени, как по истечении его времени.",
-          "pl": "Usuwa wyświetlany komunikat przed czasem, tak jak po upływie jego czasu.",
-          "ko": "표시 중인 메시지를 시간이 끝나기 전에 지워요. 시간이 끝났을 때와 같아요.",
-          "ar": "يزيل الرسالة المعروضة قبل انتهاء وقتها، كما يحدث عند انتهائه."
         },
         "args": [
           {
@@ -1959,19 +1944,19 @@
           "ar": "ضبط الشاشة على [[screen]]"
         },
         "hint": {
-          "en": "A Frame’s steps, from the bottom: off (standby), art, on (television).",
-          "nl": "De standen van een Frame, van onder naar boven: uit (stand-by), kunst, aan (tv).",
-          "de": "Die Stufen eines Frame, von unten: aus (Standby), Kunst, an (TV).",
-          "fr": "Les états d'un Frame, du plus bas au plus haut : éteint (veille), art, allumé (TV).",
-          "it": "I livelli di un Frame, dal basso: spento (standby), arte, acceso (TV).",
-          "sv": "En Frames lägen, nerifrån: av (viloläge), konst, på (tv).",
-          "no": "Trinnene til en Frame, nedenfra: av (hvilemodus), kunst, på (TV).",
-          "es": "Los estados de un Frame, de abajo arriba: apagado (en espera), arte, encendido (TV).",
-          "da": "En Frames trin, nedefra: slukket (standby), kunst, tændt (TV).",
-          "ru": "Состояния Frame снизу вверх: выкл. (режим ожидания), искусство, вкл. (ТВ).",
-          "pl": "Stany Frame od dołu: wył. (czuwanie), sztuka, wł. (TV).",
-          "ko": "Frame의 단계(아래부터): 꺼짐(대기), 아트, 켜짐(TV).",
-          "ar": "مراحل Frame من الأسفل: إيقاف (استعداد)، فن، تشغيل (تلفزيون)."
+          "en": "On shows TV; Off is standby.",
+          "nl": "Aan toont tv; Uit is stand-by.",
+          "de": "An zeigt Fernsehen; Aus ist Standby.",
+          "fr": "Allumé affiche la TV ; Éteint correspond à la veille.",
+          "it": "Acceso mostra la TV; Spento è lo standby.",
+          "sv": "På visar TV; Av är viloläge.",
+          "no": "På viser TV; Av er hvilemodus.",
+          "es": "Encendido muestra la TV; Apagado es el modo de espera.",
+          "da": "Tændt viser TV; Slukket er standby.",
+          "ru": "«Вкл.» показывает ТВ; «Выкл.» означает режим ожидания.",
+          "pl": "Wł. pokazuje telewizję; Wył. to tryb czuwania.",
+          "ko": "켜짐은 TV를 표시하고, 꺼짐는 대기 모드예요.",
+          "ar": "تشغيل يعرض التلفاز؛ وإيقاف هو وضع الاستعداد."
         },
         "args": [
           {
@@ -2059,7 +2044,7 @@
       {
         "id": "turn_on_in_mode",
         "title": {
-          "en": "Turn on showing...",
+          "en": "Turn on and show...",
           "nl": "Zet aan en toon...",
           "de": "Einschalten und anzeigen...",
           "fr": "Allumer en mode...",
@@ -2074,7 +2059,7 @@
           "ar": "التشغيل وعرض..."
         },
         "titleFormatted": {
-          "en": "Turn on showing [[mode]]",
+          "en": "Turn on and show [[mode]]",
           "nl": "Zet aan en toon [[mode]]",
           "de": "Einschalten und [[mode]] anzeigen",
           "fr": "Allumer en mode [[mode]]",
@@ -2116,7 +2101,7 @@
               {
                 "id": "tv",
                 "title": {
-                  "en": "Television",
+                  "en": "TV",
                   "nl": "Televisie",
                   "de": "Fernsehen",
                   "fr": "Télévision",
@@ -2343,19 +2328,19 @@
           "ar": "عرض عمل فني آخر..."
         },
         "titleFormatted": {
-          "en": "Show the [[direction]] artwork in [[category]]",
+          "en": "Show [[direction]] artwork in [[category]]",
           "nl": "Toon [[direction]] kunstwerk uit [[category]]",
           "de": "[[direction]] Kunstwerk aus der Sammlung [[category]] anzeigen",
-          "fr": "Afficher l'œuvre [[direction]] dans [[category]]",
-          "it": "Mostra l'opera d'arte [[direction]] dalla raccolta [[category]]",
+          "fr": "Afficher [[direction]] œuvre de [[category]]",
+          "it": "Mostra [[direction]] opera dalla raccolta [[category]]",
           "sv": "Visa [[direction]] konstverk i [[category]]",
           "no": "Vis [[direction]] kunstverk i [[category]]",
-          "es": "Mostrar la obra de arte [[direction]] de la colección [[category]]",
-          "da": "Vis det [[direction]] kunstværk i [[category]]",
+          "es": "Mostrar [[direction]] obra de la colección [[category]]",
+          "da": "Vis [[direction]] kunstværk i [[category]]",
           "ru": "Показать [[direction]] картину из коллекции [[category]]",
           "pl": "Pokaż [[direction]] dzieło sztuki z kolekcji [[category]]",
           "ko": "[[category]]에서 [[direction]] 작품 표시",
-          "ar": "عرض العمل الفني [[direction]] من [[category]]"
+          "ar": "عرض [[direction]] من [[category]]"
         },
         "args": [
           {
@@ -2385,55 +2370,55 @@
               {
                 "id": "next",
                 "title": {
-                  "en": "Next",
-                  "nl": "Volgende",
-                  "de": "Nächstes",
-                  "fr": "Suivante",
-                  "it": "Successiva",
+                  "en": "The next",
+                  "nl": "Het volgende",
+                  "de": "Das nächste",
+                  "fr": "La prochaine",
+                  "it": "La prossima",
                   "sv": "Nästa",
                   "no": "Neste",
-                  "es": "Siguiente",
+                  "es": "La siguiente",
                   "da": "Næste",
-                  "ru": "Следующую",
-                  "pl": "Następne",
+                  "ru": "следующую",
+                  "pl": "następne",
                   "ko": "다음",
-                  "ar": "التالي"
+                  "ar": "العمل الفني التالي"
                 }
               },
               {
                 "id": "previous",
                 "title": {
-                  "en": "Previous",
-                  "nl": "Vorige",
-                  "de": "Vorheriges",
-                  "fr": "Précédente",
-                  "it": "Precedente",
+                  "en": "The previous",
+                  "nl": "Het vorige",
+                  "de": "Das vorherige",
+                  "fr": "La précédente",
+                  "it": "La precedente",
                   "sv": "Föregående",
                   "no": "Forrige",
-                  "es": "Anterior",
+                  "es": "La anterior",
                   "da": "Forrige",
-                  "ru": "Предыдущую",
-                  "pl": "Poprzednie",
+                  "ru": "предыдущую",
+                  "pl": "poprzednie",
                   "ko": "이전",
-                  "ar": "السابق"
+                  "ar": "العمل الفني السابق"
                 }
               },
               {
                 "id": "random",
                 "title": {
-                  "en": "Random",
-                  "nl": "Willekeurig",
-                  "de": "Zufälliges",
-                  "fr": "Aléatoire",
-                  "it": "Casuale",
-                  "sv": "Slumpmässigt",
-                  "no": "Tilfeldig",
-                  "es": "Aleatoria",
-                  "da": "Tilfældige",
-                  "ru": "Случайную",
-                  "pl": "Losowe",
+                  "en": "A random",
+                  "nl": "Een willekeurig",
+                  "de": "Ein zufälliges",
+                  "fr": "Une autre",
+                  "it": "Un'altra",
+                  "sv": "Ett slumpmässigt",
+                  "no": "Et tilfeldig",
+                  "es": "Otra",
+                  "da": "Et tilfældigt",
+                  "ru": "случайную",
+                  "pl": "losowe",
                   "ko": "무작위",
-                  "ar": "العشوائي"
+                  "ar": "عملًا فنيًا عشوائيًا"
                 }
               }
             ]
@@ -3793,7 +3778,7 @@
           "sv": "Slå [[favourite]] favorit för konstverket som visas",
           "no": "Slå favoritt [[favourite]] for kunstverket som vises",
           "es": "Cambiar favorito a [[favourite]] para la obra de arte en pantalla",
-          "da": "Slå favorit [[favourite]] for det viste kunstværk",
+          "da": "Favorit for det viste kunstværk: [[favourite]]",
           "ru": "[[favourite]] отметку «Избранное» для текущей картины",
           "pl": "Ustaw ulubione na [[favourite]] dla wyświetlanego dzieła sztuki",
           "ko": "표시 중인 작품의 즐겨찾기를 [[favourite]]으로 설정",
@@ -3930,33 +3915,33 @@
         "id": "set_art_colour_temperature",
         "title": {
           "en": "Set the art colour tone...",
-          "nl": "Stel de kleurtemperatuur van kunstmodus in...",
-          "de": "Farbtemperatur im Kunstmodus einstellen...",
-          "fr": "Définir la température de couleur du mode Art...",
-          "it": "Imposta la temperatura colore in modalità arte...",
-          "sv": "Ställ in konstens färgtemperatur...",
-          "no": "Innstill kunstens fargetemperatur...",
-          "es": "Configurar la temperatura del color en modo arte...",
-          "da": "Indstil kunstens farvetemperatur...",
-          "ru": "Установить температуру цвета в режиме «Искусство»...",
-          "pl": "Ustaw temperaturę barwy w trybie sztuki...",
-          "ko": "아트 색온도 설정...",
-          "ar": "ضبط درجة حرارة لون الفن..."
+          "nl": "Stel de kleurtoon van kunstmodus in...",
+          "de": "Farbton im Kunstmodus einstellen...",
+          "fr": "Définir la teinte du mode Art...",
+          "it": "Imposta la tonalità colore in modalità arte...",
+          "sv": "Ställ in konstens färgton...",
+          "no": "Innstill kunstens fargetone...",
+          "es": "Configurar la tono de color en modo arte...",
+          "da": "Indstil kunstens farvetone...",
+          "ru": "Установить цветовой тон в режиме «Искусство»...",
+          "pl": "Ustaw odcień kolorów w trybie sztuki...",
+          "ko": "아트 색조 설정...",
+          "ar": "ضبط درجة لون الفن..."
         },
         "titleFormatted": {
           "en": "Set the art colour tone to [[colour_temperature]]",
-          "nl": "Stel de kleurtemperatuur van kunstmodus in op [[colour_temperature]]",
-          "de": "Farbtemperatur im Kunstmodus auf [[colour_temperature]] einstellen",
-          "fr": "Définir la température de couleur du mode Art sur [[colour_temperature]]",
-          "it": "Imposta la temperatura colore in modalità arte su [[colour_temperature]]",
-          "sv": "Ställ in konstens färgtemperatur på [[colour_temperature]]",
-          "no": "Sett kunstens fargetemperatur til [[colour_temperature]]",
-          "es": "Configurar la temperatura del color en modo arte a [[colour_temperature]]",
-          "da": "Sæt kunstens farvetemperatur til [[colour_temperature]]",
-          "ru": "Установить температуру цвета в режиме «Искусство» на [[colour_temperature]]",
-          "pl": "Ustaw temperaturę barwy w trybie sztuki na [[colour_temperature]]",
-          "ko": "아트 색온도를 [[colour_temperature]]로 설정",
-          "ar": "ضبط درجة حرارة لون الفن على [[colour_temperature]]"
+          "nl": "Stel de kleurtoon van kunstmodus in op [[colour_temperature]]",
+          "de": "Farbton im Kunstmodus auf [[colour_temperature]] einstellen",
+          "fr": "Définir la teinte du mode Art sur [[colour_temperature]]",
+          "it": "Imposta la tonalità colore in modalità arte su [[colour_temperature]]",
+          "sv": "Ställ in konstens färgton på [[colour_temperature]]",
+          "no": "Sett kunstens fargetone til [[colour_temperature]]",
+          "es": "Configurar la tono de color en modo arte a [[colour_temperature]]",
+          "da": "Sæt kunstens farvetone til [[colour_temperature]]",
+          "ru": "Установить цветовой тон в режиме «Искусство» на [[colour_temperature]]",
+          "pl": "Ustaw odcień kolorów w trybie sztuki na [[colour_temperature]]",
+          "ko": "아트 색조를 [[colour_temperature]]로 설정",
+          "ar": "ضبط درجة لون الفن على [[colour_temperature]]"
         },
         "hint": {
           "en": "From -5, the coolest, to 5, the warmest.",
@@ -3984,18 +3969,18 @@
             "type": "number",
             "title": {
               "en": "Colour tone",
-              "nl": "Kleurtemperatuur",
-              "de": "Farbtemperatur",
-              "fr": "Température de couleur",
-              "it": "Temperatura colore",
-              "sv": "Färgtemperatur",
-              "no": "Fargetemperatur",
-              "es": "Temperatura del color",
-              "da": "Farvetemperatur",
-              "ru": "Температура цвета",
-              "pl": "Temperatura barwy",
-              "ko": "색온도",
-              "ar": "درجة حرارة اللون"
+              "nl": "Kleurtoon",
+              "de": "Farbton",
+              "fr": "Teinte",
+              "it": "Tonalità colore",
+              "sv": "Färgton",
+              "no": "Fargetone",
+              "es": "Tono de color",
+              "da": "Farvetone",
+              "ru": "Цветовой тон",
+              "pl": "Odcień kolorów",
+              "ko": "색조",
+              "ar": "درجة اللون"
             },
             "min": -5,
             "max": 5,
@@ -4182,7 +4167,7 @@
           "sv": "Ställ in konstens rörelsetimer...",
           "no": "Innstill kunstens bevegelsestimer...",
           "es": "Configurar el temporizador de movimiento en modo arte...",
-          "da": "Indstil kunstens bevægelsestimer...",
+          "da": "Indstil, hvornår kunsten slukker...",
           "ru": "Настроить таймер движения в режиме «Искусство»...",
           "pl": "Ustaw timer ruchu w trybie sztuki...",
           "ko": "아트 움직임 감지 타이머 설정...",
@@ -4214,18 +4199,18 @@
             "type": "dropdown",
             "title": {
               "en": "Sleep after",
-              "nl": "Na",
-              "de": "Nach",
-              "fr": "Après",
-              "it": "Dopo",
-              "sv": "Efter",
-              "no": "Etter",
-              "es": "Tras",
-              "da": "Efter",
-              "ru": "Через",
-              "pl": "Po",
-              "ko": "대기 시간",
-              "ar": "بعد"
+              "nl": "Uit na",
+              "de": "Aus nach",
+              "fr": "Éteindre après",
+              "it": "Spegni dopo",
+              "sv": "Stäng av efter",
+              "no": "Slå av etter",
+              "es": "Apagar tras",
+              "da": "Sluk efter",
+              "ru": "Выключать через",
+              "pl": "Wyłącz po",
+              "ko": "꺼지는 시간",
+              "ar": "إيقاف بعد"
             },
             "values": [
               {
@@ -4361,7 +4346,7 @@
       {
         "id": "set_motion_sensitivity",
         "title": {
-          "en": "Set the art motion detector sensitivity...",
+          "en": "Set the art motion sensitivity...",
           "nl": "Stel de bewegingsgevoeligheid van kunstmodus in...",
           "de": "Bewegungsempfindlichkeit im Kunstmodus einstellen...",
           "fr": "Définir la sensibilité au mouvement du mode Art...",
@@ -4376,7 +4361,7 @@
           "ar": "ضبط حساسية الحركة للفن..."
         },
         "titleFormatted": {
-          "en": "Set the art motion detector sensitivity to [[sensitivity]]",
+          "en": "Set the art motion sensitivity to [[sensitivity]]",
           "nl": "Stel de bewegingsgevoeligheid van kunstmodus in op [[sensitivity]]",
           "de": "Bewegungsempfindlichkeit im Kunstmodus auf [[sensitivity]] einstellen",
           "fr": "Définir la sensibilité au mouvement du mode Art sur [[sensitivity]]",
@@ -4400,19 +4385,19 @@
             "name": "sensitivity",
             "type": "dropdown",
             "title": {
-              "en": "Motion detector sensitivity",
-              "nl": "Gevoeligheid",
-              "de": "Empfindlichkeit",
-              "fr": "Sensibilité",
-              "it": "Sensibilità",
-              "sv": "Känslighet",
-              "no": "Følsomhet",
-              "es": "Sensibilidad",
-              "da": "Følsomhed",
-              "ru": "Чувствительность",
-              "pl": "Czułość",
-              "ko": "감도",
-              "ar": "الحساسية"
+              "en": "Motion sensitivity",
+              "nl": "Bewegingsgevoeligheid",
+              "de": "Bewegungsempfindlichkeit",
+              "fr": "Sensibilité au mouvement",
+              "it": "Sensibilità al movimento",
+              "sv": "Rörelsekänslighet",
+              "no": "Bevegelsesfølsomhet",
+              "es": "Sensibilidad al movimiento",
+              "da": "Bevægelsesfølsomhed",
+              "ru": "Чувствительность к движению",
+              "pl": "Czułość ruchu",
+              "ko": "움직임 감도",
+              "ar": "حساسية الحركة"
             },
             "values": [
               {
@@ -4850,6 +4835,75 @@
         }
       },
       "id": "art"
+    },
+    "message": {
+      "name": {
+        "en": "Message",
+        "nl": "Bericht",
+        "de": "Nachricht",
+        "fr": "Message",
+        "it": "Messaggio",
+        "sv": "Meddelande",
+        "no": "Melding",
+        "es": "Mensaje",
+        "da": "Besked",
+        "ru": "Сообщение",
+        "pl": "Komunikat",
+        "ko": "메시지",
+        "ar": "الرسالة"
+      },
+      "devices": {
+        "type": "app",
+        "singular": true
+      },
+      "settings": [],
+      "api": {
+        "showMessage": {
+          "method": "POST",
+          "path": "/message"
+        },
+        "dismissMessage": {
+          "method": "DELETE",
+          "path": "/message"
+        }
+      },
+      "id": "message"
+    },
+    "remote": {
+      "name": {
+        "en": "Remote",
+        "nl": "Afstandsbediening",
+        "de": "Fernbedienung",
+        "fr": "Télécommande",
+        "it": "Telecomando",
+        "sv": "Fjärrkontroll",
+        "no": "Fjernkontroll",
+        "es": "Mando a distancia",
+        "da": "Fjernbetjening",
+        "ru": "Пульт",
+        "pl": "Pilot",
+        "ko": "리모컨",
+        "ar": "جهاز تحكم عن بعد"
+      },
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "remote_select"
+        }
+      },
+      "settings": [],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/state"
+        },
+        "press": {
+          "method": "POST",
+          "path": "/press"
+        }
+      },
+      "id": "remote"
     }
   },
   "capabilities": {
@@ -4930,6 +4984,29 @@
         "ko": "아트 모드 꺼짐",
         "ar": "تم إيقاف وضع الفن"
       }
+    },
+    "busy": {
+      "type": "boolean",
+      "title": {
+        "en": "Busy",
+        "nl": "Bezig",
+        "de": "Beschäftigt",
+        "fr": "Occupé",
+        "it": "Occupato",
+        "sv": "Upptagen",
+        "no": "Opptatt",
+        "es": "Ocupado",
+        "da": "Optaget",
+        "ru": "Занят",
+        "pl": "Zajęty",
+        "ko": "사용 중",
+        "ar": "مشغول"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "uiQuickAction": false,
+      "icon": "/assets/capabilities/busy.svg"
     },
     "off_shows_art": {
       "type": "boolean",
