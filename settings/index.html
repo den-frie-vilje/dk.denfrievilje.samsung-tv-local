@@ -1,60 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <!-- The app's Configure page: which apps get a button on each TV's remote page. -->
-  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
-  <script src="remote-apps.js"></script>
-  <style>
-    .status { min-height: 20px; margin: 0; font-size: var(--homey-font-size-small); color: var(--homey-color-text-light); }
-  </style>
-</head>
-<body>
-  <header class="homey-header">
-    <h1 class="homey-title" data-i18n="apps.title"></h1>
-    <p class="homey-subtitle" data-i18n="apps.intro"></p>
-  </header>
-
-  <form class="homey-form" id="tvs" onsubmit="return false"></form>
-  <p class="status" id="status" role="status"></p>
-
-  <script type="text/javascript">
-    function onHomeyReady(Homey) {
-      var status = document.getElementById('status');
-      function api(method, path, body) {
-        return new Promise(function (resolve, reject) {
-          Homey.api(method, path, body, function (error, result) {
-            if (error) reject(error);
-            else resolve(result);
-          });
-        });
+  <head>
+    <meta charset="utf-8" />
+    <!-- The app's Configure page: which apps get a button on each TV's remote page. -->
+    <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+    <script src="remote-apps.js"></script>
+    <style>
+      .status {
+        min-height: 20px;
+        margin: 0;
+        font-size: var(--homey-font-size-small);
+        color: var(--homey-color-text-light);
       }
-      function translate(key) { return Homey.__(key); }
+    </style>
+  </head>
+  <body>
+    <header class="homey-header">
+      <h1 class="homey-title" data-i18n="apps.title"></h1>
+      <p class="homey-subtitle" data-i18n="apps.intro"></p>
+    </header>
 
-      api('GET', '/tvs', null)
-        .then(function (tvs) {
-          status.textContent = tvs.length ? '' : Homey.__('apps.no_tvs');
-          tvs.forEach(function (tv) {
-            var fieldset = document.createElement('fieldset');
-            fieldset.className = 'homey-form-fieldset';
-            var legend = document.createElement('legend');
-            legend.className = 'homey-form-legend';
-            legend.textContent = tv.name;
-            fieldset.appendChild(legend);
-            document.getElementById('tvs').appendChild(fieldset);
-            var id = encodeURIComponent(tv.id);
-            remoteAppChooser(
-              fieldset,
-              function () { return api('GET', '/tvs/' + id + '/apps', null); },
-              function (ids) { return api('PUT', '/tvs/' + id + '/apps', { ids: ids }); },
-              translate,
-              function (address) { return api('POST', '/tvs/' + id + '/apps', { address: address }); }
-            );
+    <form class="homey-form" id="tvs" onsubmit="return false;"></form>
+    <p class="status" id="status" role="status"></p>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        var status = document.getElementById('status');
+        function api(method, path, body) {
+          return new Promise(function (resolve, reject) {
+            Homey.api(method, path, body, function (error, result) {
+              if (error) reject(error);
+              else resolve(result);
+            });
           });
-        })
-        .catch(function (error) { status.textContent = (error && error.message) || String(error); })
-        .then(function () { Homey.ready(); });
-    }
-  </script>
-</body>
+        }
+        function translate(key) {
+          return Homey.__(key);
+        }
+
+        api('GET', '/tvs', null)
+          .then(function (tvs) {
+            status.textContent = tvs.length ? '' : Homey.__('apps.no_tvs');
+            tvs.forEach(function (tv) {
+              var fieldset = document.createElement('fieldset');
+              fieldset.className = 'homey-form-fieldset';
+              var legend = document.createElement('legend');
+              legend.className = 'homey-form-legend';
+              legend.textContent = tv.name;
+              fieldset.appendChild(legend);
+              document.getElementById('tvs').appendChild(fieldset);
+              var id = encodeURIComponent(tv.id);
+              remoteAppChooser(
+                fieldset,
+                function () {
+                  return api('GET', '/tvs/' + id + '/apps', null);
+                },
+                function (ids) {
+                  return api('PUT', '/tvs/' + id + '/apps', { ids: ids });
+                },
+                translate,
+                function (address) {
+                  return api('POST', '/tvs/' + id + '/apps', { address: address });
+                },
+              );
+            });
+          })
+          .catch(function (error) {
+            status.textContent = (error && error.message) || String(error);
+          })
+          .then(function () {
+            Homey.ready();
+          });
+      }
+    </script>
+  </body>
 </html>

@@ -1,26 +1,26 @@
 {
   "permissions": {
     "title": "Homey de tv laten bedienen",
-    "tv_intro": "De tv vraagt toestemming voordat Homey hem mag bedienen. Zet de tv aan, druk op de knop hieronder en kies dan met de afstandsbediening Toestaan op de tv.",
-    "tv_button": "Vraag het aan de tv",
+    "tv_intro": "De tv vraagt toestemming voordat Homey hem mag bedienen. Zet de tv aan, kies Verbinden en kies dan met de afstandsbediening Toestaan op de tv.",
+    "tv_button": "Verbinden",
     "tv_waiting": "Kies nu Toestaan op de tv.",
-    "tv_done": "De tv staat Homey toe.",
+    "tv_done": "Homey kan de tv bedienen.",
     "ip_intro": "Deze tv kan Homey via IP Control ook de media-invoer laten kiezen en zichzelf helemaal laten uitzetten. De tv vraagt het nog een keer, en alleen terwijl hij televisie toont, geen kunst. Hij onthoudt maar één zo'n toestemming, dus een ander systeem dat IP Control gebruikt, wordt afgemeld.",
-    "ip_button": "Vraag de tv om IP Control",
+    "ip_button": "Verbinden",
     "ip_waiting": "Kies nu Toestaan op de tv.",
-    "ip_done": "De tv staat IP Control toe."
+    "ip_done": "IP Control is toegestaan."
   },
   "apps": {
     "title": "Apps op de afstandsbediening",
     "intro": "Kies de apps die een eigen knop krijgen op de pagina van de afstandsbediening.",
     "loading": "De apps van de tv worden gezocht…",
-    "none": "De tv toonde geen apps die deze app kent.",
-    "tv_off": "De tv staat uit, dus alleen de eerder gekozen apps worden getoond. Zet hem aan om al zijn apps te zien.",
-    "no_tvs": "Voeg eerst een tv toe; daarna kun je hier de apps ervan kiezen.",
+    "none": "Geen apps gevonden. Voeg er hieronder een toe.",
+    "tv_off": "Zet de tv aan om al zijn apps te zien.",
+    "no_tvs": "Voeg een tv toe om de apps ervan te kiezen.",
     "add_label": "Een andere app",
-    "add_hint": "Plak het adres van de pagina van de app bij Samsung TV-apps op samsung.com, of de id ervan. Homey vraagt de tv er dan naar.",
+    "add_hint": "Plak het adres van de pagina van de app bij Samsung TV-apps op samsung.com, of de id ervan.",
     "add_button": "Toevoegen",
-    "not_an_app": "Dat is geen adres van een app en ook geen id.",
+    "not_an_app": "Plak het adres van de pagina van een app, of de id ervan.",
     "not_installed": "Deze app is niet op de tv geïnstalleerd.",
     "add_needs_tv": "Zet de tv aan om een app toe te voegen."
   },
@@ -30,27 +30,28 @@
   },
   "pair": {
     "repair_needed": "De tv heeft Homey geen toestemming gegeven. Open dit apparaat in Homey en kies Repareren.",
-    "not_allowed": "Niemand heeft Toestaan gekozen op de tv. Druk op de knop om het opnieuw te vragen.",
-    "denied": "De tv heeft de toegang geweigerd. Verwijder Homey uit de lijst met verbonden apparaten in de tv-instellingen voor externe apparaten en vraag het dan opnieuw.",
-    "tv_not_on": "De tv staat niet aan. Zet hem aan en vraag het dan opnieuw.",
-    "no_tv_picked": "Er is geen tv gekozen. Ga terug en kies er een.",
+    "not_allowed": "Toestaan is niet gekozen op de tv. Kies Verbinden om het opnieuw te proberen.",
+    "denied": "De tv heeft de toegang geweigerd. Verwijder Homey uit de lijst met verbonden apparaten in de tv-instellingen voor externe apparaten en kies dan Verbinden.",
+    "tv_not_on": "De tv staat uit. Zet hem aan en probeer het opnieuw.",
+    "no_tv_picked": "Ga terug en kies een tv.",
     "ip_control_needs_tv_mode": "Zet de tv eerst aan en verlaat kunstmodus: de tv toont de vraag van IP Control alleen terwijl hij televisie toont."
   },
   "error": {
     "did_not_turn_on": "De tv is niet aangegaan.",
     "art_mode_not_reached": "De tv heeft kunstmodus niet omgeschakeld.",
     "ip_control_not_paired": "Voor het kiezen van een media-invoer is IP Control nodig. Open dit apparaat in Homey en kies Repareren om het toe te staan.",
-    "volume_not_applied": "De tv heeft zijn volume niet veranderd. Als het geluid naar een soundbar of receiver gaat, zet het geluid dan met de toetsen harder en zachter.",
+    "volume_not_applied": "De tv kan het volume niet instellen terwijl het geluid via een soundbar of receiver speelt. Gebruik in plaats daarvan Volume omhoog en Volume omlaag.",
     "no_artworks": "Er staan geen kunstwerken in die collectie.",
-    "no_image": "De Flow heeft deze kaart geen afbeelding gegeven.",
+    "no_image": "Voeg een afbeeldingstag toe aan deze kaart.",
     "url_not_playable": "De mediaspeler van de tv haalt alleen http- en https-adressen op. De RTSP-stream van een camera heeft een tussenschakel zoals go2rtc nodig, die hem via http aanbiedt.",
-    "app_not_opened": "De tv heeft de app niet geopend."
+    "app_not_opened": "De tv heeft de app niet geopend.",
+    "no_answer": "Dat heeft de tv niet bereikt. Probeer het opnieuw."
   },
   "art": {
     "add_photo": "Foto toevoegen",
     "adding": "Foto wordt toegevoegd…",
     "slideshow": "Kunstwerk wisselen",
-    "motion_timer": "Bewegingstimer",
+    "motion_timer": "Uit na",
     "tv_off": "Zet de tv aan om de kunst te zien.",
     "no_tv": "Kies een tv in de instellingen van de widget.",
     "out_of_date": "De kunst op de tv is gewijzigd; zo is het nu.",
@@ -58,10 +59,10 @@
     "matte": "Passe-partout",
     "matte_colour": "Kleur passe-partout",
     "filter": "Filter",
-    "colour_temperature": "Kleurtemperatuur",
+    "colour_temperature": "Kleurtoon",
     "collection": "Collectie",
     "shuffle": "Shuffle",
-    "sensitivity": "Gevoeligheid",
+    "sensitivity": "Bewegingsgevoeligheid",
     "brightness_sensor": "Helderheidssensor",
     "matte_types": {
       "none": "Geen",
@@ -128,7 +129,48 @@
     "samsung_kept": "Kunst van Samsung kan niet vanuit Homey worden verwijderd.",
     "favourite": "Favoriet",
     "choose": "Selecteren",
-    "art_silent": "De kunst van de tv reageert niet. Herstart de tv om dit op te lossen.",
-    "layout_kept": "Een lay-out blijft bij de foto."
+    "art_silent": "Kunstmodus reageert niet. Herstart de tv en probeer het opnieuw.",
+    "artwork": "Kunstwerk"
+  },
+  "message": {
+    "placeholder": "Schrijf een bericht",
+    "show": "Tonen",
+    "shown": "Nu op de tv.",
+    "tv_off": "De tv staat uit.",
+    "durations": {
+      "10": "10 seconden",
+      "30": "30 seconden",
+      "60": "1 minuut",
+      "300": "5 minuten",
+      "600": "10 minuten"
+    },
+    "wake": "Tv aanzetten",
+    "dismiss": "Verwijderen",
+    "duration": "Duur"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "Aan/uit",
+      "remote_art": "Kunst",
+      "remote_up": "Omhoog",
+      "remote_down": "Omlaag",
+      "remote_left": "Links",
+      "remote_right": "Rechts",
+      "remote_select": "OK",
+      "remote_back": "Terug",
+      "remote_home": "Home",
+      "remote_source": "Bron",
+      "volume_up": "Volume omhoog",
+      "volume_down": "Volume omlaag",
+      "volume_mute": "Gedempt volume",
+      "channel_up": "Kanaal omhoog",
+      "channel_down": "Kanaal omlaag"
+    },
+    "screen": {
+      "off": "Uit",
+      "art": "Kunst",
+      "on": "Aan"
+    },
+    "screen_label": "Scherm"
   }
 }

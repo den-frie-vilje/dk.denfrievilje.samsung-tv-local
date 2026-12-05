@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import Homey from 'homey';
 
+import { plainError } from '../../lib/errors.mts';
 import { actions, autocompletes, conditions } from '../../lib/flows.mts';
 import { featuresFromInfo, SamsungTv } from '../../lib/SamsungTv.mts';
 import type { Features, TvApp } from '../../lib/SamsungTv.mts';
@@ -12,7 +13,7 @@ import {
   remoteAppButtons,
   TvController,
 } from '../../lib/TvController.mts';
-import type TvDevice from './device.mts';
+import TvDevice from './device.mts';
 
 interface CardArguments {
   readonly device: TvDevice;
@@ -24,22 +25,24 @@ interface ManifestCard {
   readonly args?: readonly { readonly name: string; readonly type: string }[];
 }
 
-/**
- *
- */
+/** Samsung TVs: finds them on the network, adds them with the TV's permission, and runs their Flow cards. */
 export default class TvDriver extends Homey.Driver {
-  /**
-   *
-   */
+  /** Runs each Flow card through its handler, and fills its autocomplete lists. */
   override async onInit(): Promise<void> {
     const { flow } = this.homey;
+    // a card that fails says so in words a person reads, not in the TV's own
+    const plainly = (error: unknown): never => {
+      throw plainError(error, (key) => this.homey.__(key));
+    };
     for (const [id, run] of Object.entries(actions)) {
-      flow.getActionCard(id).registerRunListener((args: CardArguments) => run(args.device, args));
+      flow
+        .getActionCard(id)
+        .registerRunListener((args: CardArguments) => run(args.device, args).catch(plainly));
     }
     for (const [id, test] of Object.entries(conditions)) {
       flow
         .getConditionCard(id)
-        .registerRunListener((args: CardArguments) => test(args.device, args));
+        .registerRunListener((args: CardArguments) => test(args.device, args).catch(plainly));
     }
     // the composed manifest knows which cards carry which autocomplete arguments
     const manifest = this.homey.manifest.flow as
@@ -119,9 +122,9 @@ export default class TvDriver extends Homey.Driver {
       if (!controller) throw new Error(translate('pair.no_tv_picked'));
       return controller.remoteAppChoice();
     });
-    session.setHandler('add_remote_app', async (address: string) => {
+    session.setHandler('add_remote_app', async (address: unknown) => {
       if (!controller) throw new Error(translate('pair.no_tv_picked'));
-      return controller.addApp(String(address));
+      return controller.addApp(typeof address === 'string' ? address : '');
     });
     session.setHandler('set_remote_apps', async (ids: string[]) => {
       if (candidate && controller)
@@ -131,7 +134,8 @@ export default class TvDriver extends Homey.Driver {
 
   /** Repair: the same permission screen, for a TV that is already a Homey device. */
   override async onRepair(session: Homey.Driver.PairSession, device: Homey.Device): Promise<void> {
-    const tv = device as TvDevice;
+    if (!(device instanceof TvDevice)) throw new Error('Not a Samsung TV.');
+    const tv = device;
     registerPermissionHandlers(session, 'repair', async () => {
       await tv.adoptDetectedCapabilities();
       return { controller: tv.controller, device: null };

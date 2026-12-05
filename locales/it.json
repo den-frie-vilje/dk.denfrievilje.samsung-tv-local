@@ -1,26 +1,26 @@
 {
   "permissions": {
     "title": "Consenti a Homey di controllare la TV",
-    "tv_intro": "La TV chiede conferma prima di consentire a Homey di controllarla. Accendi la TV, premi il pulsante qui sotto, poi scegli Consenti sulla TV con il telecomando.",
-    "tv_button": "Chiedi alla TV",
+    "tv_intro": "La TV chiede conferma prima di consentire a Homey di controllarla. Accendi la TV, scegli Connetti, poi scegli Consenti sulla TV con il telecomando.",
+    "tv_button": "Connetti",
     "tv_waiting": "Ora scegli Consenti sulla TV.",
-    "tv_done": "La TV consente a Homey di controllarla.",
+    "tv_done": "Homey può controllare la TV.",
     "ip_intro": "Questa TV può anche consentire a Homey di selezionare l'ingresso multimediale e di spegnerla del tutto, tramite IP Control. La TV lo chiede ancora una volta, e solo mentre mostra la televisione, non l'arte. Conserva una sola autorizzazione di questo tipo, quindi un altro controller che usa IP Control viene disconnesso.",
-    "ip_button": "Chiedi IP Control alla TV",
+    "ip_button": "Connetti",
     "ip_waiting": "Ora scegli Consenti sulla TV.",
-    "ip_done": "La TV consente IP Control."
+    "ip_done": "IP Control è consentito."
   },
   "apps": {
     "title": "App sul telecomando",
     "intro": "Scegli le app che avranno un pulsante dedicato nella pagina del telecomando.",
     "loading": "Ricerca delle app della TV…",
-    "none": "La TV non ha mostrato app note a questa app.",
-    "tv_off": "La TV è spenta, quindi sono elencate solo le app scelte in precedenza. Accendila per vedere tutte le sue app.",
-    "no_tvs": "Aggiungi prima una TV; poi potrai scegliere qui le sue app.",
+    "none": "Nessuna app trovata. Aggiungine una qui sotto.",
+    "tv_off": "Accendi la TV per vedere tutte le sue app.",
+    "no_tvs": "Aggiungi una TV per sceglierne le app.",
     "add_label": "Un'altra app",
-    "add_hint": "Incolla l'indirizzo della pagina dell'app in Samsung TV Apps su samsung.com, o il suo ID. Homey la chiede poi alla TV.",
+    "add_hint": "Incolla l'indirizzo della pagina dell'app in Samsung TV Apps su samsung.com, o il suo ID.",
     "add_button": "Aggiungi",
-    "not_an_app": "Non è l'indirizzo di un'app né il suo ID.",
+    "not_an_app": "Incolla l'indirizzo della pagina di un'app, o il suo ID.",
     "not_installed": "Questa app non è installata sulla TV.",
     "add_needs_tv": "Accendi la TV per aggiungere un'app."
   },
@@ -30,27 +30,28 @@
   },
   "pair": {
     "repair_needed": "La TV non ha dato l'autorizzazione a Homey. Apri questo dispositivo in Homey e scegli Ripara.",
-    "not_allowed": "Nessuno ha scelto Consenti sulla TV. Premi il pulsante per chiedere di nuovo.",
-    "denied": "La TV ha negato l'accesso. Rimuovi Homey dall'elenco dei dispositivi collegati nelle impostazioni della TV per i dispositivi esterni, poi chiedi di nuovo.",
-    "tv_not_on": "La TV non è accesa. Accendila, poi chiedi di nuovo.",
-    "no_tv_picked": "Non è stata scelta nessuna TV. Torna indietro e scegline una.",
+    "not_allowed": "Consenti non è stato scelto sulla TV. Scegli Connetti per riprovare.",
+    "denied": "La TV ha negato l'accesso. Rimuovi Homey dall'elenco dei dispositivi collegati nelle impostazioni della TV per i dispositivi esterni, poi scegli Connetti.",
+    "tv_not_on": "La TV è spenta. Accendila e riprova.",
+    "no_tv_picked": "Torna indietro e scegli una TV.",
     "ip_control_needs_tv_mode": "Prima accendi la TV ed esci dalla modalità arte: la TV mostra la richiesta di IP Control solo mentre mostra la televisione."
   },
   "error": {
     "did_not_turn_on": "La TV non si è accesa.",
     "art_mode_not_reached": "La TV non ha cambiato la modalità arte.",
     "ip_control_not_paired": "Per selezionare l'ingresso multimediale serve IP Control. Apri questo dispositivo in Homey e scegli Ripara per consentirlo.",
-    "volume_not_applied": "La TV ha mantenuto il volume. Quando l'audio va a una soundbar o a un ricevitore AV, usa invece i tasti per alzare e abbassare il volume.",
+    "volume_not_applied": "La TV non può impostare il volume mentre l'audio passa da una soundbar o da un ricevitore AV. Usa invece Volume alzato e Volume abbassato.",
     "no_artworks": "In quella raccolta non ci sono opere d'arte.",
-    "no_image": "Il Flow non ha fornito un'immagine a questa scheda.",
+    "no_image": "Aggiungi un tag immagine a questa scheda.",
     "url_not_playable": "Il lettore multimediale della TV apre solo indirizzi http e https. Lo stream RTSP di una telecamera richiede un intermediario come go2rtc che lo renda disponibile via http.",
-    "app_not_opened": "La TV non ha aperto l'app."
+    "app_not_opened": "La TV non ha aperto l'app.",
+    "no_answer": "La richiesta non ha raggiunto la TV. Riprova."
   },
   "art": {
     "add_photo": "Aggiungi foto",
     "adding": "Aggiunta della foto…",
     "slideshow": "Cambia opera",
-    "motion_timer": "Timer di movimento",
+    "motion_timer": "Spegni dopo",
     "tv_off": "Accendi la TV per vedere le sue opere.",
     "no_tv": "Scegli una TV nelle impostazioni del widget.",
     "out_of_date": "L'arte sulla TV è cambiata; ecco com'è ora.",
@@ -58,10 +59,10 @@
     "matte": "Passe-partout",
     "matte_colour": "Colore del passe-partout",
     "filter": "Filtro",
-    "colour_temperature": "Temperatura colore",
+    "colour_temperature": "Tonalità colore",
     "collection": "Raccolta",
     "shuffle": "Ordine casuale",
-    "sensitivity": "Sensibilità",
+    "sensitivity": "Sensibilità al movimento",
     "brightness_sensor": "Sensore di luminosità",
     "matte_types": {
       "none": "Nessuno",
@@ -128,7 +129,48 @@
     "samsung_kept": "L'arte di Samsung non può essere eliminata da Homey.",
     "favourite": "Aggiungi ai preferiti",
     "choose": "Seleziona",
-    "art_silent": "L'arte della TV non risponde. Riavviare la TV la ripristina.",
-    "layout_kept": "Un layout resta con la sua foto."
+    "art_silent": "La modalità arte non risponde. Riavvia la TV e riprova.",
+    "artwork": "Opera"
+  },
+  "message": {
+    "placeholder": "Scrivi un messaggio",
+    "show": "Mostra",
+    "shown": "Ora sulla TV.",
+    "tv_off": "La TV è spenta.",
+    "durations": {
+      "10": "10 secondi",
+      "30": "30 secondi",
+      "60": "1 minuto",
+      "300": "5 minuti",
+      "600": "10 minuti"
+    },
+    "wake": "Accendi la TV",
+    "dismiss": "Rimuovi",
+    "duration": "Durata"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "Accendi/spegni",
+      "remote_art": "Arte",
+      "remote_up": "Su",
+      "remote_down": "Giù",
+      "remote_left": "Sinistra",
+      "remote_right": "Destra",
+      "remote_select": "OK",
+      "remote_back": "Indietro",
+      "remote_home": "Home",
+      "remote_source": "Sorgente",
+      "volume_up": "Volume alzato",
+      "volume_down": "Volume abbassato",
+      "volume_mute": "Volume disattivato",
+      "channel_up": "Canale verso l'alto",
+      "channel_down": "Canale verso il basso"
+    },
+    "screen": {
+      "off": "Spento",
+      "art": "Arte",
+      "on": "Acceso"
+    },
+    "screen_label": "Schermo"
   }
 }

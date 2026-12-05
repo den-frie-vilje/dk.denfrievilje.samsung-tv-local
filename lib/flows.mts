@@ -36,11 +36,21 @@ const APP_LIST_LIFETIME = 5 * 60_000;
 const ARTWORK_LIST_LIFETIME = 30_000;
 
 const appLists = new WeakMap<SamsungTv, { readonly at: number; readonly apps: Promise<TvApp[]> }>();
-const artworkListCache = new WeakMap<SamsungTv, { readonly at: number; readonly artworks: Promise<Artwork[]> }>();
+const artworkListCache = new WeakMap<
+  SamsungTv,
+  { readonly at: number; readonly artworks: Promise<Artwork[]> }
+>();
 
-const text = (args: Arguments, name: string) => String(args[name] ?? '');
+// a card's text and number arguments; an argument of another kind is no text
+const text = (args: Arguments, name: string) => {
+  const value = args[name];
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+};
 const chosen = (args: Arguments, name: string) => args[name] as AutocompleteItem;
-const matte = (args: Arguments) => (args['matte_type'] === 'none' ? 'none' : `${text(args, 'matte_type')}_${text(args, 'matte_colour')}`);
+const matte = (args: Arguments) =>
+  args['matte_type'] === 'none'
+    ? 'none'
+    : `${text(args, 'matte_type')}_${text(args, 'matte_colour')}`;
 
 /** Asks the TV, as its slideshow or remote may have changed the artwork since Homey last heard. */
 async function artworkOnShow({ tv, controller }: FlowContext): Promise<string> {
@@ -60,14 +70,19 @@ async function imageBytes(image: Homey.Image): Promise<{ bytes: Buffer; fileType
   const stream = await image.getStream();
   const chunks: Buffer[] = [];
   for await (const chunk of stream) chunks.push(Buffer.from(chunk));
-  return { bytes: Buffer.concat(chunks), fileType: stream.contentType === 'image/png' ? 'png' : 'jpg' };
+  return {
+    bytes: Buffer.concat(chunks),
+    fileType: stream.contentType === 'image/png' ? 'png' : 'jpg',
+  };
 }
 
 /** My photos and favourites, read side by side and kept briefly, as autocomplete asks on every keystroke. */
 function artworkLists(tv: SamsungTv): Promise<Artwork[]> {
   const listed = artworkListCache.get(tv);
   if (listed && Date.now() - listed.at < ARTWORK_LIST_LIFETIME) return listed.artworks;
-  const artworks = Promise.all([tv.artworks(MY_PHOTOS), tv.artworks(FAVOURITES)]).then((lists) => lists.flat());
+  const artworks = Promise.all([tv.artworks(MY_PHOTOS), tv.artworks(FAVOURITES)]).then((lists) =>
+    lists.flat(),
+  );
   artworkListCache.set(tv, { at: Date.now(), artworks });
   artworks.catch(() => artworkListCache.delete(tv));
   return artworks;
@@ -79,15 +94,20 @@ function installedApps(tv: SamsungTv): Promise<TvApp[]> {
   const apps = tv.apps();
   appLists.set(tv, { at: Date.now(), apps });
   // an empty list means the TV did not answer; ask again next time
-  apps.then((list) => list.length === 0 && appLists.delete(tv), () => appLists.delete(tv));
+  apps.then(
+    (list) => list.length === 0 && appLists.delete(tv),
+    () => appLists.delete(tv),
+  );
   return apps;
 }
 
+/** The Flow cards' actions by card id: what each does with the device and the card's arguments. */
 export const actions: Readonly<Record<string, FlowAction>> = {
   send_key: ({ tv }, args) => tv.key(text(args, 'key')),
   send_keys: ({ tv }, args) => tv.keys(text(args, 'keys')),
   send_text: ({ tv }, args) => tv.text(text(args, 'text')),
-  launch_app: ({ controller }, args) => controller.launchApp({ id: chosen(args, 'app').id, type: chosen(args, 'app').type ?? 2 }),
+  launch_app: ({ controller }, args) =>
+    controller.launchApp({ id: chosen(args, 'app').id, type: chosen(args, 'app').type ?? 2 }),
   close_app: ({ tv }, args) => tv.closeApp(chosen(args, 'app').id),
   open_url: ({ controller }, args) => controller.openUrl(text(args, 'url')),
 
@@ -101,7 +121,11 @@ export const actions: Readonly<Record<string, FlowAction>> = {
 
   async show_message({ controller }, args) {
     const seconds = Number(args['seconds']);
-    await controller.showMessage(text(args, 'text'), Math.min(Math.max(Number.isFinite(seconds) ? seconds : 10, 3), 600), args['wake'] === true);
+    await controller.showMessage(
+      text(args, 'text'),
+      Math.min(Math.max(Number.isFinite(seconds) ? seconds : 10, 3), 600),
+      args['wake'] === true,
+    );
   },
 
   async hide_message({ controller }) {
@@ -127,9 +151,10 @@ export const actions: Readonly<Record<string, FlowAction>> = {
     const step = { next: 1, previous: -1 }[text(args, 'direction')];
     // an artwork from another category is on show: next starts at the first, previous at the last
     const from = onShow >= 0 || step !== -1 ? onShow : 0;
-    const next = step === undefined
-      ? others[Math.floor(context.random() * others.length)] ?? artworks[0]
-      : artworks[(from + step + artworks.length) % artworks.length];
+    const next =
+      step === undefined
+        ? (others[Math.floor(context.random() * others.length)] ?? artworks[0])
+        : artworks[(from + step + artworks.length) % artworks.length];
     if (!next) throw new Error(context.controller.translate('error.no_artworks'));
     await context.tv.selectArtwork(next.content_id);
   },
@@ -142,20 +167,28 @@ export const actions: Readonly<Record<string, FlowAction>> = {
     if (args['show'] === true) await context.tv.selectArtwork(contentId);
   },
 
-  set_matte: async (context, args) => context.tv.setMatte(await artworkOnShow(context), matte(args)),
-  set_photo_filter: async (context, args) => context.tv.setPhotoFilter(await artworkOnShow(context), text(args, 'filter')),
-  set_favourite: async (context, args) => context.tv.setFavourite(await artworkOnShow(context), args['favourite'] === 'on'),
+  set_matte: async (context, args) =>
+    context.tv.setMatte(await artworkOnShow(context), matte(args)),
+  set_photo_filter: async (context, args) =>
+    context.tv.setPhotoFilter(await artworkOnShow(context), text(args, 'filter')),
+  set_favourite: async (context, args) =>
+    context.tv.setFavourite(await artworkOnShow(context), args['favourite'] === 'on'),
 
-  set_art_brightness: ({ controller }, args) => controller.setArtBrightness(Number(args['brightness'])),
+  set_art_brightness: ({ controller }, args) =>
+    controller.setArtBrightness(Number(args['brightness'])),
   set_art_colour_temperature: artSetting('color_temperature', 'colour_temperature'),
   set_motion_timer: artSetting('motion_timer', 'minutes'),
   set_motion_sensitivity: artSetting('motion_sensitivity', 'sensitivity'),
   set_brightness_sensor: artSetting('brightness_sensor_setting', 'enabled'),
-  set_slideshow: ({ tv }, args) => tv.setSlideshow({
-    minutes: Number(args['minutes']), category: text(args, 'category'), shuffle: args['shuffle'] === true,
-  }),
+  set_slideshow: ({ tv }, args) =>
+    tv.setSlideshow({
+      minutes: Number(args['minutes']),
+      category: text(args, 'category'),
+      shuffle: args['shuffle'] === true,
+    }),
 };
 
+/** The Flow cards' conditions by card id: whether each holds for the device and the card's arguments. */
 export const conditions: Readonly<Record<string, FlowCondition>> = {
   app_is_running: ({ tv }, args) => tv.appRunning(chosen(args, 'app').id),
   power_state_is: async ({ controller }, args) => controller.state === args['state'],
@@ -174,8 +207,16 @@ export const autocompletes: Readonly<Record<string, Autocomplete>> = {
   /** The person's own uploads, the only art a Flow may delete. */
   async photo({ tv }, query) {
     const artworks = await tv.artworks(null);
-    return [...new Set(artworks.filter((artwork) => isOwnUpload(artwork.content_id) && artwork.image_date !== MESSAGE_IMAGE_DATE)
-      .map((artwork) => artwork.content_id))]
+    return [
+      ...new Set(
+        artworks
+          .filter(
+            (artwork) =>
+              isOwnUpload(artwork.content_id) && artwork.image_date !== MESSAGE_IMAGE_DATE,
+          )
+          .map((artwork) => artwork.content_id),
+      ),
+    ]
       .filter((id) => id.toLowerCase().includes(query.toLowerCase()))
       .map((id) => ({ name: id, id }));
   },
@@ -183,11 +224,16 @@ export const autocompletes: Readonly<Record<string, Autocomplete>> = {
   async artwork({ tv }, query) {
     const artworks = await artworkLists(tv);
     return artworks
-      .filter((artwork, index) => artworks.findIndex((other) => other.content_id === artwork.content_id) === index)
+      .filter(
+        (artwork, index) =>
+          artworks.findIndex((other) => other.content_id === artwork.content_id) === index,
+      )
       .filter((artwork) => artwork.content_id.toLowerCase().includes(query.toLowerCase()))
       .map((artwork) => ({
         name: artwork.content_id,
-        description: [artwork.width && `${artwork.width} × ${artwork.height}`, artwork.image_date].filter(Boolean).join(', '),
+        description: [artwork.width && `${artwork.width} × ${artwork.height}`, artwork.image_date]
+          .filter(Boolean)
+          .join(', '),
         id: artwork.content_id,
       }));
   },

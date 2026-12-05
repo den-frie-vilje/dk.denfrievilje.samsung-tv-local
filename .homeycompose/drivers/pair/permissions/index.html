@@ -2,9 +2,18 @@
      Styled with Homey's style library: apps.developer.homey.app/advanced/custom-views/html-and-css-styling -->
 <style>
   /* Homey's buttons set their own display, which the hidden attribute must still win over */
-  [hidden] { display: none !important; }
-  .intro { margin: 0 0 var(--homey-su-2); }
-  .status { min-height: 20px; margin: var(--homey-su-1) 0 0; font-size: var(--homey-font-size-small); color: var(--homey-color-text-light); }
+  [hidden] {
+    display: none !important;
+  }
+  .intro {
+    margin: 0 0 var(--homey-su-2);
+  }
+  .status {
+    min-height: 20px;
+    margin: var(--homey-su-1) 0 0;
+    font-size: var(--homey-font-size-small);
+    color: var(--homey-color-text-light);
+  }
 </style>
 
 <header class="homey-header">
@@ -14,7 +23,12 @@
 <div class="homey-form-group">
   <div id="tv-ask">
     <p class="intro" data-i18n="permissions.tv_intro"></p>
-    <button class="homey-button-primary-full" id="tv-button" type="button" data-i18n="permissions.tv_button"></button>
+    <button
+      class="homey-button-primary-full"
+      id="tv-button"
+      type="button"
+      data-i18n="permissions.tv_button"
+    ></button>
   </div>
   <p class="status" id="tv-status" role="status"></p>
 </div>
@@ -22,7 +36,12 @@
 <div class="homey-form-group" id="ip" hidden>
   <div id="ip-ask">
     <p class="intro" data-i18n="permissions.ip_intro"></p>
-    <button class="homey-button-secondary-shadow-full" id="ip-button" type="button" data-i18n="permissions.ip_button"></button>
+    <button
+      class="homey-button-secondary-shadow-full"
+      id="ip-button"
+      type="button"
+      data-i18n="permissions.ip_button"
+    ></button>
   </div>
   <p class="status" id="ip-status" role="status"></p>
 </div>
@@ -31,7 +50,9 @@
 
 <script type="application/javascript">
   (function () {
-    var element = function (id) { return document.getElementById(id); };
+    var element = function (id) {
+      return document.getElementById(id);
+    };
     var state = null;
 
     function render(next) {
@@ -41,8 +62,10 @@
       if (pairing.paired) element('tv-status').textContent = Homey.__('permissions.tv_done');
       element('ip').hidden = !pairing.paired || pairing.ipControl === 'unsupported';
       element('ip-ask').hidden = pairing.ipControl === 'paired';
-      if (pairing.ipControl === 'paired') element('ip-status').textContent = Homey.__('permissions.ip_done');
-      element('finish').textContent = next.mode === 'repair' ? Homey.__('buttons.done') : Homey.__('buttons.next');
+      if (pairing.ipControl === 'paired')
+        element('ip-status').textContent = Homey.__('permissions.ip_done');
+      element('finish').textContent =
+        next.mode === 'repair' ? Homey.__('buttons.done') : Homey.__('buttons.next');
       element('finish').hidden = !pairing.paired;
     }
 
@@ -54,15 +77,35 @@
       status.textContent = Homey.__(waiting);
       request()
         .then(render)
-        .catch(function (error) { status.textContent = (error && error.message) || String(error); })
-        .then(function () { button.classList.remove(busy); });
+        .catch(function (error) {
+          status.textContent = (error && error.message) || String(error);
+        })
+        .then(function () {
+          button.classList.remove(busy);
+        });
     }
 
     element('tv-button').addEventListener('click', function () {
-      ask(element('tv-button'), 'is-loading', element('tv-status'), 'permissions.tv_waiting', function () { return Homey.emit('allow_tv'); });
+      ask(
+        element('tv-button'),
+        'is-loading',
+        element('tv-status'),
+        'permissions.tv_waiting',
+        function () {
+          return Homey.emit('allow_tv');
+        },
+      );
     });
     element('ip-button').addEventListener('click', function () {
-      ask(element('ip-button'), 'is-disabled', element('ip-status'), 'permissions.ip_waiting', function () { return Homey.emit('allow_ip_control'); });
+      ask(
+        element('ip-button'),
+        'is-disabled',
+        element('ip-status'),
+        'permissions.ip_waiting',
+        function () {
+          return Homey.emit('allow_ip_control');
+        },
+      );
     });
     element('finish').addEventListener('click', function () {
       if (state.mode === 'repair') Homey.done();
@@ -71,6 +114,8 @@
 
     Homey.emit('permissions_status')
       .then(render)
-      .catch(function (error) { element('tv-status').textContent = (error && error.message) || String(error); });
+      .catch(function (error) {
+        element('tv-status').textContent = (error && error.message) || String(error);
+      });
   })();
 </script>

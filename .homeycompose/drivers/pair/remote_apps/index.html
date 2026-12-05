@@ -1,6 +1,11 @@
 <!-- The apps that get a button on the remote page, chosen when adding a TV; the app's Configure page shows the same chooser. -->
 <style>
-  .status { min-height: 20px; margin: 0; font-size: var(--homey-font-size-small); color: var(--homey-color-text-light); }
+  .status {
+    min-height: 20px;
+    margin: 0;
+    font-size: var(--homey-font-size-small);
+    color: var(--homey-color-text-light);
+  }
 </style>
 
 <header class="homey-header">
@@ -8,7 +13,7 @@
   <p class="homey-subtitle" data-i18n="apps.intro"></p>
 </header>
 
-<form class="homey-form" id="apps" onsubmit="return false"></form>
+<form class="homey-form" id="apps" onsubmit="return false;"></form>
 
 <button class="homey-button-primary-full" id="next" type="button" data-i18n="buttons.next"></button>
 
@@ -23,10 +28,18 @@
     script.onload = function () {
       chooser = remoteAppChooser(
         document.getElementById('apps'),
-        function () { return Homey.emit('remote_apps'); },
-        function (ids) { return Homey.emit('set_remote_apps', ids); },
-        function (key) { return Homey.__(key); },
-        function (address) { return Homey.emit('add_remote_app', address); }
+        function () {
+          return Homey.emit('remote_apps');
+        },
+        function (ids) {
+          return Homey.emit('set_remote_apps', ids);
+        },
+        function (key) {
+          return Homey.__(key);
+        },
+        function (address) {
+          return Homey.emit('add_remote_app', address);
+        },
       );
     };
     document.head.appendChild(script);
@@ -34,10 +47,18 @@
     document.getElementById('next').addEventListener('click', function () {
       // the add_devices view adds what its view store holds: the TV with its permissions and app buttons
       (chooser ? chooser.saved() : Promise.resolve())
-        .then(function () { return Homey.emit('permissions_status'); })
-        .then(function (state) { return Homey.setViewStoreValue('add_devices', 'devices', [state.device]); })
-        .then(function () { Homey.nextView(); })
-        .catch(function (error) { Homey.alert((error && error.message) || String(error), 'error'); });
+        .then(function () {
+          return Homey.emit('permissions_status');
+        })
+        .then(function (state) {
+          return Homey.setViewStoreValue('add_devices', 'devices', [state.device]);
+        })
+        .then(function () {
+          Homey.nextView();
+        })
+        .catch(function (error) {
+          Homey.alert((error && error.message) || String(error), 'error');
+        });
     });
   })();
 </script>

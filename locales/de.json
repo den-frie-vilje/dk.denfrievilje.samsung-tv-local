@@ -1,26 +1,26 @@
 {
   "permissions": {
     "title": "Homey den TV steuern lassen",
-    "tv_intro": "Der TV fragt, bevor er sich von Homey steuern lässt. Schalten Sie den TV ein, tippen Sie auf die Schaltfläche unten, und wählen Sie dann mit der Fernbedienung auf dem TV Zulassen.",
-    "tv_button": "TV fragen",
+    "tv_intro": "Der TV fragt, bevor er sich von Homey steuern lässt. Schalten Sie den TV ein, wählen Sie Verbinden, und wählen Sie dann mit der Fernbedienung auf dem TV Zulassen.",
+    "tv_button": "Verbinden",
     "tv_waiting": "Wählen Sie jetzt auf dem TV Zulassen.",
-    "tv_done": "Der TV lässt Homey zu.",
+    "tv_done": "Homey kann den TV steuern.",
     "ip_intro": "Dieser TV kann Homey über IP Control außerdem den Medieneingang wählen und sich ganz ausschalten lassen. Der TV fragt noch einmal, und nur, während er Fernsehen zeigt, keine Kunst. Er speichert nur eine solche Berechtigung, daher wird eine andere Steuerung, die IP Control nutzt, abgemeldet.",
-    "ip_button": "TV um IP Control bitten",
+    "ip_button": "Verbinden",
     "ip_waiting": "Wählen Sie jetzt auf dem TV Zulassen.",
-    "ip_done": "Der TV lässt IP Control zu."
+    "ip_done": "IP Control ist zugelassen."
   },
   "apps": {
     "title": "Apps auf der Fernbedienung",
     "intro": "Wählen Sie die Apps, die auf der Fernbedienungsseite eine eigene Taste erhalten.",
     "loading": "Die Apps des TV werden gesucht…",
-    "none": "Der TV zeigte keine Apps, die diese App kennt.",
-    "tv_off": "Der TV ist aus, daher werden nur die zuvor gewählten Apps angezeigt. Schalten Sie ihn ein, um alle seine Apps zu sehen.",
-    "no_tvs": "Fügen Sie zuerst einen TV hinzu; danach können Sie hier seine Apps wählen.",
+    "none": "Keine Apps gefunden. Fügen Sie unten eine hinzu.",
+    "tv_off": "Schalten Sie den TV ein, um alle seine Apps zu sehen.",
+    "no_tvs": "Fügen Sie einen TV hinzu, um seine Apps zu wählen.",
     "add_label": "Eine andere App",
-    "add_hint": "Füge die Adresse der App-Seite unter Samsung TV-Apps auf samsung.com ein oder ihre ID. Homey fragt dann den TV danach.",
+    "add_hint": "Fügen Sie die Adresse der App-Seite unter Samsung TV-Apps auf samsung.com ein oder ihre ID.",
     "add_button": "Hinzufügen",
-    "not_an_app": "Das ist weder die Adresse einer App noch ihre ID.",
+    "not_an_app": "Fügen Sie die Adresse der Seite einer App ein oder ihre ID.",
     "not_installed": "Diese App ist auf dem TV nicht installiert.",
     "add_needs_tv": "Schalte den TV ein, um eine App hinzuzufügen."
   },
@@ -30,27 +30,28 @@
   },
   "pair": {
     "repair_needed": "Der TV hat Homey keine Berechtigung erteilt. Öffnen Sie dieses Gerät in Homey, und wählen Sie Reparieren.",
-    "not_allowed": "Niemand hat auf dem TV Zulassen gewählt. Tippen Sie auf die Schaltfläche, um erneut zu fragen.",
-    "denied": "Der TV hat den Zugriff verweigert. Entfernen Sie Homey in den TV-Einstellungen für externe Geräte aus der Liste der verbundenen Geräte, und fragen Sie dann erneut.",
-    "tv_not_on": "Der TV ist nicht eingeschaltet. Schalten Sie ihn ein, und fragen Sie dann erneut.",
-    "no_tv_picked": "Es wurde kein TV ausgewählt. Gehen Sie zurück, und wählen Sie einen aus.",
+    "not_allowed": "Auf dem TV wurde nicht Zulassen gewählt. Wählen Sie Verbinden, um es erneut zu versuchen.",
+    "denied": "Der TV hat den Zugriff verweigert. Entfernen Sie Homey in den TV-Einstellungen für externe Geräte aus der Liste der verbundenen Geräte, und wählen Sie dann Verbinden.",
+    "tv_not_on": "Der TV ist aus. Schalten Sie ihn ein, und versuchen Sie es erneut.",
+    "no_tv_picked": "Gehen Sie zurück, und wählen Sie einen TV.",
     "ip_control_needs_tv_mode": "Schalten Sie den TV zuerst ein, und verlassen Sie den Kunstmodus: Der TV zeigt die Abfrage für IP Control nur, während er Fernsehen zeigt."
   },
   "error": {
     "did_not_turn_on": "Der TV hat sich nicht eingeschaltet.",
     "art_mode_not_reached": "Der TV hat den Kunstmodus nicht umgeschaltet.",
     "ip_control_not_paired": "Zum Auswählen eines Medieneingangs ist IP Control nötig. Öffnen Sie dieses Gerät in Homey, und wählen Sie Reparieren, um es zuzulassen.",
-    "volume_not_applied": "Der TV hat seine Lautstärke behalten. Wenn sein Ton über eine Soundbar oder einen Receiver läuft, drehen Sie die Lautstärke stattdessen mit den Tasten hoch und runter.",
+    "volume_not_applied": "Der TV kann die Lautstärke nicht einstellen, während der Ton über eine Soundbar oder einen Receiver läuft. Verwenden Sie stattdessen Lautstärke hoch und Lautstärke runter.",
     "no_artworks": "In dieser Sammlung gibt es keine Kunstwerke.",
-    "no_image": "Der Flow hat dieser Karte kein Bild übergeben.",
+    "no_image": "Fügen Sie dieser Karte ein Bild-Tag hinzu.",
     "url_not_playable": "Der Media Player des TVs ruft nur http- und https-Adressen ab. Der RTSP-Stream einer Kamera braucht eine Zwischenstation wie go2rtc, die ihn über http bereitstellt.",
-    "app_not_opened": "Der TV hat die App nicht geöffnet."
+    "app_not_opened": "Der TV hat die App nicht geöffnet.",
+    "no_answer": "Das hat den TV nicht erreicht. Versuchen Sie es erneut."
   },
   "art": {
     "add_photo": "Foto hinzufügen",
     "adding": "Foto wird hinzugefügt…",
     "slideshow": "Kunstwerk wechseln",
-    "motion_timer": "Bewegungstimer",
+    "motion_timer": "Aus nach",
     "tv_off": "Schalten Sie den TV ein, um seine Kunst zu sehen.",
     "no_tv": "Wählen Sie einen TV in den Einstellungen des Widgets.",
     "out_of_date": "Die Kunst auf dem TV hat sich geändert; so ist es jetzt.",
@@ -58,10 +59,10 @@
     "matte": "Passepartout",
     "matte_colour": "Passepartoutfarbe",
     "filter": "Filter",
-    "colour_temperature": "Farbtemperatur",
+    "colour_temperature": "Farbton",
     "collection": "Sammlung",
     "shuffle": "Zufallswiedergabe",
-    "sensitivity": "Empfindlichkeit",
+    "sensitivity": "Bewegungsempfindlichkeit",
     "brightness_sensor": "Helligkeitssensor",
     "matte_types": {
       "none": "Ohne",
@@ -128,7 +129,48 @@
     "samsung_kept": "Kunst von Samsung kann nicht über Homey gelöscht werden.",
     "favourite": "Favorit",
     "choose": "Auswählen",
-    "art_silent": "Die Kunst des TV antwortet nicht. Ein Neustart des TV behebt das.",
-    "layout_kept": "Ein Layout bleibt beim Foto."
+    "art_silent": "Der Kunstmodus antwortet nicht. Starten Sie den TV neu, und versuchen Sie es erneut.",
+    "artwork": "Kunstwerk"
+  },
+  "message": {
+    "placeholder": "Nachricht schreiben",
+    "show": "Zeigen",
+    "shown": "Jetzt auf dem TV.",
+    "tv_off": "Der TV ist aus.",
+    "durations": {
+      "10": "10 Sekunden",
+      "30": "30 Sekunden",
+      "60": "1 Minute",
+      "300": "5 Minuten",
+      "600": "10 Minuten"
+    },
+    "wake": "TV einschalten",
+    "dismiss": "Entfernen",
+    "duration": "Dauer"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "Ein/Aus",
+      "remote_art": "Kunst",
+      "remote_up": "Nach oben",
+      "remote_down": "Nach unten",
+      "remote_left": "Nach links",
+      "remote_right": "Nach rechts",
+      "remote_select": "OK",
+      "remote_back": "Zurück",
+      "remote_home": "Home",
+      "remote_source": "Quelle",
+      "volume_up": "Lautstärke hoch",
+      "volume_down": "Lautstärke runter",
+      "volume_mute": "Lautstärke stumm",
+      "channel_up": "Kanal hoch",
+      "channel_down": "Kanal runter"
+    },
+    "screen": {
+      "off": "Aus",
+      "art": "Kunst",
+      "on": "An"
+    },
+    "screen_label": "Bildschirm"
   }
 }

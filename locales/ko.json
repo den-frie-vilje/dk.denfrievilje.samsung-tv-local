@@ -1,26 +1,26 @@
 {
   "permissions": {
     "title": "Homey가 TV를 제어하도록 허용",
-    "tv_intro": "TV는 Homey에 제어를 허용하기 전에 먼저 물어봐요. TV를 켜고 아래 버튼을 누른 다음, 리모컨으로 TV에서 허용을 선택하세요.",
-    "tv_button": "TV에 요청하기",
+    "tv_intro": "TV는 Homey에 제어를 허용하기 전에 먼저 물어봐요. TV를 켜고 연결을 선택한 다음, 리모컨으로 TV에서 허용을 선택하세요.",
+    "tv_button": "연결",
     "tv_waiting": "지금 TV에서 허용을 선택하세요.",
-    "tv_done": "TV에서 Homey를 허용했어요.",
+    "tv_done": "Homey가 TV를 제어할 수 있어요.",
     "ip_intro": "이 TV는 IP Control을 통해 Homey가 미디어 입력을 선택하고 전원을 완전히 끄도록 허용할 수도 있어요. TV는 한 번 더 물어보며, 아트가 아닌 TV 화면을 표시하는 동안에만 물어봐요. TV는 이런 권한을 하나만 유지하므로, IP Control을 사용하는 다른 컨트롤러는 로그아웃돼요.",
-    "ip_button": "TV에 IP Control 요청하기",
+    "ip_button": "연결",
     "ip_waiting": "지금 TV에서 허용을 선택하세요.",
-    "ip_done": "TV에서 IP Control을 허용했어요."
+    "ip_done": "IP Control이 허용됐어요."
   },
   "apps": {
     "title": "리모컨의 앱",
     "intro": "리모컨 페이지에 전용 버튼을 둘 앱을 선택하세요.",
     "loading": "TV의 앱을 찾는 중…",
-    "none": "TV에서 이 앱이 아는 앱을 찾지 못했습니다.",
-    "tv_off": "TV가 꺼져 있어 이전에 선택한 앱만 표시됩니다. 모든 앱을 보려면 TV를 켜세요.",
-    "no_tvs": "먼저 TV를 추가하세요. 그러면 여기에서 앱을 선택할 수 있습니다.",
+    "none": "앱을 찾지 못했어요. 아래에서 추가하세요.",
+    "tv_off": "모든 앱을 보려면 TV를 켜세요.",
+    "no_tvs": "앱을 선택하려면 TV를 추가하세요.",
     "add_label": "다른 앱",
-    "add_hint": "samsung.com의 Samsung TV 앱에서 앱 페이지 주소나 앱 ID를 붙여 넣으세요. 그러면 Homey가 TV에 확인해요.",
+    "add_hint": "samsung.com의 Samsung TV 앱에서 앱 페이지 주소나 앱 ID를 붙여 넣으세요.",
     "add_button": "추가",
-    "not_an_app": "앱 주소나 ID가 아니에요.",
+    "not_an_app": "앱 페이지 주소나 앱 ID를 붙여 넣으세요.",
     "not_installed": "TV에 이 앱이 설치되어 있지 않아요.",
     "add_needs_tv": "앱을 추가하려면 TV를 켜세요."
   },
@@ -30,27 +30,28 @@
   },
   "pair": {
     "repair_needed": "TV에서 Homey에 권한을 주지 않았어요. Homey에서 이 제품을 열고 수리를 선택하세요.",
-    "not_allowed": "TV에서 아무도 허용을 선택하지 않았어요. 버튼을 눌러 다시 요청하세요.",
-    "denied": "TV에서 접근을 거부했어요. TV 설정에서 외부 기기 관련 항목을 열고 연결된 기기 목록에서 Homey를 삭제한 다음 다시 요청하세요.",
-    "tv_not_on": "TV가 켜져 있지 않아요. TV를 켠 다음 다시 요청하세요.",
-    "no_tv_picked": "선택한 TV가 없어요. 뒤로 돌아가서 TV를 선택하세요.",
+    "not_allowed": "TV에서 허용을 선택하지 않았어요. 다시 시도하려면 연결을 선택하세요.",
+    "denied": "TV에서 접근을 거부했어요. TV 설정에서 외부 기기 관련 항목을 열고 연결된 기기 목록에서 Homey를 삭제한 다음 연결을 선택하세요.",
+    "tv_not_on": "TV가 꺼져 있어요. TV를 켜고 다시 시도하세요.",
+    "no_tv_picked": "뒤로 돌아가서 TV를 선택하세요.",
     "ip_control_needs_tv_mode": "먼저 TV를 켜고 아트 모드에서 나오세요. TV는 TV 화면을 표시하는 동안에만 IP Control 요청을 보여 줘요."
   },
   "error": {
     "did_not_turn_on": "TV가 켜지지 않았어요.",
     "art_mode_not_reached": "TV의 아트 모드가 바뀌지 않았어요.",
     "ip_control_not_paired": "미디어 입력을 선택하려면 IP Control이 필요해요. 허용하려면 Homey에서 이 제품을 열고 수리를 선택하세요.",
-    "volume_not_applied": "TV 볼륨이 바뀌지 않았어요. 소리가 사운드바나 리시버로 출력될 때는 대신 버튼으로 볼륨을 높이거나 낮추세요.",
+    "volume_not_applied": "소리가 사운드바나 리시버로 재생되는 동안에는 TV에서 볼륨을 설정할 수 없어요. 대신 볼륨 크게와 볼륨 작게을 사용하세요.",
     "no_artworks": "해당 컬렉션에 작품이 없어요.",
-    "no_image": "Flow에서 이 카드에 이미지를 전달하지 않았어요.",
+    "no_image": "이 카드에 이미지 태그를 추가하세요.",
     "url_not_playable": "TV의 미디어 플레이어는 http 및 https 주소만 가져와요. 카메라의 RTSP 스트림은 go2rtc처럼 http로 전달해 주는 중계 서버가 필요해요.",
-    "app_not_opened": "TV에서 앱이 열리지 않았어요."
+    "app_not_opened": "TV에서 앱이 열리지 않았어요.",
+    "no_answer": "TV에 전달되지 않았어요. 다시 시도하세요."
   },
   "art": {
     "add_photo": "사진 추가",
     "adding": "사진을 추가하는 중…",
     "slideshow": "작품 변경",
-    "motion_timer": "움직임 감지 타이머",
+    "motion_timer": "꺼지는 시간",
     "tv_off": "아트를 보려면 TV를 켜세요.",
     "no_tv": "위젯 설정에서 TV를 선택하세요.",
     "out_of_date": "TV의 아트가 바뀌었습니다. 지금 상태입니다.",
@@ -58,10 +59,10 @@
     "matte": "매트",
     "matte_colour": "매트 색상",
     "filter": "필터",
-    "colour_temperature": "색온도",
+    "colour_temperature": "색조",
     "collection": "컬렉션",
     "shuffle": "셔플",
-    "sensitivity": "감도",
+    "sensitivity": "움직임 감도",
     "brightness_sensor": "밝기 센서",
     "matte_types": {
       "none": "없음",
@@ -128,7 +129,48 @@
     "samsung_kept": "Samsung 아트는 Homey에서 삭제할 수 없습니다.",
     "favourite": "즐겨찾기",
     "choose": "선택",
-    "art_silent": "TV의 아트가 응답하지 않습니다. TV를 다시 시작하면 돌아옵니다.",
-    "layout_kept": "레이아웃은 사진과 함께 유지됩니다."
+    "art_silent": "아트 모드가 응답하지 않아요. TV를 다시 시작하고 다시 시도하세요.",
+    "artwork": "작품"
+  },
+  "message": {
+    "placeholder": "메시지를 입력하세요",
+    "show": "표시",
+    "shown": "지금 TV에 표시 중입니다.",
+    "tv_off": "TV가 꺼져 있어요.",
+    "durations": {
+      "10": "10초",
+      "30": "30초",
+      "60": "1분",
+      "300": "5분",
+      "600": "10분"
+    },
+    "wake": "TV 켜기",
+    "dismiss": "지우기",
+    "duration": "표시 시간"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "전원",
+      "remote_art": "아트",
+      "remote_up": "위",
+      "remote_down": "아래",
+      "remote_left": "왼쪽",
+      "remote_right": "오른쪽",
+      "remote_select": "확인",
+      "remote_back": "뒤로",
+      "remote_home": "홈",
+      "remote_source": "외부 입력",
+      "volume_up": "볼륨 크게",
+      "volume_down": "볼륨 작게",
+      "volume_mute": "음소거",
+      "channel_up": "채널 위로",
+      "channel_down": "채널 아래로"
+    },
+    "screen": {
+      "off": "꺼짐",
+      "art": "아트",
+      "on": "켜짐"
+    },
+    "screen_label": "화면"
   }
 }

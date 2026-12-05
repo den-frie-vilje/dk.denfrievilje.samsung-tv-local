@@ -1,26 +1,26 @@
 {
   "permissions": {
     "title": "Lad Homey styre TV'et",
-    "tv_intro": "TV'et spørger, før det lader Homey styre det. Tænd TV'et, tryk på knappen herunder, og vælg så Tillad på TV'et med fjernbetjeningen.",
-    "tv_button": "Spørg TV'et",
+    "tv_intro": "TV'et spørger, før det lader Homey styre det. Tænd TV'et, vælg Forbind, og vælg så Tillad på TV'et med fjernbetjeningen.",
+    "tv_button": "Forbind",
     "tv_waiting": "Vælg Tillad på TV'et nu.",
-    "tv_done": "TV'et tillader Homey.",
+    "tv_done": "Homey kan styre TV'et.",
     "ip_intro": "Dette TV kan også lade Homey vælge medieindgang og slukke det helt, gennem IP Control. TV'et spørger en gang til, og kun mens det viser fjernsyn, ikke kunst. Det husker kun én sådan tilladelse, så en anden styring, der bruger IP Control, bliver logget af.",
-    "ip_button": "Spørg TV'et om IP Control",
+    "ip_button": "Forbind",
     "ip_waiting": "Vælg Tillad på TV'et nu.",
-    "ip_done": "TV'et tillader IP Control."
+    "ip_done": "IP Control er tilladt."
   },
   "apps": {
     "title": "Apps på fjernbetjeningen",
     "intro": "Vælg de apps, der får deres egen knap på fjernbetjeningssiden.",
     "loading": "Leder efter TV'ets apps…",
-    "none": "TV'et viste ingen apps, som denne app kender.",
-    "tv_off": "TV'et er slukket, så kun de apps, der er valgt før, vises. Tænd det for at se alle dets apps.",
-    "no_tvs": "Tilføj først et TV; så kan dets apps vælges her.",
+    "none": "Ingen apps fundet. Tilføj en herunder.",
+    "tv_off": "Tænd TV'et for at se alle dets apps.",
+    "no_tvs": "Tilføj et TV for at vælge dets apps.",
     "add_label": "En anden app",
-    "add_hint": "Indsæt adressen på appens side under Samsung TV-Apps på samsung.com, eller dens id. Homey spørger så TV'et efter den.",
+    "add_hint": "Indsæt adressen på appens side under Samsung TV-Apps på samsung.com, eller dens id.",
     "add_button": "Tilføj",
-    "not_an_app": "Det er hverken adressen på en app eller dens id.",
+    "not_an_app": "Indsæt adressen på en apps side, eller dens id.",
     "not_installed": "TV'et har ikke denne app installeret.",
     "add_needs_tv": "Tænd TV'et for at tilføje en app."
   },
@@ -30,27 +30,28 @@
   },
   "pair": {
     "repair_needed": "TV'et har ikke givet Homey tilladelse. Åbn enheden i Homey, og vælg Reparer.",
-    "not_allowed": "Ingen valgte Tillad på TV'et. Tryk på knappen for at spørge igen.",
-    "denied": "TV'et afviste adgang. Fjern Homey fra listen over tilsluttede enheder i TV'ets indstillinger for eksterne enheder, og spørg så igen.",
-    "tv_not_on": "TV'et er ikke tændt. Tænd det, og spørg så igen.",
-    "no_tv_picked": "Der blev ikke valgt noget TV. Gå tilbage, og vælg et.",
+    "not_allowed": "Tillad blev ikke valgt på TV'et. Vælg Forbind for at prøve igen.",
+    "denied": "TV'et afviste adgang. Fjern Homey fra listen over tilsluttede enheder i TV'ets indstillinger for eksterne enheder, og vælg så Forbind.",
+    "tv_not_on": "TV'et er slukket. Tænd det, og prøv igen.",
+    "no_tv_picked": "Gå tilbage, og vælg et TV.",
     "ip_control_needs_tv_mode": "Tænd TV'et, og forlad kunsttilstand først: TV'et viser kun IP Control-beskeden, mens det viser fjernsyn."
   },
   "error": {
     "did_not_turn_on": "TV'et tændte ikke.",
     "art_mode_not_reached": "TV'et skiftede ikke kunsttilstand.",
     "ip_control_not_paired": "Valg af medieindgang kræver IP Control. Åbn enheden i Homey, og vælg Reparer for at tillade det.",
-    "volume_not_applied": "TV'et beholdt sin lydstyrke. Når lyden går til en soundbar eller receiver, så skru op og ned for lyden med tasterne i stedet.",
+    "volume_not_applied": "TV'et kan ikke indstille lydstyrken, når lyden går gennem en soundbar eller receiver. Brug Op for lyden og Ned for lyden i stedet.",
     "no_artworks": "Der er ingen kunstværker i den samling.",
-    "no_image": "Flowet gav ikke dette kort noget billede.",
+    "no_image": "Tilføj et billedtag til kortet.",
     "url_not_playable": "TV'ets medieafspiller henter kun http- og https-adresser. Et kameras RTSP-stream kræver et mellemled som go2rtc, der leverer den over http.",
-    "app_not_opened": "TV'et åbnede ikke appen."
+    "app_not_opened": "TV'et åbnede ikke appen.",
+    "no_answer": "Det nåede ikke frem til TV'et. Prøv igen."
   },
   "art": {
     "add_photo": "Tilføj foto",
     "adding": "Tilføjer fotoet…",
     "slideshow": "Skift kunstværk",
-    "motion_timer": "Bevægelsestimer",
+    "motion_timer": "Sluk efter",
     "tv_off": "Tænd TV'et for at se dets kunst.",
     "no_tv": "Vælg et TV i widgetens indstillinger.",
     "out_of_date": "Kunsten på TV'et er ændret; sådan ser den ud nu.",
@@ -58,10 +59,10 @@
     "matte": "Passepartout",
     "matte_colour": "Passepartoutfarve",
     "filter": "Filter",
-    "colour_temperature": "Farvetemperatur",
+    "colour_temperature": "Farvetone",
     "collection": "Samling",
     "shuffle": "Bland",
-    "sensitivity": "Følsomhed",
+    "sensitivity": "Bevægelsesfølsomhed",
     "brightness_sensor": "Lysstyrkesensor",
     "matte_types": {
       "none": "Ingen",
@@ -128,7 +129,48 @@
     "samsung_kept": "Kunst fra Samsung kan ikke slettes fra Homey.",
     "favourite": "Favorit",
     "choose": "Vælg",
-    "art_silent": "TV'ets kunst svarer ikke. En genstart af TV'et får den tilbage.",
-    "layout_kept": "Et layout bliver på sit foto."
+    "art_silent": "Kunsttilstanden svarer ikke. Genstart TV'et, og prøv igen.",
+    "artwork": "Kunstværk"
+  },
+  "message": {
+    "placeholder": "Skriv en besked",
+    "show": "Vis",
+    "shown": "Vises på TV'et nu.",
+    "tv_off": "TV'et er slukket.",
+    "durations": {
+      "10": "10 sekunder",
+      "30": "30 sekunder",
+      "60": "1 minut",
+      "300": "5 minutter",
+      "600": "10 minutter"
+    },
+    "wake": "Tænd TV'et",
+    "dismiss": "Fjern",
+    "duration": "Varighed"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "Tænd/sluk",
+      "remote_art": "Kunst",
+      "remote_up": "Op",
+      "remote_down": "Ned",
+      "remote_left": "Venstre",
+      "remote_right": "Højre",
+      "remote_select": "OK",
+      "remote_back": "Tilbage",
+      "remote_home": "Hjem",
+      "remote_source": "Kilde",
+      "volume_up": "Op for lyden",
+      "volume_down": "Ned for lyden",
+      "volume_mute": "Lyd slået fra",
+      "channel_up": "Kanal op",
+      "channel_down": "Kanal ned"
+    },
+    "screen": {
+      "off": "Slukket",
+      "art": "Kunst",
+      "on": "Tændt"
+    },
+    "screen_label": "Skærm"
   }
 }

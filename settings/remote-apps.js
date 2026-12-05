@@ -74,7 +74,9 @@ window.remoteAppChooser = function (container, load, save, translate, add) {
           choose();
         })
         .catch(fail)
-        .then(function () { button.disabled = false; });
+        .then(function () {
+          button.disabled = false;
+        });
     });
     field.appendChild(fieldLabel);
     field.appendChild(address);
@@ -84,18 +86,36 @@ window.remoteAppChooser = function (container, load, save, translate, add) {
   }
 
   function choose() {
-    var ids = Array.prototype.slice.call(set.querySelectorAll('input:checked')).map(function (input) { return input.value; });
-    saving = saving.then(function () { return save(ids); }).catch(fail);
+    var ids = Array.prototype.slice
+      .call(set.querySelectorAll('input:checked'))
+      .map(function (input) {
+        return input.value;
+      });
+    saving = saving
+      .then(function () {
+        return save(ids);
+      })
+      .catch(fail);
   }
 
   status.textContent = translate('apps.loading');
   load()
     .then(function (choice) {
-      status.textContent = !choice.listed ? translate('apps.tv_off') : choice.apps.length ? '' : translate('apps.none');
-      choice.apps.forEach(function (app) { addCheckbox(app, choice.chosen.indexOf(app.id) !== -1); });
+      status.textContent = !choice.listed
+        ? translate('apps.tv_off')
+        : choice.apps.length
+          ? ''
+          : translate('apps.none');
+      choice.apps.forEach(function (app) {
+        addCheckbox(app, choice.chosen.indexOf(app.id) !== -1);
+      });
     })
     .catch(fail);
 
   // resolves once the last choice is saved, so a step can move on without losing it
-  return { saved: function () { return saving; } };
+  return {
+    saved: function () {
+      return saving;
+    },
+  };
 };

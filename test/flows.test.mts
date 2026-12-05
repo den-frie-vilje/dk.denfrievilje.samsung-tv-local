@@ -69,45 +69,74 @@ describe('the Flow manifest and its handlers', () => {
   });
 
   it('has a handler for every condition card, and a card for every handler', () => {
-    assert.deepEqual(manifest.conditions.map((card) => card.id).sort(), Object.keys(conditions).sort());
+    assert.deepEqual(
+      manifest.conditions.map((card) => card.id).sort(),
+      Object.keys(conditions).sort(),
+    );
   });
 
   it('has a listener for every autocomplete argument', () => {
     const cards = [...manifest.actions, ...manifest.conditions];
-    const wanted = cards.flatMap((card) => (card.args ?? [])
-      .filter((argument) => argument.type === 'autocomplete')
-      .map((argument) => argument.name));
+    const wanted = cards.flatMap((card) =>
+      (card.args ?? [])
+        .filter((argument) => argument.type === 'autocomplete')
+        .map((argument) => argument.name),
+    );
     assert.ok(wanted.length > 0);
-    for (const name of wanted) assert.ok(autocompletes[name], `no autocomplete listener for ${name}`);
+    for (const name of wanted)
+      assert.ok(autocompletes[name], `no autocomplete listener for ${name}`);
   });
 
   it('hides every art card on TVs without art mode', () => {
     const cards = [...manifest.actions, ...manifest.conditions, ...manifest.triggers];
-    const art = cards.filter((card) => /art|matte|slideshow|photo_filter|favourite|motion|brightness_sensor/.test(card.id));
+    const art = cards.filter((card) =>
+      /art|matte|slideshow|photo_filter|favourite|motion|brightness_sensor/.test(card.id),
+    );
     assert.ok(art.length >= 15);
     for (const card of art) assert.equal(card.$filter, 'capabilities=art_mode', card.id);
   });
 
   it('offers the photo filters under the ids a 2022 Frame reports', () => {
-    const filter = manifest.actions.find((card) => card.id === 'set_photo_filter')?.args?.[0] as { values?: { id: string }[] } | undefined;
-    assert.deepEqual(filter?.values?.map((value) => value.id), ['None', 'Aqua', 'ArtDeco', 'Ink', 'Wash', 'Pastel', 'Feuve']);
+    const filter = manifest.actions.find((card) => card.id === 'set_photo_filter')?.args?.[0] as
+      { values?: { id: string }[] } | undefined;
+    assert.deepEqual(
+      filter?.values?.map((value) => value.id),
+      ['None', 'Aqua', 'ArtDeco', 'Ink', 'Wash', 'Pastel', 'Feuve'],
+    );
   });
 
   it('matches the generated app.json, which Homey reads, card for card', async () => {
-    const generated = JSON.parse(await readFile(new URL('../app.json', import.meta.url), 'utf8')) as { flow: typeof manifest };
+    const generated = JSON.parse(
+      await readFile(new URL('../app.json', import.meta.url), 'utf8'),
+    ) as { flow: typeof manifest };
     for (const type of ['triggers', 'conditions', 'actions'] as const) {
       const composed = manifest[type].map((card) => ({ id: card.id, args: card.args ?? [] }));
       const built = generated.flow[type].map((card) => ({
         id: card.id,
         args: (card.args ?? []).filter((argument) => argument.type !== 'device'),
       }));
-      assert.deepEqual(built, composed, `app.json is out of date for ${type}: run npx homey app validate`);
+      assert.deepEqual(
+        built,
+        composed,
+        `app.json is out of date for ${type}: run npx homey app validate`,
+      );
     }
   });
 
   it('shows the cards that every Tizen TV supports on every TV', () => {
-    for (const id of ['send_key', 'send_keys', 'send_text', 'launch_app', 'close_app', 'open_url', 'app_is_running', 'power_state_is']) {
-      const card = [...manifest.actions, ...manifest.conditions].find((candidate) => candidate.id === id);
+    for (const id of [
+      'send_key',
+      'send_keys',
+      'send_text',
+      'launch_app',
+      'close_app',
+      'open_url',
+      'app_is_running',
+      'power_state_is',
+    ]) {
+      const card = [...manifest.actions, ...manifest.conditions].find(
+        (candidate) => candidate.id === id,
+      );
       assert.ok(card, id);
       assert.equal(card.$filter, undefined, id);
     }
@@ -136,7 +165,12 @@ describe('remote and app cards', () => {
       return { body: JSON.stringify({ visible: opened }) };
     };
     await run('launch_app', context, { app: { id: '111299001912', name: 'YouTube', type: 2 } });
-    assert.ok(fake.httpRequests.some(({ url, request }) => request.method === 'POST' && url.endsWith('/api/v2/applications/111299001912')));
+    assert.ok(
+      fake.httpRequests.some(
+        ({ url, request }) =>
+          request.method === 'POST' && url.endsWith('/api/v2/applications/111299001912'),
+      ),
+    );
   });
 
   it('opens a web page in the TV browser', async () => {
@@ -157,7 +191,12 @@ describe('remote and app cards', () => {
     await until(() => socket.sent.length !== 0);
     socket.receive({
       event: 'ed.installedApp.get',
-      data: { data: [{ appId: '1', app_type: 2, name: 'YouTube' }, { appId: '2', app_type: 2, name: 'Netflix' }] },
+      data: {
+        data: [
+          { appId: '1', app_type: 2, name: 'YouTube' },
+          { appId: '2', app_type: 2, name: 'Netflix' },
+        ],
+      },
     });
     assert.deepEqual(await offered, [{ name: 'YouTube', id: '1', type: 2 }]);
   });
@@ -165,7 +204,8 @@ describe('remote and app cards', () => {
   it('asks the TV again after it listed no apps, instead of keeping the empty list', async () => {
     const { context, fake } = setup();
     const offer = async (apps: Json[]) => {
-      const sent = fake.sockets.find((one) => one.channel === 'samsung.remote.control')?.sent.length ?? 0;
+      const sent =
+        fake.sockets.find((one) => one.channel === 'samsung.remote.control')?.sent.length ?? 0;
       const offered = autocompletes['app']?.(context, '');
       const socket = await fake.channel('samsung.remote.control');
       await until(() => socket.sent.length !== sent);
@@ -173,7 +213,9 @@ describe('remote and app cards', () => {
       return offered;
     };
     assert.deepEqual(await offer([]), []);
-    assert.deepEqual(await offer([{ appId: '1', app_type: 2, name: 'YouTube' }]), [{ name: 'YouTube', id: '1', type: 2 }]);
+    assert.deepEqual(await offer([{ appId: '1', app_type: 2, name: 'YouTube' }]), [
+      { name: 'YouTube', id: '1', type: 2 },
+    ]);
   });
 
   it('tells whether an app is running', async () => {
@@ -200,14 +242,22 @@ describe('media cards', () => {
         : { body: '<CurrentTransportState>STOPPED</CurrentTransportState>' };
     };
     await run('play_url', context, { url: 'http://10.0.0.5:1984/api/stream.m3u8?src=printer' });
-    const set = fake.httpRequests.find((call) => call.request.headers?.['SOAPAction']?.includes('SetAVTransportURI'));
+    const set = fake.httpRequests.find((call) =>
+      call.request.headers?.['SOAPAction']?.includes('SetAVTransportURI'),
+    );
     assert.match(set?.request.body ?? '', /http-get:\*:application\/vnd\.apple\.mpegurl:\*/);
-    assert.match(set?.request.body ?? '', /<CurrentURI>http:\/\/10\.0\.0\.5:1984\/api\/stream\.m3u8\?src=printer<\/CurrentURI>/);
+    assert.match(
+      set?.request.body ?? '',
+      /<CurrentURI>http:\/\/10\.0\.0\.5:1984\/api\/stream\.m3u8\?src=printer<\/CurrentURI>/,
+    );
   });
 
   it('refuses an address the TV cannot fetch, before bothering the TV', async () => {
     const { context, fake } = setup();
-    await assert.rejects(run('play_url', context, { url: 'rtsps://bblp:code@10.0.0.9:322/streaming/live/1' }), /error.url_not_playable/);
+    await assert.rejects(
+      run('play_url', context, { url: 'rtsps://bblp:code@10.0.0.9:322/streaming/live/1' }),
+      /error.url_not_playable/,
+    );
     assert.equal(fake.httpRequests.length, 0);
   });
 
@@ -222,11 +272,18 @@ describe('message card', () => {
   it('shows the message for the seconds asked, within sensible bounds', async () => {
     const { context, controller } = setup();
     const shown: [string, number, boolean][] = [];
-    controller.showMessage = async (text: string, seconds: number, wake = false) => { shown.push([text, seconds, wake]); return true; };
+    controller.showMessage = async (text: string, seconds: number, wake: boolean) => {
+      shown.push([text, seconds, wake]);
+      return true;
+    };
     await run('show_message', context, { text: 'Godnat', seconds: 10 });
     await run('show_message', context, { text: 'Kort', seconds: 0, wake: false });
     await run('show_message', context, { text: 'Lang', seconds: 99999, wake: true });
-    assert.deepEqual(shown, [['Godnat', 10, false], ['Kort', 3, false], ['Lang', 600, true]]);
+    assert.deepEqual(shown, [
+      ['Godnat', 10, false],
+      ['Kort', 3, false],
+      ['Lang', 600, true],
+    ]);
   });
 });
 
@@ -234,7 +291,10 @@ describe('taking a message down', () => {
   it('takes the message on show down before its time', async () => {
     const { context, controller } = setup();
     let dismissed = 0;
-    controller.dismissMessage = async () => { dismissed += 1; return true; };
+    controller.dismissMessage = async () => {
+      dismissed += 1;
+      return true;
+    };
     await run('hide_message', context);
     assert.equal(dismissed, 1);
   });
@@ -250,9 +310,10 @@ describe('art cards', () => {
   it('offers my photos and favourites as artworks, described by size and date', async () => {
     const { context, fake } = setup();
     fake.artReply = (sent) => ({
-      content_list: sent['category'] === 'MY-C0002'
-        ? '[{"content_id":"MY-F0001","category_id":"MY-C0002","width":3840,"height":2160,"image_date":"2026:12:03 10:00:00"}]'
-        : '[{"content_id":"SAM-S0397","category_id":"MY-C0004"}]',
+      content_list:
+        sent['category'] === 'MY-C0002'
+          ? '[{"content_id":"MY-F0001","category_id":"MY-C0002","width":3840,"height":2160,"image_date":"2026:12:03 10:00:00"}]'
+          : '[{"content_id":"SAM-S0397","category_id":"MY-C0004"}]',
     });
     assert.deepEqual(await autocompletes['artwork']?.(context, ''), [
       { name: 'MY-F0001', description: '3840 × 2160, 2026:12:03 10:00:00', id: 'MY-F0001' },
@@ -262,9 +323,13 @@ describe('art cards', () => {
 
   it('shows the next artwork in a category, and wraps around at the end', async () => {
     const { context, fake, request } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'get_content_list'
-      ? { content_list: '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"}]' }
-      : { content_id: 'B' });
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_content_list'
+        ? {
+            content_list:
+              '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"}]',
+          }
+        : { content_id: 'B' };
     await run('show_next_artwork', context, { direction: 'next', category: 'MY-C0002' });
     assert.equal(request('select_image')['content_id'], 'A');
     assert.equal(request('get_content_list')['category'], 'MY-C0002');
@@ -272,53 +337,86 @@ describe('art cards', () => {
 
   it('shows the previous artwork', async () => {
     const { context, fake, request } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'get_content_list'
-      ? { content_list: '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"},{"content_id":"C","category_id":"MY-C0002"}]' }
-      : { content_id: 'C' });
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_content_list'
+        ? {
+            content_list:
+              '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"},{"content_id":"C","category_id":"MY-C0002"}]',
+          }
+        : { content_id: 'C' };
     await run('show_next_artwork', context, { direction: 'previous', category: 'MY-C0002' });
     assert.equal(request('select_image')['content_id'], 'B');
   });
 
   it('shows a random artwork other than the one on show', async () => {
     const { context, fake, request } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'get_content_list'
-      ? { content_list: '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"}]' }
-      : { content_id: 'A' });
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_content_list'
+        ? {
+            content_list:
+              '[{"content_id":"A","category_id":"MY-C0002"},{"content_id":"B","category_id":"MY-C0002"}]',
+          }
+        : { content_id: 'A' };
     await run('show_next_artwork', context, { direction: 'random', category: 'MY-C0002' });
     assert.equal(request('select_image')['content_id'], 'B');
   });
 
   it('fails clearly when the category is empty', async () => {
     const { context, fake } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'get_content_list' ? { content_list: '' } : { content_id: 'A' });
-    await assert.rejects(run('show_next_artwork', context, { direction: 'next', category: 'MY-C0002' }), /error.no_artworks/);
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_content_list' ? { content_list: '' } : { content_id: 'A' };
+    await assert.rejects(
+      run('show_next_artwork', context, { direction: 'next', category: 'MY-C0002' }),
+      /error.no_artworks/,
+    );
   });
 
   it('uploads the image of a Flow tag with a matte, and shows it', async () => {
     const { context, fake, request } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'send_image'
-      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
-      : {});
+    fake.artReply = (sent) =>
+      sent['request'] === 'send_image'
+        ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+        : {};
     const image = {
-      getStream: async () => Object.assign(Readable.from([Buffer.from('png '), Buffer.from('bytes')]), { contentType: 'image/png' }),
+      getStream: async () =>
+        Object.assign(Readable.from([Buffer.from('png '), Buffer.from('bytes')]), {
+          contentType: 'image/png',
+        }),
     };
-    const uploaded = run('upload_artwork', context, { droptoken: image, matte_type: 'shadowbox', matte_colour: 'polar', show: true });
+    const uploaded = run('upload_artwork', context, {
+      droptoken: image,
+      matte_type: 'shadowbox',
+      matte_colour: 'polar',
+      show: true,
+    });
     await until(() => fake.sentFiles.length !== 0);
     fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
     await uploaded;
     assert.equal(request('send_image')['file_type'], 'png');
     assert.equal(request('send_image')['matte_id'], 'shadowbox_polar');
-    assert.equal(decodeTransfer(fake.sentFiles[0]?.frame ?? Buffer.alloc(0))[0]?.data.toString(), 'png bytes');
+    assert.equal(
+      decodeTransfer(fake.sentFiles[0]?.frame ?? Buffer.alloc(0))[0]?.data.toString(),
+      'png bytes',
+    );
     assert.equal(request('select_image')['content_id'], 'MY-F0042');
   });
 
   it('uploads without a matte when the matte type is none', async () => {
     const { context, fake, request, requests } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'send_image'
-      ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
-      : {});
-    const image = { getStream: async () => Object.assign(Readable.from([Buffer.from('x')]), { contentType: 'image/jpeg' }) };
-    const uploaded = run('upload_artwork', context, { droptoken: image, matte_type: 'none', matte_colour: 'polar', show: false });
+    fake.artReply = (sent) =>
+      sent['request'] === 'send_image'
+        ? { conn_info: '{"ip":"10.0.0.2","port":"1","key":"k","secured":false}' }
+        : {};
+    const image = {
+      getStream: async () =>
+        Object.assign(Readable.from([Buffer.from('x')]), { contentType: 'image/jpeg' }),
+    };
+    const uploaded = run('upload_artwork', context, {
+      droptoken: image,
+      matte_type: 'none',
+      matte_colour: 'polar',
+      show: false,
+    });
     await until(() => fake.sentFiles.length !== 0);
     fake.sockets[0]?.receiveArt({ event: 'image_added', content_id: 'MY-F0042' });
     await uploaded;
@@ -335,7 +433,8 @@ describe('art cards', () => {
   it('changes the artwork the TV shows now, not the one Homey last saw', async () => {
     const { context, controller, fake, request } = setup();
     controller.artwork = { content_id: 'OLD' };
-    fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'NEW' } : {});
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_current_artwork' ? { content_id: 'NEW' } : {};
     await run('set_matte', context, { matte_type: 'modern', matte_colour: 'navy' });
     assert.equal(request('change_matte')['content_id'], 'NEW');
   });
@@ -345,22 +444,30 @@ describe('art cards', () => {
     fake.artReply = () => ({ content_list: '[{"content_id":"MY-F0001"}]' });
     await autocompletes['artwork']?.(context, '');
     await autocompletes['artwork']?.(context, 'MY');
-    assert.equal(fake.artRequests.filter((sent) => sent['request'] === 'get_content_list').length, 2);
+    assert.equal(
+      fake.artRequests.filter((sent) => sent['request'] === 'get_content_list').length,
+      2,
+    );
   });
 
   it('changes the matte of the artwork on show', async () => {
     const { context, fake, request } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {});
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {};
     await run('set_matte', context, { matte_type: 'modern', matte_colour: 'navy' });
     assert.deepEqual(
-      { content_id: request('change_matte')['content_id'], matte_id: request('change_matte')['matte_id'] },
+      {
+        content_id: request('change_matte')['content_id'],
+        matte_id: request('change_matte')['matte_id'],
+      },
       { content_id: 'MY-F0001', matte_id: 'modern_navy' },
     );
   });
 
   it('sets a photo filter and the favourite mark on the artwork on show', async () => {
     const { context, fake, request } = setup();
-    fake.artReply = (sent) => (sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {});
+    fake.artReply = (sent) =>
+      sent['request'] === 'get_current_artwork' ? { content_id: 'MY-F0001' } : {};
     await run('set_photo_filter', context, { filter: 'Ink' });
     await run('set_favourite', context, { favourite: 'on' });
     assert.equal(request('set_photo_filter')['filter_id'], 'Ink');
@@ -375,20 +482,35 @@ describe('art cards', () => {
 
   it("never deletes Samsung's art, and offers only the person's own uploads for deleting", async () => {
     const { context, fake } = setup();
-    fake.artReply = () => ({ content_list: JSON.stringify([
-      { content_id: 'MY_F0026', category_id: 'MY-C0002' },
-      { content_id: 'SAM-S0397', category_id: 'MY-C0004' },
-    ]) });
-    await assert.rejects(run('delete_artwork', context, { photo: { id: 'SAM-S0397' } }), /art.samsung_kept/);
+    fake.artReply = () => ({
+      content_list: JSON.stringify([
+        { content_id: 'MY_F0026', category_id: 'MY-C0002' },
+        { content_id: 'SAM-S0397', category_id: 'MY-C0004' },
+      ]),
+    });
+    await assert.rejects(
+      run('delete_artwork', context, { photo: { id: 'SAM-S0397' } }),
+      /art.samsung_kept/,
+    );
     assert.ok(!fake.artRequests.some((request) => request['request'] === 'delete_image_list'));
-    assert.deepEqual((await autocompletes['photo']?.(context, ''))?.map((item) => item.id), ['MY_F0026']);
+    assert.deepEqual(
+      (await autocompletes['photo']?.(context, ''))?.map((item) => item.id),
+      ['MY_F0026'],
+    );
   });
 
   it('offers no layout passepartout on the matte cards, as the TV keeps one on a photo for good', () => {
     for (const id of ['set_matte', 'upload_artwork']) {
-      const card = manifest.actions.find((one) => one.id === id) as unknown as { args: { name: string; values?: { id: string }[] }[] };
-      const types = card.args.find((arg) => arg.name === 'matte_type')?.values?.map((value) => value.id) ?? [];
-      assert.deepEqual(types, ['none', 'modernthin', 'modern', 'modernwide', 'flexible', 'shadowbox'], id);
+      const card = manifest.actions.find((one) => one.id === id) as unknown as {
+        args: { name: string; values?: { id: string }[] }[];
+      };
+      const types =
+        card.args.find((arg) => arg.name === 'matte_type')?.values?.map((value) => value.id) ?? [];
+      assert.deepEqual(
+        types,
+        ['none', 'modernthin', 'modern', 'modernwide', 'flexible', 'shadowbox'],
+        id,
+      );
     }
   });
 
@@ -410,7 +532,11 @@ describe('art cards', () => {
     const { context, request } = setup();
     await run('set_slideshow', context, { minutes: 60, category: 'MY-C0004', shuffle: true });
     assert.deepEqual(
-      { value: request('set_slideshow_status')['value'], category_id: request('set_slideshow_status')['category_id'], type: request('set_slideshow_status')['type'] },
+      {
+        value: request('set_slideshow_status')['value'],
+        category_id: request('set_slideshow_status')['category_id'],
+        type: request('set_slideshow_status')['type'],
+      },
       { value: '60', category_id: 'MY-C0004', type: 'shuffleslideshow' },
     );
   });
@@ -458,21 +584,40 @@ describe('pairingDevice', () => {
   });
 
   it('prefers the MAC address Homey resolved over the one the TV reports', () => {
-    assert.equal(pairingDevice('uuid:1', '10.0.0.2', frame, 'aa:bb:cc:dd:ee:ff').store.mac, 'aa:bb:cc:dd:ee:ff');
+    assert.equal(
+      pairingDevice('uuid:1', '10.0.0.2', frame, 'aa:bb:cc:dd:ee:ff').store.mac,
+      'aa:bb:cc:dd:ee:ff',
+    );
   });
 
   it('gives a Frame the Screen picker, and other TVs the Power button', () => {
     assert.ok(pairingDevice('uuid:1', '10.0.0.2', frame, null).capabilities.includes('screen'));
-    assert.ok(!pairingDevice('uuid:1', '10.0.0.2', frame, null).capabilities.includes('remote_art'));
-    assert.ok(pairingDevice('uuid:1', '10.0.0.2', { ...frame, artMode: false }, null).capabilities.includes('remote_power'));
+    assert.ok(
+      !pairingDevice('uuid:1', '10.0.0.2', frame, null).capabilities.includes('remote_art'),
+    );
+    assert.ok(
+      pairingDevice('uuid:1', '10.0.0.2', { ...frame, artMode: false }, null).capabilities.includes(
+        'remote_power',
+      ),
+    );
   });
 
   it('marks a TV without token authentication as a plain websocket TV', () => {
-    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, tokenAuthentication: false }, null).store.secure, false);
+    assert.equal(
+      pairingDevice('uuid:1', '10.0.0.2', { ...frame, tokenAuthentication: false }, null).store
+        .secure,
+      false,
+    );
   });
 
   it('falls back to the model name, then to a generic name', () => {
-    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, info: { modelName: 'UE55' } }, null).name, 'UE55');
-    assert.equal(pairingDevice('uuid:1', '10.0.0.2', { ...frame, info: {} }, null).name, 'Samsung TV');
+    assert.equal(
+      pairingDevice('uuid:1', '10.0.0.2', { ...frame, info: { modelName: 'UE55' } }, null).name,
+      'UE55',
+    );
+    assert.equal(
+      pairingDevice('uuid:1', '10.0.0.2', { ...frame, info: {} }, null).name,
+      'Samsung TV',
+    );
   });
 });

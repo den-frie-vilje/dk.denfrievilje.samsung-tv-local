@@ -1,26 +1,26 @@
 {
   "permissions": {
     "title": "Zezwól Homey na sterowanie telewizorem",
-    "tv_intro": "Telewizor pyta o zgodę, zanim pozwoli Homey na sterowanie. Włącz telewizor, naciśnij przycisk poniżej, a następnie wybierz Zezwól na telewizorze za pomocą pilota.",
-    "tv_button": "Zapytaj telewizor",
+    "tv_intro": "Telewizor pyta o zgodę, zanim pozwoli Homey na sterowanie. Włącz telewizor, wybierz Połącz, a następnie wybierz Zezwól na telewizorze za pomocą pilota.",
+    "tv_button": "Połącz",
     "tv_waiting": "Teraz wybierz Zezwól na telewizorze.",
-    "tv_done": "Telewizor zezwala Homey na sterowanie.",
+    "tv_done": "Homey może sterować telewizorem.",
     "ip_intro": "Ten telewizor może też pozwolić Homey wybierać wejście multimedialne i całkowicie go wyłączać za pomocą IP Control. Telewizor zapyta jeszcze raz, i tylko wtedy, gdy wyświetla telewizję, a nie sztukę. Przechowuje tylko jedno takie zezwolenie, więc inny sterownik korzystający z IP Control zostanie wylogowany.",
-    "ip_button": "Poproś telewizor o IP Control",
+    "ip_button": "Połącz",
     "ip_waiting": "Teraz wybierz Zezwól na telewizorze.",
-    "ip_done": "Telewizor zezwala na IP Control."
+    "ip_done": "IP Control jest dozwolone."
   },
   "apps": {
     "title": "Aplikacje na pilocie",
     "intro": "Wybierz aplikacje, które otrzymają własny przycisk na stronie pilota.",
     "loading": "Wyszukiwanie aplikacji telewizora…",
-    "none": "Telewizor nie pokazał żadnych aplikacji znanych tej aplikacji.",
-    "tv_off": "Telewizor jest wyłączony, więc widać tylko wcześniej wybrane aplikacje. Włącz go, aby zobaczyć wszystkie jego aplikacje.",
-    "no_tvs": "Najpierw dodaj telewizor; potem wybierzesz tutaj jego aplikacje.",
+    "none": "Nie znaleziono aplikacji. Dodaj ją poniżej.",
+    "tv_off": "Włącz telewizor, aby zobaczyć wszystkie jego aplikacje.",
+    "no_tvs": "Dodaj telewizor, aby wybrać jego aplikacje.",
     "add_label": "Inna aplikacja",
-    "add_hint": "Wklej adres strony aplikacji w Samsung TV Apps na samsung.com albo jej identyfikator. Homey zapyta o nią telewizor.",
+    "add_hint": "Wklej adres strony aplikacji w Samsung TV Apps na samsung.com albo jej identyfikator.",
     "add_button": "Dodaj",
-    "not_an_app": "To nie jest adres aplikacji ani jej identyfikator.",
+    "not_an_app": "Wklej adres strony aplikacji albo jej identyfikator.",
     "not_installed": "Ta aplikacja nie jest zainstalowana na telewizorze.",
     "add_needs_tv": "Włącz telewizor, aby dodać aplikację."
   },
@@ -30,27 +30,28 @@
   },
   "pair": {
     "repair_needed": "Telewizor nie udzielił Homey zgody. Otwórz to urządzenie w Homey i wybierz Napraw.",
-    "not_allowed": "Na telewizorze nie wybrano opcji Zezwól. Naciśnij przycisk, aby zapytać ponownie.",
-    "denied": "Telewizor odmówił dostępu. Usuń Homey z listy podłączonych urządzeń w ustawieniach urządzeń zewnętrznych telewizora, a następnie zapytaj ponownie.",
-    "tv_not_on": "Telewizor nie jest włączony. Włącz go, a następnie zapytaj ponownie.",
-    "no_tv_picked": "Nie wybrano telewizora. Wróć i wybierz telewizor.",
+    "not_allowed": "Na telewizorze nie wybrano opcji Zezwól. Wybierz Połącz, aby spróbować ponownie.",
+    "denied": "Telewizor odmówił dostępu. Usuń Homey z listy podłączonych urządzeń w ustawieniach urządzeń zewnętrznych telewizora, a następnie wybierz Połącz.",
+    "tv_not_on": "Telewizor jest wyłączony. Włącz go i spróbuj ponownie.",
+    "no_tv_picked": "Wróć i wybierz telewizor.",
     "ip_control_needs_tv_mode": "Najpierw włącz telewizor i wyjdź z trybu sztuki: telewizor wyświetla prośbę o IP Control tylko wtedy, gdy wyświetla telewizję."
   },
   "error": {
     "did_not_turn_on": "Telewizor się nie włączył.",
     "art_mode_not_reached": "Telewizor nie zmienił trybu sztuki.",
     "ip_control_not_paired": "Wybór wejścia multimedialnego wymaga IP Control. Otwórz to urządzenie w Homey i wybierz Napraw, aby na to zezwolić.",
-    "volume_not_applied": "Telewizor zachował poziom głośności. Gdy dźwięk trafia do soundbara lub amplitunera, zwiększaj i zmniejszaj głośność zamiast tego za pomocą przycisków.",
+    "volume_not_applied": "Telewizor nie może ustawić głośności, gdy dźwięk płynie przez soundbar lub amplituner. Zamiast tego użyj przycisków Zwiększ głośność i Zmniejsz głośność.",
     "no_artworks": "W tej kolekcji nie ma dzieł sztuki.",
-    "no_image": "Flow nie przekazał tej karcie żadnego obrazu.",
+    "no_image": "Dodaj do tej karty tag obrazu.",
     "url_not_playable": "Odtwarzacz multimedialny telewizora obsługuje tylko adresy http i https. Strumień RTSP z kamery wymaga pośrednika, takiego jak go2rtc, który udostępni go przez http.",
-    "app_not_opened": "Telewizor nie otworzył aplikacji."
+    "app_not_opened": "Telewizor nie otworzył aplikacji.",
+    "no_answer": "To nie dotarło do telewizora. Spróbuj ponownie."
   },
   "art": {
     "add_photo": "Dodaj zdjęcie",
     "adding": "Dodawanie zdjęcia…",
     "slideshow": "Zmiana dzieła",
-    "motion_timer": "Timer ruchu",
+    "motion_timer": "Wyłącz po",
     "tv_off": "Włącz telewizor, aby zobaczyć jego dzieła.",
     "no_tv": "Wybierz telewizor w ustawieniach widżetu.",
     "out_of_date": "Sztuka na telewizorze się zmieniła; tak wygląda teraz.",
@@ -58,10 +59,10 @@
     "matte": "Passe-partout",
     "matte_colour": "Kolor passe-partout",
     "filter": "Filtr",
-    "colour_temperature": "Temperatura barwy",
+    "colour_temperature": "Odcień kolorów",
     "collection": "Kolekcja",
     "shuffle": "Odtwarzaj losowo",
-    "sensitivity": "Czułość",
+    "sensitivity": "Czułość ruchu",
     "brightness_sensor": "Czujnik jasności",
     "matte_types": {
       "none": "Brak",
@@ -128,7 +129,48 @@
     "samsung_kept": "Sztuki od Samsunga nie można usunąć z Homey.",
     "favourite": "Ulubione",
     "choose": "Wybierz",
-    "art_silent": "Sztuka na telewizorze nie odpowiada. Ponowne uruchomienie telewizora to naprawi.",
-    "layout_kept": "Układ pozostaje przy zdjęciu."
+    "art_silent": "Tryb sztuki nie odpowiada. Uruchom ponownie telewizor i spróbuj jeszcze raz.",
+    "artwork": "Dzieło"
+  },
+  "message": {
+    "placeholder": "Napisz wiadomość",
+    "show": "Pokaż",
+    "shown": "Teraz na telewizorze.",
+    "tv_off": "Telewizor jest wyłączony.",
+    "durations": {
+      "10": "10 sekund",
+      "30": "30 sekund",
+      "60": "1 minuta",
+      "300": "5 minut",
+      "600": "10 minut"
+    },
+    "wake": "Włącz telewizor",
+    "dismiss": "Usuń",
+    "duration": "Czas trwania"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "Zasilanie",
+      "remote_art": "Sztuka",
+      "remote_up": "W górę",
+      "remote_down": "W dół",
+      "remote_left": "W lewo",
+      "remote_right": "W prawo",
+      "remote_select": "OK",
+      "remote_back": "Wstecz",
+      "remote_home": "Ekran główny",
+      "remote_source": "Źródło",
+      "volume_up": "Zwiększ głośność",
+      "volume_down": "Zmniejsz głośność",
+      "volume_mute": "Głośność wyciszona",
+      "channel_up": "Kanał w górę",
+      "channel_down": "Kanał w dół"
+    },
+    "screen": {
+      "off": "Wył.",
+      "art": "Sztuka",
+      "on": "Wł."
+    },
+    "screen_label": "Ekran"
   }
 }

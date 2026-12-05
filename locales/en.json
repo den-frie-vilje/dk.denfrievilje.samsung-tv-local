@@ -1,27 +1,27 @@
 {
   "permissions": {
     "title": "Let Homey control the TV",
-    "tv_intro": "The TV asks before it lets Homey control it. Turn the TV on, press the button below, then choose Allow on the TV with its remote.",
-    "tv_button": "Ask the TV",
+    "tv_intro": "The TV asks before it lets Homey control it. Turn the TV on, choose Connect, then choose Allow on the TV with its remote.",
+    "tv_button": "Connect",
     "tv_waiting": "Choose Allow on the TV now.",
-    "tv_done": "The TV allows Homey.",
-    "ip_intro": "This TV can also let Homey select inputs and switch it fully off, through IP Control. The TV asks once more, and only while it shows television, not art. It keeps one such permission, so another controller using IP Control is signed out.",
-    "ip_button": "Ask the TV for IP Control",
+    "tv_done": "Homey can control the TV.",
+    "ip_intro": "This TV can also let Homey select inputs and turn it fully off, through IP Control. The TV asks once more, and only while it shows television, not art. It keeps one such permission, so another controller using IP Control is signed out.",
+    "ip_button": "Connect",
     "ip_waiting": "Choose Allow on the TV now.",
-    "ip_done": "The TV allows IP Control."
+    "ip_done": "IP Control is allowed."
   },
   "apps": {
     "title": "Apps on the remote",
     "intro": "Choose the apps that get a button of their own on the remote page.",
     "loading": "Looking for the TV's apps…",
-    "none": "The TV showed no apps that this app knows.",
-    "tv_off": "The TV is off, so only the apps chosen before are listed. Turn it on to see all its apps.",
-    "no_tvs": "Add a TV first; its apps can then be chosen here.",
+    "none": "No apps found. Add one below.",
+    "tv_off": "Turn on the TV to see all its apps.",
+    "no_tvs": "Add a TV to choose its apps.",
     "add_label": "Another app",
-    "add_hint": "Paste the address of the app's page in Samsung TV Apps on samsung.com, or its id. Homey then asks the TV for it.",
+    "add_hint": "Paste the address of the app's page in Samsung TV Apps on samsung.com, or its ID.",
     "add_button": "Add",
-    "not_an_app": "That is not the address of an app or its id.",
-    "not_installed": "The TV does not have this app installed.",
+    "not_an_app": "Paste the address of an app's page, or its ID.",
+    "not_installed": "The TV doesn't have this app installed.",
     "add_needs_tv": "Turn the TV on to add an app."
   },
   "buttons": {
@@ -29,22 +29,23 @@
     "done": "Done"
   },
   "pair": {
-    "repair_needed": "The TV has not given Homey permission. Open this device in Homey and choose Repair.",
-    "not_allowed": "Nobody chose Allow on the TV. Press the button to ask again.",
-    "denied": "The TV denied access. On the TV, open Settings, General, External Device Manager, Device Connection Manager, Device List, remove Homey there, then ask again.",
-    "tv_not_on": "The TV is not on. Turn it on, then ask again.",
-    "no_tv_picked": "No TV was picked. Go back and pick one.",
+    "repair_needed": "The TV hasn't given Homey permission. Open this device in Homey and choose Repair.",
+    "not_allowed": "Allow wasn't chosen on the TV. Choose Connect to try again.",
+    "denied": "The TV denied access. On the TV, go to Settings > General > External Device Manager > Device Connection Manager > Device List, remove Homey, then choose Connect.",
+    "tv_not_on": "The TV is off. Turn it on and try again.",
+    "no_tv_picked": "Go back and choose a TV.",
     "ip_control_needs_tv_mode": "Turn the TV on and leave art mode first: the TV only shows the IP Control prompt while it shows television."
   },
   "error": {
-    "did_not_turn_on": "The TV did not turn on.",
-    "art_mode_not_reached": "The TV did not change art mode.",
+    "did_not_turn_on": "The TV didn't turn on.",
+    "art_mode_not_reached": "The TV didn't change art mode.",
     "ip_control_not_paired": "Selecting an input needs IP Control. Open this device in Homey and choose Repair to allow it.",
-    "volume_not_applied": "The TV kept its volume. When its sound goes to a soundbar or receiver, turn the volume up and down with the keys instead.",
+    "volume_not_applied": "The TV can't set the volume while sound plays through a soundbar or receiver. Use Volume up and Volume down instead.",
     "no_artworks": "There are no artworks in that collection.",
-    "no_image": "The Flow gave this card no image.",
+    "no_image": "Add an image tag to this card.",
     "url_not_playable": "The TV's media player fetches http and https addresses only. A camera's RTSP stream needs a relay such as go2rtc that serves it over http.",
-    "app_not_opened": "The TV did not open the app."
+    "app_not_opened": "The TV didn't open the app.",
+    "no_answer": "That didn't reach the TV. Try again."
   },
   "art": {
     "add_photo": "Add photo",
@@ -61,7 +62,7 @@
     "colour_temperature": "Colour tone",
     "collection": "Collection",
     "shuffle": "Shuffle",
-    "sensitivity": "Motion detector sensitivity",
+    "sensitivity": "Motion sensitivity",
     "brightness_sensor": "Brightness sensor",
     "matte_types": {
       "none": "None",
@@ -128,7 +129,48 @@
     "samsung_kept": "Art from Samsung can't be deleted from Homey.",
     "favourite": "Favourite",
     "choose": "Select",
-    "art_silent": "The TV's art is not answering. Restarting the TV brings it back.",
-    "layout_kept": "A layout stays with its photo."
+    "art_silent": "Art mode isn't responding. Restart the TV and try again.",
+    "artwork": "Artwork"
+  },
+  "message": {
+    "placeholder": "Write a message",
+    "show": "Show",
+    "shown": "On the TV now.",
+    "tv_off": "The TV is off.",
+    "durations": {
+      "10": "10 seconds",
+      "30": "30 seconds",
+      "60": "1 minute",
+      "300": "5 minutes",
+      "600": "10 minutes"
+    },
+    "wake": "Turn on TV",
+    "dismiss": "Remove",
+    "duration": "Duration"
+  },
+  "remote": {
+    "buttons": {
+      "remote_power": "Power",
+      "remote_art": "Art",
+      "remote_up": "Up",
+      "remote_down": "Down",
+      "remote_left": "Left",
+      "remote_right": "Right",
+      "remote_select": "OK",
+      "remote_back": "Back",
+      "remote_home": "Home",
+      "remote_source": "Source",
+      "volume_up": "Volume up",
+      "volume_down": "Volume down",
+      "volume_mute": "Volume muted",
+      "channel_up": "Channel up",
+      "channel_down": "Channel down"
+    },
+    "screen": {
+      "off": "Off",
+      "art": "Art",
+      "on": "On"
+    },
+    "screen_label": "Screen"
   }
 }
