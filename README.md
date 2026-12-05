@@ -117,3 +117,10 @@ The apps' names and logos belong to their owners and only identify the apps.
 [docs/protocol.md](docs/protocol.md) is the protocol reference and says what has been verified on
 a real set. [docs/prior-work.md](docs/prior-work.md) surveys other projects that control these TVs
 locally.
+
+## Licence
+
+Released under the GNU General Public License v3.0 or later; see [LICENSE](LICENSE).
+
+Samsung, The Frame and related names are trademarks of Samsung Electronics. This is an independent
+app, neither made nor endorsed by Samsung, and it reaches the TV over the local network only.

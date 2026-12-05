@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "compatibility": ">=13.5.0",
   "sdk": 3,
+  "source": "https://github.com/den-frie-vilje/dk.denfrievilje.samsung-tv-local",
   "platforms": [
     "local"
   ],
