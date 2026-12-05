@@ -93,6 +93,7 @@ const commands: Record<string, () => Promise<unknown>> = {
   'art-off': () => tv.setArtMode(false),
   'ip-on': () => tv.ipControl('powerControl', { power: 'powerOn' }),
   'ip-off': () => tv.ipControl('powerControl', { power: 'powerOff' }),
+  'ip-reboot': () => tv.ipControl('powerControl', { power: 'reboot' }),
   wol: () => (mac ? tv.wake(mac) : Promise.reject(new Error('no MAC address known'))),
   key: () => tv.key(argument ?? 'KEY_RETURN'),
   hold: () => tv.hold(argument ?? 'KEY_POWER', 3500),
