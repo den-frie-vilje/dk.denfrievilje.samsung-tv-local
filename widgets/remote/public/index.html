@@ -244,18 +244,14 @@
         opacity: 0.4;
       }
 
-      /* a press under way fills its button's background with a hard-stop gradient: a filled segment then an empty one,
-         meeting at --wait-at. Open-ended waits breathe that stop; a known wait slides it to nothing over the time */
-      @property --wait-at {
-        syntax: '<percentage>';
-        inherits: false;
-        initial-value: 100%;
-      }
+      /* a press under way fills its button's background with a hard-stop gradient: a filled segment then an empty one.
+         Open-ended waits breathe where the two meet; a known wait slides it to nothing over the time. Animated by
+         interpolating the whole gradient (both stops to the same value), which needs no @property */
       .working {
         background-image: linear-gradient(
           to right,
-          var(--homey-color-highlight) var(--wait-at),
-          transparent var(--wait-at)
+          var(--homey-color-highlight) 100%,
+          transparent 100%
         );
         background-repeat: no-repeat;
       }
@@ -269,10 +265,34 @@
       @keyframes wait-pulse {
         0%,
         100% {
-          --wait-at: 100%;
+          background-image: linear-gradient(
+            to right,
+            var(--homey-color-highlight) 100%,
+            transparent 100%
+          );
         }
         50% {
-          --wait-at: 30%;
+          background-image: linear-gradient(
+            to right,
+            var(--homey-color-highlight) 30%,
+            transparent 30%
+          );
+        }
+      }
+      @keyframes wait-recede {
+        from {
+          background-image: linear-gradient(
+            to right,
+            var(--homey-color-highlight) 100%,
+            transparent 100%
+          );
+        }
+        to {
+          background-image: linear-gradient(
+            to right,
+            var(--homey-color-highlight) 0%,
+            transparent 0%
+          );
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -484,22 +504,21 @@
           button.disabled = busy;
           if (!busy) {
             button.classList.remove('timed');
-            button.style.transition = '';
-            button.style.removeProperty('--wait-at');
+            button.style.animation = '';
             return;
           }
           if (wait && wait.remainingMs > 0 && wait.totalMs > 0) {
-            var left = Math.max(0, Math.min(1, wait.remainingMs / wait.totalMs));
-            button.classList.add('timed'); // stops the breathing so the fill can slide
-            button.style.transition = 'none';
-            button.style.setProperty('--wait-at', left * 100 + '%'); // start at what is left
-            void button.offsetWidth; // commit the start before the slide
-            button.style.transition = '--wait-at ' + Math.round(wait.remainingMs) + 'ms linear';
-            button.style.setProperty('--wait-at', '0%'); // slide to empty
+            // slide the gradient stop from what is left to empty over the remaining time; a negative delay starts the
+            // full-length animation partway, so it needs no @property
+            button.classList.add('timed'); // the class keeps the breathing off; the slide is this inline animation
+            var elapsed = Math.max(0, Math.round(wait.totalMs - wait.remainingMs));
+            button.style.animation = 'none';
+            void button.offsetWidth; // restart from this fresh remaining time
+            button.style.animation =
+              'wait-recede ' + Math.round(wait.totalMs) + 'ms linear -' + elapsed + 'ms forwards';
           } else {
-            button.classList.remove('timed'); // let the pulse keyframe breathe the stop
-            button.style.transition = '';
-            button.style.removeProperty('--wait-at');
+            button.classList.remove('timed'); // let the pulse keyframe breathe the gradient
+            button.style.animation = '';
           }
         }
         function shown() {
