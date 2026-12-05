@@ -301,6 +301,7 @@ describe('capabilitiesFor', () => {
       }),
       [
         'onoff',
+        'busy',
         'remote_power',
         'remote_up',
         'remote_down',
@@ -392,6 +393,7 @@ describe('capabilitiesFor', () => {
       }),
       [
         'onoff',
+        'busy',
         'screen',
         'remote_up',
         'remote_down',
@@ -424,6 +426,20 @@ describe('polling', () => {
     assert.equal(host.capabilities.get('art_mode'), false);
     assert.equal(host.capabilities.get('volume_set'), 0.25);
     assert.equal(host.capabilities.get('volume_mute'), true);
+  });
+
+  it('keeps a TV shown on while a heavy app blocks REST but the port stays open, and marks it off when unreachable', async () => {
+    const { controller, host, world, fake } = setup(FRAME, { volume: 25 });
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), true);
+    fake.openPorts.add(8001);
+    world.power = null; // the REST body is blocked while an app loads, but the port stays open
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), true);
+    assert.equal(controller.state, 'tv');
+    fake.openPorts.delete(8001); // the TV is off: the port refuses
+    await controller.poll();
+    assert.equal(host.capabilities.get('onoff'), false);
   });
 
   it('reports a Frame in art mode, with its brightness', async () => {
@@ -880,6 +896,38 @@ describe('the remote buttons', () => {
     assert.equal(world.power, 'standby');
   });
 
+  it('offers no wait until the TV is powered off, then a power-on cooldown for the widget to count down', async () => {
+    const { controller, world } = setup(FRAME, { artMode: true }, { ipControlToken: 'abc' });
+    const initial = controller.wait;
+    assert.equal(initial, null);
+    await controller.setOn(false);
+    assert.equal(world.power, 'standby');
+    const wait = controller.wait;
+    assert.ok(wait?.totalMs === 20_000 && wait.remainingMs > 0 && wait.remainingMs <= 20_000);
+  });
+
+  it('waits the power-on cooldown out before waking, so turning off then straight on does not fail', async () => {
+    const { controller, world, fake } = setup(FRAME, { artMode: true }, { ipControlToken: 'abc' });
+    await controller.setOn(false);
+    const before = fake.sleeps.length;
+    await controller.setOn(true);
+    assert.equal(world.power, 'on');
+    // the wake slept out the cooldown that was still left
+    assert.ok(fake.sleeps.slice(before).some((ms) => ms >= 10_000));
+  });
+
+  it('shows Busy while a transition runs and clears it when the TV settles', async () => {
+    const { controller, host } = setup(
+      [...FRAME, 'busy'],
+      { power: 'standby' },
+      { ipControlToken: 'abc' },
+    );
+    const settling = controller.setOn(true);
+    assert.equal(host.capabilities.get('busy'), true);
+    await settling;
+    assert.equal(host.capabilities.get('busy'), false);
+  });
+
   it('shows art when Art is lit, also from standby', async () => {
     const { controller, world } = setup(FRAME, { power: 'standby' }, { ipControlToken: 'abc' });
     await controller.press('remote_art', true);
@@ -1084,10 +1132,10 @@ describe('art mode', () => {
     assert.ok(!fake.artRequests.some((request) => request['request'] === 'set_artmode_status'));
   });
 
-  it('presses nothing while the art channel cannot say the TV shows art, as a press would toggle television into art', async () => {
+  it('presses nothing while the art channel cannot say the TV shows art, as a press would toggle television into art, and reaches television best effort rather than failing', async () => {
     const { controller, fake } = setup(FRAME, { artMode: true });
     fake.artReply = () => ({ event: 'error', error_code: '-1' });
-    await assert.rejects(controller.setArtMode(false), /art.art_silent/);
+    await assert.doesNotReject(controller.setArtMode(false));
     assert.deepEqual(fake.keys, []);
   });
 
@@ -1216,6 +1264,12 @@ describe('art mode', () => {
       !fake.rpcRequests.some((request) => (request['params'] as Json)['power'] === 'reboot'),
     );
     assert.equal(world.power, 'on');
+  });
+
+  it('reaches television with a hung art service instead of failing on it, since television does not need the art channel', async () => {
+    const { controller } = setup(FRAME, { artSilent: true }, { ipControlToken: 'abc' });
+    controller.state = 'tv';
+    await assert.doesNotReject(controller.setOn(true));
   });
 
   it('keeps the order of quick presses: art off then art on, fired at once from art, ends in art without a press', async () => {

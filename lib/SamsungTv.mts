@@ -368,6 +368,14 @@ export class SamsungTv extends EventEmitter<SamsungTvEvents> {
     }
   }
 
+  /**
+   * Whether the TV answers on its REST port. A heavy app loading can block the REST body though the TV is on, so a
+   * null `info()` with the port still open means on and busy, not off; a TV that is off refuses the port.
+   */
+  reachable(): Promise<boolean> {
+    return this.transports.portOpen(this.address, 8001);
+  }
+
   /** Probes the TV, which has to be on, for what it supports. */
   async detectFeatures(): Promise<Features> {
     const info = await this.info();

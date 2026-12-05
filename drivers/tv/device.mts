@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import Homey from 'homey';
 
+import { plainError } from '../../lib/errors.mts';
 import type { FlowContext } from '../../lib/flows.mts';
 import { SamsungTv } from '../../lib/SamsungTv.mts';
 import type { Artwork, TvApp } from '../../lib/SamsungTv.mts';
@@ -13,7 +14,7 @@ import {
   remoteAppButtons,
   TvController,
 } from '../../lib/TvController.mts';
-import type SamsungTvApp from '../../app.mts';
+import SamsungTvApp from '../../app.mts';
 
 const POLL_INTERVAL = 10_000;
 const RETIRED_CAPABILITIES = ['button.pair_tv', 'button.pair_ip_control'];
@@ -26,10 +27,12 @@ export default class TvDevice extends Homey.Device implements FlowContext {
 
   private pollTimer: NodeJS.Timeout | null = null;
   private artworkImage: Homey.Image | null = null;
+  /** Homey's error log, for a promise's catch. */
+  private readonly logError = (error: unknown): void => {
+    this.error(error);
+  };
 
-  /**
-   *
-   */
+  /** Connects the device to its TV, brings its buttons up to date, and starts following the TV. */
   override async onInit(): Promise<void> {
     this.tv = new SamsungTv({
       address: this.getStoreValue('address') as string,
@@ -40,13 +43,20 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     this.controller = new TvController(this.tv, this, {
       sleep: (milliseconds) => sleep(milliseconds),
       now: () => Date.now(),
-      onArtworkChanged: (artwork, changed) => { this.onArtworkChanged(artwork, changed); },
+      onArtworkChanged: (artwork, changed) => {
+        this.onArtworkChanged(artwork, changed);
+      },
       translate: (key) => this.homey.__(key),
       drawMessage: (text) => drawPng(messageSvg(text)),
-      publish: (bytes, type, extension, lifetime) =>
-        (this.homey.app as SamsungTvApp).media.publish(bytes, type, extension, lifetime),
+      publish: (bytes, type, extension, lifetime) => {
+        const { app } = this.homey;
+        if (!(app instanceof SamsungTvApp)) throw new Error('The app is not running.');
+        return app.media.publish(bytes, type, extension, lifetime);
+      },
       later: (milliseconds, run) => {
-        this.homey.setTimeout(() => run().catch(this.error), milliseconds);
+        this.homey.setTimeout(() => {
+          run().catch(this.logError);
+        }, milliseconds);
       },
     });
 
@@ -68,12 +78,16 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     for (const button of buttons) {
       if (!this.hasCapability(button)) await this.addCapability(button);
     }
+    // the Busy sensor, added to TVs paired before it existed
+    if (!this.hasCapability('busy')) await this.addCapability('busy');
     for (const capability of this.getCapabilities()) this.listen(capability);
     // apps chosen before they had buttons of their own move to them
     await this.setRemoteApps((this.getStoreValue('remoteApps') ?? []) as TvApp[]);
 
     if (this.hasCapability('art_mode')) await this.showArtworkImage();
-    this.pollTimer = this.homey.setInterval(() => { this.poll(); }, POLL_INTERVAL);
+    this.pollTimer = this.homey.setInterval(() => {
+      this.poll();
+    }, POLL_INTERVAL);
     this.poll();
   }
 
@@ -101,7 +115,19 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     const listener = isAppButton(capability)
       ? (value: boolean) => controller.press(capability, value)
       : listeners[capability];
-    if (listener) this.registerCapabilityListener(capability, listener);
+    // a button that fails says so in words a person reads, on the device's page and in the remote widget
+    if (listener) {
+      this.registerCapabilityListener(
+        capability,
+        async (value: unknown, options: { duration?: number }) => {
+          try {
+            await listener(value, options);
+          } catch (error) {
+            throw plainError(error, (key) => this.homey.__(key));
+          }
+        },
+      );
+    }
   }
 
   /**
@@ -112,7 +138,7 @@ export default class TvDevice extends Homey.Device implements FlowContext {
   override async setCapabilityValue(capability: string, value: unknown): Promise<void> {
     const changed = this.getCapabilityValue(capability) !== value;
     await super.setCapabilityValue(capability, value);
-    if (changed) this.homey.api.realtime('remote', { device: this.getId() }).catch(this.error);
+    if (changed) this.homey.api.realtime('remote', { device: this.getId() }).catch(this.logError);
   }
 
   /** The apps that get a button on the remote page: buttons for the others go, new ones come. */
@@ -155,7 +181,7 @@ export default class TvDevice extends Homey.Device implements FlowContext {
   }
 
   private poll(): void {
-    this.controller.poll().catch(this.error);
+    this.controller.poll().catch(this.logError);
   }
 
   /** The artwork on show, as the tag of the artwork trigger; not a camera view, which opened the device on it. */
@@ -169,11 +195,11 @@ export default class TvDevice extends Homey.Device implements FlowContext {
   }
 
   private onArtworkChanged(artwork: Artwork, changed: boolean): void {
-    this.artworkImage?.update().catch(this.error);
+    this.artworkImage?.update().catch(this.logError);
     // the art widget follows the TV, as Athom's Gallery app tells its widget (app.js, homey.api.realtime)
     this.homey.api
       .realtime('art', { device: this.getId(), id: artwork.content_id })
-      .catch(this.error);
+      .catch(this.logError);
     if (!changed) return;
     this.homey.flow
       .getDeviceTriggerCard('artwork_changed')
@@ -181,54 +207,44 @@ export default class TvDevice extends Homey.Device implements FlowContext {
         content_id: artwork.content_id,
         ...(this.artworkImage ? { artwork: this.artworkImage } : {}),
       })
-      .catch(this.error);
+      .catch(this.logError);
   }
 
   // --- Discovery: Homey tells the device where its TV is ---
 
-  /**
-   *
-   */
+  /** Whether a TV Homey found is this device's, by the id it was added with. */
   override onDiscoveryResult(result: Homey.DiscoveryResult): boolean {
     return result.id === (this.getData() as { id: string }).id;
   }
 
-  /**
-   *
-   */
+  /** Homey found the TV, perhaps at a new address. */
   override async onDiscoveryAvailable(result: Homey.DiscoveryResultMDNSSD): Promise<void> {
     this.onDiscoveryAddressChanged(result);
   }
 
-  /**
-   *
-   */
+  /** Follows the TV to its new address, and reads it there. */
   override onDiscoveryAddressChanged(result: Homey.DiscoveryResultMDNSSD): void {
     if (result.address === this.tv.address) return;
     this.tv.address = result.address;
     this.tv.close();
-    this.setStoreValue('address', result.address).catch(this.error);
+    this.setStoreValue('address', result.address).catch(this.logError);
     this.poll();
   }
 
-  /**
-   *
-   */
+  /** Homey saw the TV again, so it is read at once. */
   override onDiscoveryLastSeenChanged(): void {
     this.poll();
   }
 
-  /**
-   *
-   */
+  /** Reads the TV again once Homey has stored the new settings. */
   override async onSettings(): Promise<void> {
     // Homey stores the new settings after this returns; read them on the next turn
-    this.homey.setTimeout(() => { this.poll(); }, 0);
+    this.homey.setTimeout(() => {
+      this.poll();
+    }, 0);
   }
 
-  /**
-   *
-   */
+  /** Stops following the TV, closes its connections and lets go of the artwork's image. */
   override async onUninit(): Promise<void> {
     if (this.pollTimer) this.homey.clearInterval(this.pollTimer);
     this.tv.close();

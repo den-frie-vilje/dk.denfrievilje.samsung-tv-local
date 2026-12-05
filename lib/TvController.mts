@@ -54,6 +54,12 @@ export type ScreenMode = 'tv' | 'art';
 
 const HOLD_TO_POWER_OFF = 3500;
 const TURN_ON_WITHIN = 30_000;
+/**
+ * After a power off the TV ignores a power on for a short while. The app waits this out before waking, so turning off
+ * then straight on does not fail, and the wait has a length the widget can count down.
+ */
+// shortcut: the length is an estimate; measure it on the set and set POWER_ON_COOLDOWN from there.
+const POWER_ON_COOLDOWN = 20_000;
 /** Rounds of a second between the wake-ups that are safe to repeat: IP Control power on and Wake-on-LAN. */
 const WAKE_EVERY = 10;
 /** A restart takes a Frame off the network for about a minute (docs/protocol.md, Art service). */
@@ -119,6 +125,8 @@ export const REMOTE_KEYS: Readonly<Record<string, string>> = {
 export function capabilitiesFor(features: Features, apps: readonly TvApp[] = []): string[] {
   return [
     'onoff',
+    // true while the TV is carrying out a change or waiting out a hardware cooldown
+    'busy',
     // a Frame's ladder (off, standby, art, on) is one picker; other TVs have off and on, the Power button
     ...(features.artMode ? ['screen'] : ['remote_power']),
     ...Object.keys(REMOTE_KEYS),
@@ -251,6 +259,8 @@ export class TvController {
   state: PowerState = 'off';
   /** Whether the TV has been read since the controller started; until then `state` says nothing. */
   private seen = false;
+  /** When the TV was last powered off, for the power-on cooldown that follows it. */
+  private poweredOffAt = -Infinity;
   /** The known app on screen while the TV shows television; null when it is not a known app or unknown. */
   app: TvApp | null = null;
   artwork: Artwork | null = null;
@@ -299,12 +309,15 @@ export class TvController {
         translate: (key) => options.translate(key),
       }),
     );
-    // the poll mirrors where a transition got to, once the machine is at rest again
-    let moving = false;
+    // Busy is true while a transition moves the TV; the poll mirrors where it got to once it rests again
+    let busy = false;
     this.transitions.subscribe((snapshot) => {
-      const rests = snapshot.matches('idle');
-      if (moving && rests) void this.poll();
-      moving = !rests;
+      const resting = snapshot.matches('idle');
+      if (busy !== !resting) {
+        busy = !resting;
+        this.set('busy', busy);
+        if (resting) void this.poll();
+      }
     });
     this.transitions.start();
     tv.on('token', (token) => {
@@ -451,6 +464,9 @@ export class TvController {
 
   private async refresh(): Promise<void> {
     const info = await this.tv.info();
+    // a heavy app (DRTV) can block the REST body though the TV is on; a null read with the port still open is on, not off
+    if (!info && (this.state === 'tv' || this.state === 'art') && (await this.tv.reachable()))
+      return;
     const powered = derivePowerState(info, null) === 'tv';
     if (powered && !(await this.paired())) return;
 
@@ -704,14 +720,30 @@ export class TvController {
     return !this.transitions.getSnapshot().matches('idle');
   }
 
+  /**
+   * A hardware wait under way with a known length, for the widget to count down: the power-on cooldown after a power
+   * off. `remainingMs` is measured now, so the widget needs no clock of the TV's; null when no such wait is on.
+   */
+  get wait(): { remainingMs: number; totalMs: number } | null {
+    const remaining = this.poweredOffAt + POWER_ON_COOLDOWN - this.options.now();
+    return remaining > 0 ? { remainingMs: remaining, totalMs: POWER_ON_COOLDOWN } : null;
+  }
+
   /** The state as far as the goal needs it; null while the art channel cannot say whether a Frame shows art. */
   private async readState(goal: Goal): Promise<TvState | null> {
-    const power = derivePowerState(await this.tv.info(), null);
-    if (power !== 'tv') return { power, app: null };
+    const info = await this.tv.info();
+    const power = derivePowerState(info, null);
+    if (power !== 'tv') {
+      // a heavy app blocks the REST body while it loads; the port staying open means the TV is on, coming up
+      if (!info && (await this.tv.reachable())) return { power: 'tv', app: null };
+      return { power, app: null };
+    }
     if (goal.to === 'app')
       return { power: 'tv', app: (await this.tv.appVisible(goal.app.id)) ? goal.app.id : null };
     if ((goal.to === 'art' || goal.to === 'tv') && this.has('art_mode')) {
       const artMode = await this.tv.artMode().catch(() => null);
+      // a silent channel is retried (lib/states.mts); it fails only an art goal, and a television goal reaches best
+      // effort, as the channel going quiet is normal on a Frame showing television
       if (artMode === null) return null;
       return { power: artMode ? 'art' : 'tv', app: null };
     }
@@ -731,6 +763,8 @@ export class TvController {
       case 'launch':
         return goal.to === 'app' ? this.tv.launch(goal.app).catch(() => undefined) : undefined;
       case 'power off':
+        // the power-on cooldown counts from here, as the TV ignores a wake for a while after this
+        this.poweredOffAt = this.options.now();
         // IP Control can answer "Server error" just after a restart: it is asked a few times before the power key is
         // held, as a held key may power a Frame fully down, out of the network's reach
         for (let attempt = 0; attempt < 3 && this.tv.ipControlToken; attempt++) {
@@ -749,11 +783,16 @@ export class TvController {
    * The power key toggles, so it goes once only, and only to a TV in standby.
    */
   private async powerOn(): Promise<void> {
+    // the TV ignores a power on for a while after a power off; wait that cooldown out first so the wake does not fail
+    const cooldownLeft = this.poweredOffAt + POWER_ON_COOLDOWN - this.options.now();
+    if (cooldownLeft > 0) await this.options.sleep(cooldownLeft);
     const deadline = this.options.now() + TURN_ON_WITHIN;
     let pressed = false;
     for (let round = 0; this.options.now() < deadline; round++) {
       const info = await this.tv.info();
       if (derivePowerState(info, null) === 'tv') return;
+      // woken into a heavy app that blocks REST while it loads: the port is open though the body is not ready
+      if (!info && (await this.tv.reachable())) return;
       if (round % WAKE_EVERY === 0) {
         const viaIpControl = await this.ipControlPower('powerOn');
         if (!viaIpControl && info && !pressed) {

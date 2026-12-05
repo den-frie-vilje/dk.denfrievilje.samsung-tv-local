@@ -182,6 +182,11 @@ export function transitionMachine(io: TransitionIo) {
       // restart has cleared (docs/protocol.md, Art service); only a Frame nobody watches is restarted, and once
       silenceFinal: ({ context }) =>
         context.silent >= 2 && (context.watched !== false || context.restarted),
+      // only an art goal needs the art channel; reaching television does not, so a silent channel fails art alone
+      silenceFinalArt: ({ context }) =>
+        context.silent >= 2 &&
+        (context.watched !== false || context.restarted) &&
+        context.goal?.to === 'art',
       // a Frame just woken is given half a minute first
       restartDue: ({ context }) =>
         context.silent >= 2 && io.now() - context.wokeAt >= ART_START_WITHIN,
@@ -441,10 +446,12 @@ export function transitionMachine(io: TransitionIo) {
       artSilent: {
         always: [
           {
-            guard: 'silenceFinal',
+            guard: 'silenceFinalArt',
             target: 'failed',
             actions: { type: 'fail', params: { key: 'art.art_silent' } },
           },
+          // a television goal reaches best effort once the channel is given up on, rather than failing on it
+          { guard: 'silenceFinal', target: 'arrived' },
           { guard: 'restartDue', target: 'restarting' },
           { target: 'silentPause' },
         ],
