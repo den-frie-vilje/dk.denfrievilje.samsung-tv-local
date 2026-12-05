@@ -5,6 +5,7 @@
 import type Homey from 'homey/lib/Homey.js';
 
 import type TvDevice from '../../drivers/tv/device.mts';
+import { plainRoutes } from '../../lib/errors.mts';
 import { Uploads } from '../../lib/uploads.mts';
 
 interface Request {
@@ -21,7 +22,7 @@ function frame(homey: Homey, id: unknown): TvDevice {
   return device;
 }
 
-export default {
+export default plainRoutes({
   async getGallery({ homey, query }: Request) {
     return frame(homey, query?.['device']).controller.artGallery();
   },
@@ -56,4 +57,4 @@ export default {
     const photo = uploads.add({ upload: body?.['upload'], index: body?.['index'], count: body?.['count'], data: body?.['data'] });
     return photo ? { id: await device.controller.addPhoto(photo) } : { id: null };
   },
-};
+});

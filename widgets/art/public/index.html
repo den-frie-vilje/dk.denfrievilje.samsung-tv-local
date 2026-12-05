@@ -13,7 +13,7 @@
     .strip { display: flex; flex-wrap: nowrap; gap: var(--homey-su-2); overflow-x: auto; overscroll-behavior-x: contain;
       margin: calc(var(--homey-su-1) * -1); padding: var(--homey-su-1); scrollbar-width: none; }
     .strip::-webkit-scrollbar { display: none; }
-    .tile { position: relative; flex: 0 0 auto; width: 64px; aspect-ratio: 16 / 9; border: 0; padding: 0; display: grid; place-items: center;
+    .tile { position: relative; flex: 0 0 auto; width: 80px; aspect-ratio: 16 / 9; border: 0; padding: 0; display: grid; place-items: center;
       border-radius: var(--homey-border-radius-small); overflow: hidden; background: var(--homey-line-color-light); cursor: pointer;
       color: var(--homey-text-color-light); }
     .tile img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 150ms ease-out; }
@@ -31,14 +31,15 @@
     .artwork img.shown { opacity: 1; }
     .artwork svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-    .tools { display: flex; align-items: center; gap: var(--homey-su-1); min-height: 40px; }
+    .tools { display: flex; align-items: center; gap: var(--homey-su-1); min-height: 44px; }
     .tools .spacer { flex: 1 1 auto; }
-    .tool { position: relative; display: inline-flex; align-items: center; gap: var(--homey-su-1); height: 40px; padding: 0 var(--homey-su-2);
-      border: 0; background: none; font: inherit; font-size: var(--homey-font-size-small); color: var(--homey-text-color-light);
+    .tool { position: relative; display: inline-flex; align-items: center; gap: var(--homey-su-1); height: 44px; padding: 0 var(--homey-su-2);
+      border: 0; background: none; font: inherit; font-size: var(--homey-font-size-small); color: var(--homey-text-color);
       cursor: pointer; border-radius: var(--homey-border-radius-small); }
-    .tool[aria-expanded="true"], .tool[aria-pressed="true"] { color: var(--homey-text-color); }
     .tool .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: currentColor; }
-    .tool.only { width: 40px; padding: 0; justify-content: center; }
+    .tool .chevron { transition: transform 150ms ease-out; }
+    .tool[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .tool.only { width: 44px; padding: 0; justify-content: center; }
     .tool.armed { color: var(--homey-text-color-danger); }
     .tool select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
     #favourite[aria-pressed="true"] { color: var(--homey-color-highlight); }
@@ -48,7 +49,7 @@
     .note:empty { display: none; }
 
     .panel { display: grid; gap: var(--homey-su-1); }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: var(--homey-su-4); min-height: 40px;
+    .row { display: flex; align-items: center; justify-content: space-between; gap: var(--homey-su-4); min-height: 44px;
       color: var(--homey-text-color); font-size: var(--homey-font-size-default); }
     .row label, .row .name { flex: 1 1 auto; }
     .value { color: var(--homey-text-color-light); }
@@ -62,7 +63,17 @@
     .swatches { display: flex; flex-wrap: nowrap; gap: var(--homey-su-2); overflow-x: auto; scrollbar-width: none;
       margin: 0 calc(var(--homey-su-1) * -1); padding: var(--homey-su-1); }
     .swatches::-webkit-scrollbar { display: none; }
-    .swatch { flex: 0 0 auto; width: 28px; height: 28px; border-radius: var(--homey-border-radius-small); border: 0; padding: 0;
+
+    /* each mount previewed on the artwork on screen; the picture sits in the mount's windows */
+    .mounts { display: flex; flex-wrap: nowrap; gap: var(--homey-su-2); overflow-x: auto; scrollbar-width: none;
+      margin: 0 calc(var(--homey-su-1) * -1); padding: var(--homey-su-1); }
+    .mounts::-webkit-scrollbar { display: none; }
+    .mount-preview { position: relative; flex: 0 0 auto; width: 78px; height: 44px; border: 0; padding: 0; cursor: pointer;
+      border-radius: var(--homey-border-radius-small); overflow: hidden; background: var(--homey-line-color-light); }
+    .mount-preview img { position: absolute; }
+    .mount-preview .mount-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mount-preview[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--homey-background-color), 0 0 0 4px var(--homey-color-highlight); }
+    .swatch { flex: 0 0 auto; width: 32px; height: 32px; border-radius: var(--homey-border-radius-small); border: 0; padding: 0;
       cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
     .swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--homey-background-color),
       0 0 0 4px var(--homey-color-highlight); }
@@ -82,7 +93,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 
     /* the skeleton: the strip and the tools keep their place while the TV answers */
-    main.loading .tools { visibility: hidden; }
+    main.loading .tools, main.loading #add { visibility: hidden; }
   </style>
 </head>
 <body class="homey-widget">
@@ -94,7 +105,7 @@
 
     <div class="tools">
       <button class="tool" id="mount-tool" type="button" aria-expanded="false" aria-controls="mount-panel"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M136.61-65.87q-28.43 0-49.59-21.15-21.15-21.16-21.15-49.57v-606.46q0-28.34 21.15-49.49 21.16-21.16 49.59-21.16h176.04l140.7-133.21q11.66-10.7 26.65-10.7 14.99 0 26.65 10.7l141.26 132.84h175.48q28.37 0 49.84 21.41 21.47 21.41 21.47 49.7v606.38q0 28.4-21.47 49.56-21.47 21.15-49.84 21.15H136.61Zm8.48-79.22h669.82v-589.39H145.09v589.39Zm100-139.56v-310.26q0-16.69 11.45-28.13 11.45-11.44 28.16-11.44h390.6q16.71 0 28.16 11.44t11.45 28.13v310.26q0 16.69-11.45 28.12-11.45 11.44-28.16 11.44H284.7q-16.71 0-28.16-11.44-11.45-11.43-11.45-28.12Z"/></svg><span id="mount-name"></span><svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.2a.75.75 0 0 1 1.06 0L6 6.94l2.74-2.74a.75.75 0 1 1 1.06 1.06L6.53 8.53a.75.75 0 0 1-1.06 0L2.2 5.26a.75.75 0 0 1 0-1.06Z"/></svg></button>
-      <span class="tool" id="filter-tool"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M379.52-96.17q-45.74-35.39-62.09-101.79-75.39 17.92-130.28-15.5-54.89-33.41-74.28-97.8-18.83-41.78-9.39-89.46Q112.91-448.39 163-480q-52.09-33.17-60.81-81.2-8.71-48.02 11.24-89.23 19.96-63.27 75.42-96.4Q244.3-779.96 318-761.48q16.35-66.39 62.09-102.35 45.74-35.95 98.91-35.95 53.17 0 98.91 35.95 45.74 35.96 62.09 102.35 73.7-17.91 129.44 14.94 55.74 32.84 75.13 96.11 19.95 40.65 10.95 89.23-9 48.59-60.52 81.2 49.52 31.61 58.74 80.35 9.22 48.74-9.74 88.39-19.95 62.69-75.13 96.96-55.17 34.26-129.43 16.34-16.35 66.4-62.37 101.79-46.03 35.39-98.92 35.39t-98.63-35.39ZM479-313q69 0 117.5-48.5T645-480q0-70-48.5-118.5T479-647q-69 0-115.5 48.5T317-480q0 70 46.5 118.5T479-313Z"/></svg><span id="filter-label"></span><select id="filter"></select></span>
+      <span class="tool" id="filter-tool"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M379.52-96.17q-45.74-35.39-62.09-101.79-75.39 17.92-130.28-15.5-54.89-33.41-74.28-97.8-18.83-41.78-9.39-89.46Q112.91-448.39 163-480q-52.09-33.17-60.81-81.2-8.71-48.02 11.24-89.23 19.96-63.27 75.42-96.4Q244.3-779.96 318-761.48q16.35-66.39 62.09-102.35 45.74-35.95 98.91-35.95 53.17 0 98.91 35.95 45.74 35.96 62.09 102.35 73.7-17.91 129.44 14.94 55.74 32.84 75.13 96.11 19.95 40.65 10.95 89.23-9 48.59-60.52 81.2 49.52 31.61 58.74 80.35 9.22 48.74-9.74 88.39-19.95 62.69-75.13 96.96-55.17 34.26-129.43 16.34-16.35 66.4-62.37 101.79-46.03 35.39-98.92 35.39t-98.63-35.39ZM479-313q69 0 117.5-48.5T645-480q0-70-48.5-118.5T479-647q-69 0-115.5 48.5T317-480q0 70 46.5 118.5T479-313Z"/></svg><span id="filter-label"></span><select id="filter" aria-labelledby="filter-label"></select></span>
       <span class="spacer"></span>
       <button class="tool only" id="favourite" type="button" aria-pressed="false" hidden><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450.37-132.7q-14.11-5.13-24.94-15.95l-53.56-50.13q-123.44-113.31-214.72-219.5Q65.87-524.48 65.87-643q0-96.22 64.17-160.96 64.18-64.74 159.39-64.74 50.44 0 99.87 22.81 49.44 22.8 90.13 76.54 45.7-53.74 92.14-76.54Q618-868.7 669.43-868.7q95.79 0 160.53 64.74T894.7-643q0 118.52-92.13 224.72-92.13 106.19-215 220.06L534-148.65q-10.83 10.82-25.22 15.95-14.39 5.14-29.35 5.14-14.95 0-29.06-5.14Z"/></svg></button>
       <button class="tool only" id="delete" type="button"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M256.48-105.87q-33.49 0-56.64-22.98t-23.15-56.24v-560.39h-11q-16.7 0-28.15-11.5t-11.45-28.28q0-16.78 11.45-28.11 11.45-11.33 28.15-11.33h172.7q0-16.95 11.45-28.56T378-864.87h203.43q16.71 0 28.16 11.77t11.45 28.4h173.27q16.7 0 28.15 11.51 11.45 11.5 11.45 28.28t-11.45 28.11q-11.45 11.32-28.15 11.32h-11v560.39q0 33.26-23.15 56.24-23.15 22.98-56.64 22.98H256.48Zm162.87-170.81q9.91-10.12 9.91-24.41v-329.95q0-14.29-10.09-24.41-10.09-10.12-24.89-10.12t-24.72 10.12q-9.91 10.12-9.91 24.41v329.95q0 14.29 10.09 24.41 10.09 10.11 24.89 10.11t24.72-10.11Zm171.37 0q10.19-10.12 10.19-24.41v-329.95q0-14.29-10.31-24.41-10.31-10.12-24.89-10.12t-24.78 10.12q-10.19 10.12-10.19 24.41v329.95q0 14.29 10.48 24.41 10.48 10.11 24.89 10.11t24.61-10.11Z"/></svg></button>
@@ -103,7 +114,7 @@
     <p class="note" id="note" role="status"></p>
 
     <div class="panel" id="mount-panel" hidden>
-      <div class="row" id="matte-row"><label for="matte-type" id="matte-label"></label><span class="choice"><select id="matte-type"></select><svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.2a.75.75 0 0 1 1.06 0L6 6.94l2.74-2.74a.75.75 0 1 1 1.06 1.06L6.53 8.53a.75.75 0 0 1-1.06 0L2.2 5.26a.75.75 0 0 1 0-1.06Z"/></svg></span></div>
+      <div class="mounts" id="mount-previews" role="group"></div>
       <div class="swatches" id="matte-colours" role="group"></div>
     </div>
 
@@ -158,9 +169,14 @@
       function name(button, key) { var text = Homey.__(key); button.setAttribute('aria-label', text); button.title = text; }
 
       label('filter-label', 'art.filter');
-      label('matte-label', 'art.matte');
+      element('mount-previews').setAttribute('aria-label', Homey.__('art.matte'));
       element('matte-colours').setAttribute('aria-label', Homey.__('art.matte_colour'));
-      name(element('mount-tool'), 'art.matte');
+      // keep the mount previews showing the artwork on screen as its thumbnail loads
+      element('current').addEventListener('load', function () {
+        Array.prototype.forEach.call(element('mount-previews').querySelectorAll('img'), function (img) {
+          img.src = element('current').src;
+        });
+      });
       name(element('favourite'), 'art.favourite');
       name(element('delete'), 'art.delete');
       name(element('settings-tool'), 'art.settings');
@@ -194,11 +210,12 @@
         var row = element('pieces');
         Array.prototype.slice.call(row.querySelectorAll('button')).forEach(function (tile) { row.removeChild(tile); });
         var queue = paint(element('current'), gallery.current.id);
-        gallery.pieces.forEach(function (one) {
+        gallery.pieces.forEach(function (one, index) {
           var tile = document.createElement('button');
           tile.type = 'button';
           tile.className = 'tile';
           tile.dataset.id = one.id;
+          tile.setAttribute('aria-label', Homey.__('art.artwork') + ' ' + (index + 1));
           tile.setAttribute('aria-current', String(one.id === gallery.current.id));
           var img = document.createElement('img');
           img.alt = '';
@@ -266,16 +283,67 @@
         // a layout mount (from SmartThings, or composed) keeps its layout; only its colour changes
         var locked = gallery.mattes.types.indexOf(parts[0]) === -1;
         element('mount-name').textContent = Homey.__('art.matte_types.' + parts[0]);
-        options(element('matte-type'), gallery.mattes.types.map(function (type) { return [type, Homey.__('art.matte_types.' + type)]; }), parts[0]);
-        element('matte-row').hidden = locked;
+        // the tool is named by what it is and what it shows: Mount, and the mount on the piece
+        element('mount-tool').setAttribute('aria-label', Homey.__('art.matte') + ': ' + Homey.__('art.matte_types.' + parts[0]));
+        mountPreviews(parts[0]);
+        element('mount-previews').hidden = locked;
         swatches(parts[1]);
         element('matte-colours').hidden = parts[0] === 'none';
         options(element('filter'), [['', Homey.__('art.choose'), true]].concat(gallery.filters.map(function (filter) { return [filter, Homey.__('art.filters.' + filter)]; })), '');
+        // only the person's own photos can be deleted, and only Samsung's art can be a favourite
         element('favourite').hidden = current.own;
         element('favourite').setAttribute('aria-pressed', String(current.favourite));
+        element('delete').hidden = !current.own;
         disarm();
         drawMount();
-        note(locked ? Homey.__('art.layout_kept') : '');
+        note('');
+      }
+
+      // each mount, previewed on the artwork on screen: the picture sits in the mount's windows, a layout lies over
+      // it with its holes cut, as drawMount draws the piece itself. Tapping one applies it with the current colour.
+      function mountPreviews(chosen) {
+        var group = element('mount-previews');
+        group.textContent = '';
+        var src = element('current').src;
+        var colour = gallery.mattes.swatches[currentColour()] || '';
+        gallery.mattes.types.forEach(function (type) {
+          var geo = type !== 'none' && gallery.mounts[type];
+          var tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'mount-preview';
+          tile.dataset.type = type;
+          tile.setAttribute('aria-pressed', String(type === chosen));
+          var name = Homey.__('art.matte_types.' + type);
+          tile.setAttribute('aria-label', name);
+          tile.title = name;
+          var img = document.createElement('img');
+          img.alt = '';
+          if (src) img.src = src;
+          if (!geo) {
+            img.style.cssText = 'left:0;top:0;width:100%;height:100%;object-fit:contain';
+          } else if (geo.picture !== 'under') {
+            var w = geo.windows[0];
+            img.style.cssText =
+              'left:' + w[0] * 100 + '%;top:' + w[1] * 100 + '%;width:' + (w[2] - w[0]) * 100 +
+              '%;height:' + (w[3] - w[1]) * 100 + '%;object-fit:' + geo.picture;
+          } else {
+            img.style.cssText = 'left:0;top:0;width:100%;height:100%;object-fit:cover';
+            tile.style.backgroundColor = colour;
+          }
+          tile.appendChild(img);
+          if (geo && geo.picture === 'under') {
+            var holes = geo.windows.map(function (win) {
+              return 'M' + win[0] + ' ' + win[1] + 'H' + win[2] + 'V' + win[3] + 'H' + win[0] + 'Z';
+            }).join('');
+            tile.insertAdjacentHTML('beforeend',
+              '<svg class="mount-overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">' +
+              '<path fill-rule="evenodd" fill="' + colour + '" d="M0 0H1V1H0Z' + holes + '"/></svg>');
+          }
+          tile.addEventListener('click', function () {
+            mount(type === 'none' ? 'none' : type + '_' + currentColour());
+          });
+          group.appendChild(tile);
+        });
       }
 
       function swatches(chosen) {
@@ -317,11 +385,6 @@
           note(message(error), true);
         });
       }
-      element('matte-type').addEventListener('change', function () {
-        var type = element('matte-type').value;
-        mount(type === 'none' ? 'none' : type + '_' + currentColour());
-      });
-
       // one panel at a time opens under the tools
       function open(panel, tool) {
         var opening = element(panel).hidden;
@@ -354,7 +417,7 @@
           .catch(function (error) { element('favourite').setAttribute('aria-pressed', String(!on)); note(message(error), true); });
       });
 
-      // delete: two taps, as a widget has no dialog to confirm with; Samsung's art says why it stays
+      // delete: two taps, as a widget has no dialog to confirm with
       var armed = null;
       function disarm() {
         clearTimeout(armed);
@@ -363,7 +426,6 @@
       }
       element('delete').addEventListener('click', function () {
         tap();
-        if (!piece(gallery.current.id).own) return note(Homey.__('art.samsung_kept'));
         if (!armed) {
           element('delete').classList.add('armed');
           note(Homey.__('art.delete_confirm'), true);
@@ -429,7 +491,8 @@
             tools();
             settings();
           })
-          .catch(function (error) { note(message(error), true); });
+          // a TV that is off is no failure: it is said quietly
+          .catch(function (error) { var text = message(error); note(text, text !== Homey.__('art.tv_off')); });
       }
       var reloading = null;
       Homey.on('art', function (event) {
