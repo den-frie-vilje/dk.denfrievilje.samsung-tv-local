@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Message",
+    "nl": "Bericht",
+    "de": "Nachricht",
+    "fr": "Message",
+    "it": "Messaggio",
+    "sv": "Meddelande",
+    "no": "Melding",
+    "es": "Mensaje",
+    "da": "Besked",
+    "ru": "Сообщение",
+    "pl": "Komunikat",
+    "ko": "메시지",
+    "ar": "الرسالة"
+  },
+  "devices": {
+    "type": "app",
+    "singular": true
+  },
+  "settings": [],
+  "api": {
+    "showMessage": {
+      "method": "POST",
+      "path": "/message"
+    },
+    "dismissMessage": {
+      "method": "DELETE",
+      "path": "/message"
+    }
+  }
+}

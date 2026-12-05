@@ -1,0 +1,261 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <!-- The message widget: a text, how long, and the button that puts it on the TV, drawn as the Show a message card
+       draws it (a picture while the TV shows television, an artwork in art mode). Drawn only with Homey's widget
+       variables (apps.developer.homey.app/the-basics/widgets/styling), as the art widget is. -->
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      main {
+        display: grid;
+        gap: var(--homey-su-3);
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 72px;
+        resize: none;
+        border: 0;
+        margin: 0;
+        padding: var(--homey-su-3);
+        border-radius: var(--homey-border-radius-small);
+        background: var(--homey-line-color-light);
+        color: var(--homey-text-color);
+        font: inherit;
+        font-size: var(--homey-font-size-default);
+        line-height: var(--homey-line-height-default);
+      }
+      textarea::placeholder {
+        color: var(--homey-text-color-light);
+      }
+      textarea:focus {
+        outline: 2px solid var(--homey-color-highlight);
+        outline-offset: 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--homey-su-3);
+      }
+      .row label {
+        flex: 1 1 auto;
+        color: var(--homey-text-color);
+        font-size: var(--homey-font-size-default);
+      }
+      input.switch {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 26px;
+        margin: 0;
+        border-radius: 13px;
+        background: var(--homey-line-color);
+        position: relative;
+        cursor: pointer;
+        transition: background 150ms ease-out;
+      }
+      input.switch::before {
+        content: '';
+        position: absolute;
+        top: 2px;
+        inset-inline-start: 2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--homey-color-white);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        transition: transform 150ms ease-out;
+      }
+      input.switch:checked {
+        background: var(--homey-color-highlight);
+      }
+      input.switch:checked::before {
+        transform: translateX(18px);
+      }
+      input.switch:checked:dir(rtl)::before {
+        transform: translateX(-18px);
+      }
+      .choice {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        color: var(--homey-text-color-light);
+      }
+      .choice select {
+        appearance: none;
+        -webkit-appearance: none;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: var(--homey-font-size-default);
+        padding: var(--homey-su-2) 18px var(--homey-su-2) 0;
+        cursor: pointer;
+      }
+      .chevron {
+        position: absolute;
+        inset-inline-end: 0;
+        width: 12px;
+        height: 12px;
+        pointer-events: none;
+        fill: currentColor;
+      }
+      button {
+        border: 0;
+        border-radius: var(--homey-border-radius-small);
+        padding: var(--homey-su-2) var(--homey-su-4);
+        min-height: 44px;
+        background: var(--homey-color-highlight);
+        color: var(--homey-text-color-white);
+        font: inherit;
+        font-size: var(--homey-font-size-default);
+        font-weight: var(--homey-font-weight-medium);
+        cursor: pointer;
+        transition: opacity 150ms ease-out;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button.secondary {
+        background: var(--homey-line-color-light);
+        color: var(--homey-text-color);
+      }
+      .note {
+        margin: 0;
+        font-size: var(--homey-font-size-small);
+        line-height: var(--homey-line-height-small);
+        color: var(--homey-text-color-light);
+      }
+      .note.error {
+        color: var(--homey-text-color-danger);
+      }
+      .note:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="homey-widget">
+    <main id="widget">
+      <textarea id="text" rows="2" maxlength="500"></textarea>
+      <div class="row">
+        <label for="wake" id="wake-label"></label><input class="switch" type="checkbox" id="wake" />
+      </div>
+      <div class="row">
+        <span class="choice"
+          ><select id="seconds"></select
+          ><svg class="chevron" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M2.2 4.2a.75.75 0 0 1 1.06 0L6 6.94l2.74-2.74a.75.75 0 1 1 1.06 1.06L6.53 8.53a.75.75 0 0 1-1.06 0L2.2 5.26a.75.75 0 0 1 0-1.06Z"
+            /></svg
+        ></span>
+        <button id="show" type="button" disabled></button>
+      </div>
+      <div class="row" id="up" hidden>
+        <p class="note" id="note-up" role="status"></p>
+        <button class="secondary" id="dismiss" type="button"></button>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </main>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        var element = function (id) {
+          return document.getElementById(id);
+        };
+        var device = Homey.getDeviceIds()[0];
+        // the line under the button, and the row that is up while the message is, each on a timer of its own
+        var ending = null;
+
+        function height() {
+          var style = getComputedStyle(document.body);
+          return Math.ceil(
+            element('widget').getBoundingClientRect().height +
+              parseFloat(style.paddingTop) +
+              parseFloat(style.paddingBottom),
+          );
+        }
+        function note(text, error) {
+          element('note').textContent = text || '';
+          element('note').classList.toggle('error', !!error);
+          Homey.setHeight(height());
+        }
+
+        element('text').placeholder = Homey.__('message.placeholder');
+        element('text').setAttribute('aria-label', Homey.__('message.placeholder'));
+        element('show').textContent = Homey.__('message.show');
+        element('wake-label').textContent = Homey.__('message.wake');
+        element('seconds').setAttribute('aria-label', Homey.__('message.duration'));
+        element('dismiss').textContent = Homey.__('message.dismiss');
+
+        // while a message is up, it can be taken down before its time
+        function up(on) {
+          element('up').hidden = !on;
+          element('note-up').textContent = on ? Homey.__('message.shown') : '';
+          Homey.setHeight(height());
+        }
+        element('dismiss').addEventListener('click', function () {
+          if (Homey.hapticFeedback) Homey.hapticFeedback();
+          clearTimeout(ending);
+          up(false);
+          Homey.api('DELETE', '/message?device=' + encodeURIComponent(device)).catch(
+            function (error) {
+              note((error && error.message) || String(error), true);
+            },
+          );
+        });
+        [10, 30, 60, 300, 600].forEach(function (seconds) {
+          var option = document.createElement('option');
+          option.value = seconds;
+          option.textContent = Homey.__('message.durations.' + seconds);
+          option.selected = seconds === 60;
+          element('seconds').appendChild(option);
+        });
+
+        element('text').addEventListener('input', function () {
+          element('show').disabled = !element('text').value.trim();
+        });
+        element('show').addEventListener('click', function () {
+          var text = element('text').value.trim();
+          if (!text) return;
+          if (Homey.hapticFeedback) Homey.hapticFeedback();
+          note('');
+          up(true);
+          clearTimeout(ending);
+          ending = setTimeout(
+            function () {
+              up(false);
+            },
+            Number(element('seconds').value) * 1000,
+          );
+          Homey.api('POST', '/message', {
+            device: device,
+            text: text,
+            seconds: Number(element('seconds').value),
+            wake: element('wake').checked,
+          }).catch(function (error) {
+            clearTimeout(ending);
+            up(false);
+            note((error && error.message) || String(error), true);
+          });
+        });
+
+        // the TV's answer: whether a message is up now, and anything to read (the TV was off, or a failure)
+        Homey.on('message', function (event) {
+          if (!event || event.device !== device) return;
+          note(event.message || '', !!event.message);
+          up(!!event.up);
+          if (!event.up) clearTimeout(ending);
+        });
+
+        Homey.ready({ height: height() });
+        if (!device) note(Homey.__('art.no_tv'), true);
+      }
+    </script>
+  </body>
+</html>
