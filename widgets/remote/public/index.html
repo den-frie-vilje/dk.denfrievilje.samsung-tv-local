@@ -244,17 +244,9 @@
         opacity: 0.4;
       }
 
-      /* a press under way fills its button's background with a hard-stop gradient: a filled segment then an empty one.
-         Open-ended waits breathe where the two meet; a known wait slides it to nothing over the time. Animated by
-         interpolating the whole gradient (both stops to the same value), which needs no @property */
-      .working {
-        background-image: linear-gradient(
-          to right,
-          var(--homey-color-highlight) 100%,
-          transparent 100%
-        );
-        background-repeat: no-repeat;
-      }
+      /* a press under way fills its button with an inset box-shadow: a left band that recedes to nothing over a known
+         wait, or a full fill that pulses while the wait is open-ended. box-shadow animates on every engine (no
+         @property, no gradient interpolation, no pseudo-element, no scaled element) */
       /* the ladder's chosen step is already highlighted; let the fill show over the plain track while it works */
       .ladder button.working {
         background-color: transparent;
@@ -265,39 +257,16 @@
       @keyframes wait-pulse {
         0%,
         100% {
-          background-image: linear-gradient(
-            to right,
-            var(--homey-color-highlight) 100%,
-            transparent 100%
-          );
+          box-shadow: inset 0 0 0 100vw var(--homey-color-highlight);
         }
         50% {
-          background-image: linear-gradient(
-            to right,
-            var(--homey-color-highlight) 30%,
-            transparent 30%
-          );
-        }
-      }
-      @keyframes wait-recede {
-        from {
-          background-image: linear-gradient(
-            to right,
-            var(--homey-color-highlight) 100%,
-            transparent 100%
-          );
-        }
-        to {
-          background-image: linear-gradient(
-            to right,
-            var(--homey-color-highlight) 0%,
-            transparent 0%
-          );
+          box-shadow: inset 0 0 0 100vw transparent;
         }
       }
       @media (prefers-reduced-motion: reduce) {
         .working:not(.timed) {
           animation: none;
+          box-shadow: inset 0 0 0 100vw var(--homey-color-highlight);
         }
       }
       button:disabled {
@@ -497,28 +466,32 @@
         // the controls show the last reading, except one with a press under way: that one shows the press at once,
         // flashes, and takes no further tap until the TV answers. The other controls stay live, so a press on one of
         // them wins over the one under way.
-        // a disabled button fills its background with the hard-stop gradient; with a known wait the stop (--wait-at)
-        // slides to 0 over that time, otherwise the gradient keeps breathing it (the pulse keyframe)
+        // a disabled button fills with an inset box-shadow; with a known wait a left band recedes over the remaining
+        // time (its width transitioned to zero), otherwise a full fill pulses (the keyframe)
         function flash(button, busy, wait) {
           button.classList.toggle('working', busy);
           button.disabled = busy;
           if (!busy) {
             button.classList.remove('timed');
-            button.style.animation = '';
+            button.style.transition = '';
+            button.style.boxShadow = '';
             return;
           }
           if (wait && wait.remainingMs > 0 && wait.totalMs > 0) {
-            // slide the gradient stop from what is left to empty over the remaining time; a negative delay starts the
-            // full-length animation partway, so it needs no @property
-            button.classList.add('timed'); // the class keeps the breathing off; the slide is this inline animation
-            var elapsed = Math.max(0, Math.round(wait.totalMs - wait.remainingMs));
-            button.style.animation = 'none';
-            void button.offsetWidth; // restart from this fresh remaining time
-            button.style.animation =
-              'wait-recede ' + Math.round(wait.totalMs) + 'ms linear -' + elapsed + 'ms forwards';
+            // a left band of the fraction still to wait, shrinking to nothing over that time (verified: it reaches
+            // zero exactly when the cooldown ends)
+            button.classList.add('timed'); // the class keeps the pulse off; the recede is this inline transition
+            var fraction = Math.max(0, Math.min(1, wait.remainingMs / wait.totalMs));
+            var startPx = fraction * button.getBoundingClientRect().width;
+            button.style.transition = 'none';
+            button.style.boxShadow = 'inset ' + startPx + 'px 0 0 0 var(--homey-color-highlight)';
+            void button.offsetWidth; // commit the start before the recede
+            button.style.transition = 'box-shadow ' + Math.round(wait.remainingMs) + 'ms linear';
+            button.style.boxShadow = 'inset 0 0 0 0 var(--homey-color-highlight)';
           } else {
-            button.classList.remove('timed'); // let the pulse keyframe breathe the gradient
-            button.style.animation = '';
+            button.classList.remove('timed'); // let the pulse keyframe fill and fade
+            button.style.transition = '';
+            button.style.boxShadow = '';
           }
         }
         function shown() {
