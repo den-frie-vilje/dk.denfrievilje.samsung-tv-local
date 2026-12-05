@@ -1,0 +1,35 @@
+{
+  "name": {
+    "en": "Remote",
+    "nl": "Afstandsbediening",
+    "de": "Fernbedienung",
+    "fr": "Télécommande",
+    "it": "Telecomando",
+    "sv": "Fjärrkontroll",
+    "no": "Fjernkontroll",
+    "es": "Mando a distancia",
+    "da": "Fjernbetjening",
+    "ru": "Пульт",
+    "pl": "Pilot",
+    "ko": "리모컨",
+    "ar": "جهاز تحكم عن بعد"
+  },
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "remote_select"
+    }
+  },
+  "settings": [],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/state"
+    },
+    "press": {
+      "method": "POST",
+      "path": "/press"
+    }
+  }
+}

@@ -1,0 +1,697 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <!-- The remote widget: what the TV shows, Power and Art, a clickpad beside back, home, input, channel and volume,
+       and a row for the apps chosen for the TV, each lit while its app is on screen. Laid out after homey-apple's
+       Apple TV remote widget (MIT; widgets/apple_tv_remote/public/style.css: a 148-pixel pad of four wedges cut by
+       clip-path and a mask around a 60-pixel select, 48-pixel round buttons). Drawn only with Homey's widget
+       variables (apps.developer.homey.app/the-basics/widgets/styling). Icons: the app's own button icons, and
+       Material Symbols 0.49.0, rounded, filled (Apache-2.0). -->
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      main {
+        display: grid;
+        gap: var(--homey-su-4);
+      }
+
+      /* the ladder: off, art, on as one segmented control; a TV without art has off and on */
+      .ladder {
+        display: flex;
+        padding: 3px;
+        border-radius: 25px;
+        background: var(--homey-line-color-light);
+      }
+      .ladder button {
+        flex: 1 1 0;
+        height: 44px;
+        border-radius: 22px;
+        background: transparent;
+        color: var(--homey-text-color);
+        font-size: var(--homey-font-size-default);
+        font-weight: var(--homey-font-weight-medium);
+      }
+      .ladder button[aria-checked='true'] {
+        background: var(--homey-color-highlight);
+        color: var(--homey-text-color-white);
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: var(--homey-su-2);
+        min-height: 24px;
+      }
+      .now {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--homey-text-color);
+        font-size: var(--homey-font-size-default);
+        font-weight: var(--homey-font-weight-medium);
+      }
+      .level {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--homey-su-1);
+        color: var(--homey-text-color-light);
+        font-size: var(--homey-font-size-small);
+        font-variant-numeric: tabular-nums;
+      }
+      .level .icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      button {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        font: inherit;
+        cursor: pointer;
+        color: var(--homey-text-color);
+        background: var(--homey-line-color-light);
+        transition:
+          background-color 150ms ease-out,
+          color 150ms ease-out,
+          opacity 120ms ease-out;
+      }
+      button:active {
+        opacity: 0.4;
+      }
+      button[aria-pressed='true'] {
+        background: var(--homey-color-highlight);
+        color: var(--homey-text-color-white);
+      }
+      .icon {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+        flex: 0 0 auto;
+        pointer-events: none;
+      }
+      .round {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--homey-su-2);
+      }
+      .side {
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        grid-template-rows: repeat(3, 48px);
+        gap: var(--homey-su-1);
+      }
+      .rocker {
+        display: grid;
+        border-radius: 24px;
+        overflow: hidden;
+        background: var(--homey-line-color-light);
+      }
+      .rocker button {
+        background: transparent;
+        display: grid;
+        place-items: center;
+      }
+      .rocker .mark {
+        display: grid;
+        place-items: center;
+        color: var(--homey-text-color-light);
+      }
+      .rocker .mark .icon {
+        width: 18px;
+        height: 18px;
+      }
+      #channel {
+        grid-column: 2;
+        grid-row: 1 / 4;
+        grid-template-rows: 48px 1fr 48px;
+      }
+      #volume {
+        grid-column: 3;
+        grid-row: 1 / 3;
+        grid-template-rows: 1fr 1fr;
+      }
+      #mute {
+        grid-column: 3;
+        grid-row: 3;
+      }
+
+      /* the pad gives way on a narrow phone, down to 124 pixels; the side keeps its 48-pixel buttons */
+      .pad {
+        position: relative;
+        flex: 0 1 148px;
+        min-width: 124px;
+        aspect-ratio: 1 / 1;
+      }
+      .pad .wedge {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: flex;
+        -webkit-mask: radial-gradient(circle, transparent 33px, black 33px);
+        mask: radial-gradient(circle, transparent 33px, black 33px);
+      }
+      .pad .wedge .icon {
+        width: 20px;
+        height: 20px;
+      }
+      #up {
+        clip-path: polygon(50% calc(50% - 2px), 2px 0%, calc(100% - 2px) 0%);
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 14px;
+      }
+      #right {
+        clip-path: polygon(calc(50% + 2px) 50%, 100% 2px, 100% calc(100% - 2px));
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 14px;
+      }
+      #down {
+        clip-path: polygon(50% calc(50% + 2px), calc(100% - 2px) 100%, 2px 100%);
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 14px;
+      }
+      #left {
+        clip-path: polygon(calc(50% - 2px) 50%, 0% calc(100% - 2px), 0% 2px);
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: 14px;
+      }
+      #select {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 60px;
+        height: 60px;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+      }
+
+      .apps {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: var(--homey-su-2);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        margin: calc(var(--homey-su-1) * -1);
+        padding: var(--homey-su-1);
+        scrollbar-width: none;
+      }
+      .apps::-webkit-scrollbar {
+        display: none;
+      }
+      .app {
+        flex: 0 0 auto;
+        width: 48px;
+        height: 48px;
+        border-radius: var(--homey-border-radius-small);
+        display: grid;
+        place-items: center;
+      }
+      .app svg {
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+      }
+      .app svg * {
+        fill: currentColor;
+      }
+
+      /* a TV that is off shows its keys faded; the ladder and the apps stay clear, as both turn the TV on */
+      main.asleep .controls {
+        opacity: 0.4;
+      }
+
+      /* a press under way shows a working background on its button, held until the TV answers: it pulses while the
+         wait is open-ended, and recedes as a bar as a known wait (the power-on cooldown) counts down */
+      .working {
+        position: relative;
+        isolation: isolate;
+      }
+      .wait-bar {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        border-radius: inherit;
+        background: var(--homey-color-highlight);
+        opacity: 0.22;
+        pointer-events: none;
+      }
+      .working:not(.timed) .wait-bar {
+        animation: barpulse 1s ease-in-out infinite;
+      }
+      @keyframes barpulse {
+        50% {
+          opacity: 0.08;
+        }
+      }
+      .working.timed .wait-bar {
+        opacity: 0.3;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .working:not(.timed) .wait-bar {
+          animation: none;
+          opacity: 0.18;
+        }
+      }
+      button:disabled {
+        cursor: default;
+      }
+
+      .note {
+        margin: 0;
+        font-size: var(--homey-font-size-small);
+        line-height: var(--homey-line-height-small);
+        color: var(--homey-text-color-danger);
+      }
+      .note:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="homey-widget">
+    <main id="widget" class="asleep">
+      <div class="ladder" id="ladder" role="radiogroup"></div>
+      <div class="status">
+        <p class="now" id="now"></p>
+        <span class="level" id="level" hidden
+          ><span id="speaker"></span><span id="volume-value"></span
+        ></span>
+      </div>
+
+      <div class="controls">
+        <div class="side">
+          <button class="round" type="button" data-capability="remote_back">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M303.7-185.87q-16.96 0-28.29-11.33-11.32-11.32-11.32-28.28 0-16.95 11.32-28.28 11.33-11.33 28.29-11.33h274.34q64.92 0 110.89-44.8 45.98-44.81 45.98-109.57 0-64.76-45.98-109.84-45.97-45.09-110.89-45.09H297.18l77.17 77.17q11.82 12.39 11.82 28.07 0 15.67-11.82 27.5-11.83 12.39-27.78 12.39-15.96 0-27.79-12.39l-145.13-144q-6.13-6.13-9.26-13.39-3.13-7.26-3.13-14.96 0-7.7 3.13-14.96 3.13-7.26 9.26-13.39l145.13-144.56q11.83-11.83 27.79-11.83 15.95 0 27.78 11.83 11.82 12.39 11.82 28.06 0 15.68-11.82 27.5l-77.17 77.74h279.86q97.83 0 167.74 67.96 69.92 67.95 69.92 165.63 0 97.67-69.92 165.91-69.91 68.24-167.74 68.24H303.7Z"
+              />
+            </svg>
+          </button>
+          <button class="round" type="button" data-capability="remote_home" style="grid-row: 2">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M145.87-185.09v-382.65q0-18.77 8.07-35.48 8.07-16.7 23.28-27.78l254.91-191.61q20.77-15.96 47.71-15.96t48.03 15.96L782.78-631q15.21 11.08 23.56 27.78 8.36 16.71 8.36 35.48v382.65q0 33.23-23.28 56.23-23.28 22.99-56.51 22.99H603q-16.71 0-28.16-11.45t-11.45-28.16v-218.3q0-16.71-11.45-28.16t-28.16-11.45h-87.56q-16.71 0-28.16 11.45t-11.45 28.16v218.3q0 16.71-11.45 28.16T357-105.87H225.09q-33.23 0-56.23-22.99-22.99-23-22.99-56.23Z"
+              />
+            </svg>
+          </button>
+          <button class="round" type="button" data-capability="remote_source" style="grid-row: 3">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M145.09-128.91q-32.51 0-55.87-23.36-23.35-23.35-23.35-55.86v-131.65q0-16.71 11.5-28.16t28.28-11.45q16.78 0 28.11 11.45 11.33 11.45 11.33 28.16v131.65h669.82v-543.74H145.09v133.09q0 17.27-11.5 28.72-11.51 11.45-28.29 11.45t-28.1-11.45q-11.33-11.45-11.33-28.72v-133.09q0-32.74 23.35-56.26 23.36-23.52 55.87-23.52h669.82q32.74 0 56.26 23.52 23.53 23.52 23.53 56.26v543.74q0 32.51-23.53 55.86-23.52 23.36-56.26 23.36H145.09Zm355.26-310.48H105.48q-16.71 0-28.16-11.5t-11.45-28.29q0-16.78 11.45-28.1 11.45-11.33 28.16-11.33h394.87l-69-69.56q-11.26-12.11-11.13-28.03.13-15.91 12.37-27.58 11.42-11.88 27.68-11.55 16.25.33 28.64 12.16L625.3-507.35q11.83 12.03 11.83 28.45t-11.83 28.25L487.91-313.26Q476.09-302 460.03-302.5t-27.9-12.5q-11.69-11.44-11.37-28 .33-16.57 11.59-27.83l68-68.56Z"
+              />
+            </svg>
+          </button>
+          <div class="rocker" id="channel">
+            <button type="button" data-capability="channel_up">
+              <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+                <path
+                  d="M480-554 304-378q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5l197-197q9-9 21-9t21 9l198 198q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9L480-554Z"
+                />
+              </svg>
+            </button>
+            <span class="mark"
+              ><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+                <path
+                  d="m429-379 181-116q14-9 14-25t-14-25L429-661q-15-10-30.5-1T383-635v230q0 18 15.5 27t30.5-1ZM140-200q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H630v50q0 13-8.5 21.5T600-120H360q-13 0-21.5-8.5T330-150v-50H140Z"
+                /></svg
+            ></span>
+            <button type="button" data-capability="channel_down">
+              <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+                <path
+                  d="M469-358q-5-2-10-7L261-563q-9-9-8.5-21.5T262-606q9-9 21.5-9t21.5 9l175 176 176-176q9-9 21-8.5t21 9.5q9 9 9 21.5t-9 21.5L501-365q-5 5-10 7t-11 2q-6 0-11-2Z"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="rocker" id="volume">
+            <button type="button" data-capability="volume_up">
+              <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+                <path
+                  d="M450-450H230q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h220v-220q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v220h220q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H510v220q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-220Z"
+                />
+              </svg>
+            </button>
+            <button type="button" data-capability="volume_down">
+              <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+                <path
+                  d="M230-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h500q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H230Z"
+                />
+              </svg>
+            </button>
+          </div>
+          <button
+            class="round"
+            id="mute"
+            type="button"
+            aria-pressed="false"
+            data-capability="volume_mute"
+          >
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M681-188q-17 12-35.5 22T607-148q-12 5-24.5 0T565-165q-5-11 .5-22t17.5-16q15-5 28.5-12t26.5-17L473-397v165q0 20-18.5 27.5T422-211L273-360H143q-13 0-21.5-8.5T113-390v-180q0-13 8.5-21.5T143-600h126L70-799q-9-9-8.5-21.5T71-842q9-9 21.5-9t21.5 9l721 721q9 9 9 21.5T835-78q-9 9-22 9t-22-9L681-188Zm92-293q0-93-52.5-168.5T583-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 130.5T833-481q0 38-7.5 75T802-334q-8 17-19.5 20.5T760-315q-11-5-16.5-14.5t.5-20.5q15-30 22-63t7-68ZM576-628q38 23 57.5 63.5T653-480v15q0 7-2 15-2 10-11 13t-17-5l-61-61q-5-5-7-10t-2-11v-91q0-9 7.5-13.5t15.5.5Zm-196-57q-5-5-5-11t5-11l42-42q14-14 32.5-6.5T473-728v100q0 10-9.5 13.5T447-618l-67-67Z"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="pad">
+          <button class="wedge" id="up" type="button" data-capability="remote_up">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M480-540.43 310.78-371.22q-11.82 11.83-27.78 11.33t-27.78-12.33q-11.83-11.82-11.83-28.28t11.83-28.28l196.43-196.44q11.83-11.82 28.35-11.82 16.52 0 28.35 11.82l197.43 197.44q11.83 11.82 11.83 27.78t-11.83 27.78q-11.82 11.83-28.28 11.83t-28.28-11.83L480-540.43Z"
+              />
+            </svg>
+          </button>
+          <button class="wedge" id="right" type="button" data-capability="remote_right">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M516.43-481 346.22-651.22q-11.83-11.82-11.33-27.78t12.33-27.78q11.82-11.83 28.28-11.83t28.28 11.83l197.44 197.43q6.13 6.13 9.26 13.39 3.13 7.26 3.13 14.96 0 7.7-3.13 14.96-3.13 7.26-9.26 13.39L402.78-254.22q-11.82 11.83-27.78 11.33t-27.78-12.33q-11.83-11.82-11.83-28.28t11.83-28.28L516.43-481Z"
+              />
+            </svg>
+          </button>
+          <button class="wedge" id="down" type="button" data-capability="remote_down">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M465.04-349.52q-7.26-3.13-13.39-9.26L254.22-556.22q-11.83-11.82-11.33-28.28t12.33-28.28q11.82-11.83 28.28-11.83t28.28 11.83L480-443.57l169.22-169.21q11.82-11.83 27.78-11.33t27.78 12.33q11.83 11.82 11.83 28.28t-11.83 28.28L508.35-358.78q-6.13 6.13-13.39 9.26-7.26 3.13-14.96 3.13-7.7 0-14.96-3.13Z"
+              />
+            </svg>
+          </button>
+          <button class="wedge" id="left" type="button" data-capability="remote_left">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="m419.57-481 170.21 170.22q11.83 11.82 11.33 27.78t-12.33 27.78q-11.82 11.83-28.28 11.83t-28.28-11.83L334.78-452.65q-6.13-6.13-9.26-13.39-3.13-7.26-3.13-14.96 0-7.7 3.13-14.96 3.13-7.26 9.26-13.39l198.44-198.43q11.82-11.83 28.28-11.83t28.28 11.83q11.83 11.82 11.83 28.28t-11.83 28.28L419.57-481Z"
+              />
+            </svg>
+          </button>
+          <button class="round" id="select" type="button" data-capability="remote_select">
+            <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+              <path
+                d="M612-348q54-54 54-132t-54-132q-54-54-132-54t-132 54q-54 54-54 132t54 132q54 54 132 54t132-54ZM480.08-65.87q-85.47 0-161.01-32.39-75.53-32.4-131.97-88.84-56.44-56.44-88.84-131.89-32.39-75.46-32.39-160.93 0-86.47 32.39-162.01 32.4-75.53 88.75-131.5t131.85-88.62q75.5-32.65 161.01-32.65 86.52 0 162.12 32.61 75.61 32.6 131.53 88.5 55.93 55.89 88.55 131.45Q894.7-566.58 894.7-480q0 85.55-32.65 161.07-32.65 75.53-88.62 131.9-55.97 56.37-131.42 88.77-75.46 32.39-161.93 32.39Zm-.08-79.22q139.74 0 237.33-97.73 97.58-97.73 97.58-237.18 0-139.74-97.58-237.33-97.59-97.58-237.61-97.58-139.02 0-236.83 97.58-97.8 97.59-97.8 237.61 0 139.02 97.73 236.83 97.73 97.8 237.18 97.8Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="apps" id="apps" hidden></div>
+      <p class="note" id="note" role="status"></p>
+    </main>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        var element = function (id) {
+          return document.getElementById(id);
+        };
+        var device = Homey.getDeviceIds()[0];
+        var state = null; // the last reading of the TV
+        var target = null; // a ladder or app press under way: { id, step, app, open }
+        var mute = null; // a mute press under way: { id, value }
+        var nextId = 0;
+        var lastId = 0; // the newest press, so a stray failure from an older one is ignored
+        var giveUp = null; // drops a press whose answer never comes, so no control stays stuck
+        var SPEAKER =
+          "<svg class='icon' viewBox='0 -960 960 960' aria-hidden='true'><path d='M780-481q0-94-52.5-169T590-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 131T840-481q0 111-61.5 201T616-149q-13 5-25.5.5T573-165q-5-11 0-22t17-16q85-34 137.5-109T780-481ZM280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360Zm380-120q0 52-26 94t-73 64q-8 4-14.5-1t-6.5-13v-289q0-8 6.5-13t14.5-1q47 22 73 65t26 94Z'/></svg>";
+        var MUTED =
+          "<svg class='icon' viewBox='0 -960 960 960' aria-hidden='true'><path d='M681-188q-17 12-35.5 22T607-148q-12 5-24.5 0T565-165q-5-11 .5-22t17.5-16q15-5 28.5-12t26.5-17L473-397v165q0 20-18.5 27.5T422-211L273-360H143q-13 0-21.5-8.5T113-390v-180q0-13 8.5-21.5T143-600h126L70-799q-9-9-8.5-21.5T71-842q9-9 21.5-9t21.5 9l721 721q9 9 9 21.5T835-78q-9 9-22 9t-22-9L681-188Zm92-293q0-93-52.5-168.5T583-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 130.5T833-481q0 38-7.5 75T802-334q-8 17-19.5 20.5T760-315q-11-5-16.5-14.5t.5-20.5q15-30 22-63t7-68ZM576-628q38 23 57.5 63.5T653-480v15q0 7-2 15-2 10-11 13t-17-5l-61-61q-5-5-7-10t-2-11v-91q0-9 7.5-13.5t15.5.5Zm-196-57q-5-5-5-11t5-11l42-42q14-14 32.5-6.5T473-728v100q0 10-9.5 13.5T447-618l-67-67Z'/></svg>";
+
+        function height() {
+          var style = getComputedStyle(document.body);
+          return Math.ceil(
+            element('widget').getBoundingClientRect().height +
+              parseFloat(style.paddingTop) +
+              parseFloat(style.paddingBottom),
+          );
+        }
+        function fit() {
+          Homey.setHeight(height());
+        }
+        // a press that failed says so for a few seconds, as the next press or the TV's next change tells the rest; a
+        // widget that cannot load, or has no TV, keeps saying why
+        var clearing = null;
+        function note(text, transient) {
+          clearTimeout(clearing);
+          element('note').textContent = text || '';
+          if (text && transient)
+            clearing = setTimeout(function () {
+              note('');
+            }, 6000);
+          fit();
+        }
+        function buttons() {
+          return Array.prototype.slice.call(document.querySelectorAll('[data-capability]'));
+        }
+
+        // each button is named by its own capability's title, as the device's button page names it
+        buttons().forEach(function (button) {
+          var title = Homey.__('remote.buttons.' + button.dataset.capability);
+          button.setAttribute('aria-label', title);
+          button.title = title;
+        });
+
+        // the controls show the last reading, except one with a press under way: that one shows the press at once,
+        // flashes, and takes no further tap until the TV answers. The other controls stay live, so a press on one of
+        // them wins over the one under way.
+        // a disabled button carries a working background; with a known wait it recedes as a bar, otherwise it pulses
+        function flash(button, busy, wait) {
+          button.classList.toggle('working', busy);
+          button.disabled = busy;
+          var bar = button.querySelector('.wait-bar');
+          if (!busy) {
+            if (bar) bar.parentNode.removeChild(bar);
+            button.classList.remove('timed');
+            return;
+          }
+          if (!bar) {
+            bar = document.createElement('span');
+            bar.className = 'wait-bar';
+            button.insertBefore(bar, button.firstChild);
+          }
+          if (wait && wait.remainingMs > 0 && wait.totalMs > 0) {
+            button.classList.add('timed');
+            var left = Math.max(0, Math.min(1, wait.remainingMs / wait.totalMs));
+            bar.style.transition = 'none';
+            bar.style.width = left * 100 + '%';
+            void bar.offsetWidth; // start the recede from here, not from the last width
+            bar.style.transition = 'width ' + Math.round(wait.remainingMs) + 'ms linear';
+            bar.style.width = '0%';
+          } else {
+            button.classList.remove('timed');
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
+          }
+        }
+        function shown() {
+          if (target) return target.step || 'on';
+          return state ? state.screen : 'off';
+        }
+        function render() {
+          if (!state) return;
+          var screen = shown();
+          element('widget').classList.toggle('asleep', screen === 'off' && !target);
+          element('now').textContent = !target && screen === 'on' ? state.onScreen || '' : '';
+          element('level').hidden = Boolean(target) || screen !== 'on' || state.volume === null;
+          element('speaker').innerHTML = state.muted ? MUTED : SPEAKER;
+          element('volume-value').textContent = state.volume === null ? '' : String(state.volume);
+          buttons().forEach(function (button) {
+            button.style.visibility =
+              state.buttons.indexOf(button.dataset.capability) !== -1 ? '' : 'hidden';
+          });
+          var muteButton = element('mute');
+          muteButton.setAttribute(
+            'aria-pressed',
+            String((mute ? mute.value : state.muted) === true),
+          );
+          flash(muteButton, Boolean(mute));
+          ladder(screen);
+          apps();
+          fit();
+        }
+
+        function ladder(screen) {
+          var group = element('ladder');
+          group.setAttribute('aria-label', Homey.__('remote.screen_label'));
+          if (group.dataset.steps !== state.steps.join()) {
+            group.textContent = '';
+            group.dataset.steps = state.steps.join();
+            state.steps.forEach(function (step) {
+              var button = document.createElement('button');
+              button.type = 'button';
+              button.setAttribute('role', 'radio');
+              button.dataset.step = step;
+              button.textContent = Homey.__('remote.screen.' + step);
+              button.addEventListener('click', function () {
+                climb(step);
+              });
+              group.appendChild(button);
+            });
+          }
+          Array.prototype.forEach.call(group.children, function (button) {
+            button.setAttribute('aria-checked', String(button.dataset.step === screen));
+            // the power-on cooldown is the ladder's known wait, so its working segment counts it down
+            flash(
+              button,
+              Boolean(target) && target.step === button.dataset.step,
+              state.wait || null,
+            );
+          });
+        }
+
+        function apps() {
+          var row = element('apps');
+          var caps = state.apps
+            .map(function (app) {
+              return app.capability;
+            })
+            .join();
+          if (row.dataset.caps !== caps) {
+            row.dataset.caps = caps;
+            row.textContent = '';
+            state.apps.forEach(function (app) {
+              var button = document.createElement('button');
+              button.type = 'button';
+              button.className = 'app';
+              button.dataset.capability = app.capability;
+              button.setAttribute('aria-label', app.name);
+              button.title = app.name;
+              button.innerHTML = app.icon;
+              var title = button.querySelector('title');
+              if (title) title.parentNode.removeChild(title);
+              button.addEventListener('click', function () {
+                openApp(app.capability);
+              });
+              row.appendChild(button);
+            });
+          }
+          row.hidden = state.apps.length === 0;
+          var lit = {};
+          state.apps.forEach(function (app) {
+            lit[app.capability] = app.lit;
+          });
+          Array.prototype.forEach.call(row.children, function (button) {
+            var busy = Boolean(target) && target.app === button.dataset.capability;
+            button.setAttribute(
+              'aria-pressed',
+              String(busy ? target.open : lit[button.dataset.capability] === true),
+            );
+            flash(button, busy);
+          });
+        }
+
+        // a press is held only so a lost answer cannot leave a control stuck
+        function begin(id) {
+          lastId = id;
+          if (Homey.hapticFeedback) Homey.hapticFeedback();
+          note('');
+          clearTimeout(giveUp);
+          giveUp = setTimeout(function () {
+            target = null;
+            mute = null;
+            note(Homey.__('error.no_answer'), true);
+            load();
+          }, 300000);
+          render();
+        }
+        function send(capability, value, id) {
+          Homey.api('POST', '/press', {
+            device: device,
+            capability: capability,
+            value: value,
+            id: id,
+          }).catch(function (error) {
+            settled(id, (error && error.message) || String(error));
+          });
+        }
+        function climb(step) {
+          if (step === shown()) return;
+          target = { id: ++nextId, step: step, app: null, open: false };
+          begin(target.id);
+          send('screen', step, target.id);
+        }
+        function openApp(capability) {
+          var button = element('apps').querySelector('[data-capability="' + capability + '"]');
+          var open = !(button && button.getAttribute('aria-pressed') === 'true');
+          target = { id: ++nextId, step: null, app: capability, open: open };
+          begin(target.id);
+          send(capability, open, target.id);
+        }
+        function pressMute() {
+          mute = { id: ++nextId, value: !(state && state.muted === true) };
+          begin(mute.id);
+          send('volume_mute', mute.value, mute.id);
+        }
+        function pressKey(button) {
+          var id = ++nextId;
+          begin(id);
+          send(button.dataset.capability, true, id);
+        }
+        buttons().forEach(function (button) {
+          button.addEventListener('click', function () {
+            if (button.dataset.capability === 'volume_mute') pressMute();
+            else pressKey(button);
+          });
+        });
+
+        // the TV's answer to one press, by its id; an older press replaced by a newer one is ignored
+        function settled(id, error) {
+          if (target && id === target.id) target = null;
+          else if (mute && id === mute.id) mute = null;
+          else {
+            if (error && id === lastId) note(error, true);
+            return;
+          }
+          if (!target && !mute) clearTimeout(giveUp);
+          if (error) {
+            note(error, true);
+            render();
+          } else load();
+        }
+
+        function load() {
+          return Homey.api('GET', '/state?device=' + encodeURIComponent(device))
+            .then(function (result) {
+              state = result;
+              render();
+            })
+            .catch(function (error) {
+              note((error && error.message) || String(error));
+            });
+        }
+        var reloading = null;
+        Homey.on('remote', function (event) {
+          if (!event || event.device !== device) return;
+          if (event.settled) return settled(event.id, event.error || null);
+          // a change on the TV itself: re-read, which render() shows under any press still under way
+          clearTimeout(reloading);
+          reloading = setTimeout(load, 300);
+        });
+
+        Homey.ready({ height: height() });
+        if (!device) return note(Homey.__('art.no_tv'), true);
+        load();
+      }
+    </script>
+  </body>
+</html>
