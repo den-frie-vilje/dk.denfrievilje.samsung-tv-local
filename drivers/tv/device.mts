@@ -78,8 +78,9 @@ export default class TvDevice extends Homey.Device implements FlowContext {
     for (const button of buttons) {
       if (!this.hasCapability(button)) await this.addCapability(button);
     }
-    // the Busy sensor, added to TVs paired before it existed
-    if (!this.hasCapability('busy')) await this.addCapability('busy');
+    // the Transitioning sensor, added to TVs paired before it existed (and renamed from the earlier "busy")
+    if (this.hasCapability('busy')) await this.removeCapability('busy');
+    if (!this.hasCapability('transitioning')) await this.addCapability('transitioning');
     for (const capability of this.getCapabilities()) this.listen(capability);
     // apps chosen before they had buttons of their own move to them
     await this.setRemoteApps((this.getStoreValue('remoteApps') ?? []) as TvApp[]);

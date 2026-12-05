@@ -301,7 +301,7 @@ describe('capabilitiesFor', () => {
       }),
       [
         'onoff',
-        'busy',
+        'transitioning',
         'remote_power',
         'remote_up',
         'remote_down',
@@ -393,7 +393,7 @@ describe('capabilitiesFor', () => {
       }),
       [
         'onoff',
-        'busy',
+        'transitioning',
         'screen',
         'remote_up',
         'remote_down',
@@ -916,16 +916,36 @@ describe('the remote buttons', () => {
     assert.ok(fake.sleeps.slice(before).some((ms) => ms >= 10_000));
   });
 
-  it('shows Busy while a transition runs and clears it when the TV settles', async () => {
+  it('shows Transitioning while a transition runs and clears it when the TV settles', async () => {
     const { controller, host } = setup(
-      [...FRAME, 'busy'],
+      [...FRAME, 'transitioning'],
       { power: 'standby' },
       { ipControlToken: 'abc' },
     );
     const settling = controller.setOn(true);
-    assert.equal(host.capabilities.get('busy'), true);
+    assert.equal(host.capabilities.get('transitioning'), true);
     await settling;
-    assert.equal(host.capabilities.get('busy'), false);
+    assert.equal(host.capabilities.get('transitioning'), false);
+  });
+
+  it('shows the goal at once and keeps it once the reading confirms it', async () => {
+    const { controller, world, host, fake } = setup(['onoff', 'remote_power'], {
+      power: 'standby',
+    });
+    const turningOn = controller.setOn(true);
+    // the goal shows before the wake is confirmed, so the button does not wait on a round trip
+    assert.equal(host.capabilities.get('remote_power'), true);
+    await until(() => fake.keys.length !== 0);
+    world.power = 'on';
+    await turningOn;
+    assert.equal(host.capabilities.get('remote_power'), true); // the reading confirms it
+  });
+
+  it('holds a failed goal with its error instead of snapping back to the state left behind', async () => {
+    const { controller, host } = setup(['onoff', 'remote_power'], { power: 'standby' });
+    await assert.rejects(controller.setOn(true), /error.did_not_turn_on/);
+    // on stays shown, so the widget keeps the goal and its error rather than reverting to off
+    assert.equal(host.capabilities.get('remote_power'), true);
   });
 
   it('shows art when Art is lit, also from standby', async () => {

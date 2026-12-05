@@ -1,0 +1,23 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Transitioning",
+    "nl": "Schakelt",
+    "de": "Wechselt",
+    "fr": "Transition",
+    "it": "Transizione",
+    "sv": "Växlar",
+    "no": "Skifter",
+    "es": "Cambiando",
+    "da": "Skifter",
+    "ru": "Переключение",
+    "pl": "Przełączanie",
+    "ko": "전환 중",
+    "ar": "قيد الانتقال"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "uiQuickAction": false,
+  "icon": "/assets/capabilities/transitioning.svg"
+}

@@ -126,7 +126,7 @@ export function capabilitiesFor(features: Features, apps: readonly TvApp[] = [])
   return [
     'onoff',
     // true while the TV is carrying out a change or waiting out a hardware cooldown
-    'busy',
+    'transitioning',
     // a Frame's ladder (off, standby, art, on) is one picker; other TVs have off and on, the Power button
     ...(features.artMode ? ['screen'] : ['remote_power']),
     ...Object.keys(REMOTE_KEYS),
@@ -140,6 +140,30 @@ export function capabilitiesFor(features: Features, apps: readonly TvApp[] = [])
     ...(features.upnpVolume ? ['volume_set'] : []),
     ...(features.artMode ? ['art_brightness', 'art_mode'] : []),
   ];
+}
+
+/** The screen a power state shows a person: television is on, art is art, standby and off are both off. */
+function screenOf(state: PowerState): 'on' | 'art' | 'off' {
+  return state === 'tv' ? 'on' : state === 'art' ? 'art' : 'off';
+}
+
+/**
+ * The screen a goal will show once reached, for the optimistic display. Null when the destination is not fixed (just
+ * waking, or art off that leaves a dark TV dark): those show the real reading rather than a guess.
+ */
+function goalScreen(goal: Goal): 'on' | 'art' | 'off' | null {
+  switch (goal.to) {
+    case 'standby':
+      return 'off';
+    case 'art':
+      return 'art';
+    case 'app':
+      return 'on';
+    case 'tv':
+      return goal.wake === false ? null : 'on';
+    case 'awake':
+      return null;
+  }
 }
 
 /** The device Homey adds for a TV found at pairing; its capabilities follow the TV's detected features. */
@@ -261,6 +285,12 @@ export class TvController {
   private seen = false;
   /** When the TV was last powered off, for the power-on cooldown that follows it. */
   private poweredOffAt = -Infinity;
+  /**
+   * The goal the capabilities show while a transition is under way: set the moment a goal is asked for, held until a
+   * reading confirms the TV reached it (then cleared, so the real reading shows) or replaced by a newer goal. A goal
+   * that fails stays held, so the widget keeps showing it with the error rather than snapping back.
+   */
+  private displayGoal: Goal | null = null;
   /** The known app on screen while the TV shows television; null when it is not a known app or unknown. */
   app: TvApp | null = null;
   artwork: Artwork | null = null;
@@ -309,13 +339,14 @@ export class TvController {
         translate: (key) => options.translate(key),
       }),
     );
-    // Busy is true while a transition moves the TV; the poll mirrors where it got to once it rests again
-    let busy = false;
+    // Transitioning is true while the machine moves the TV through states toward a goal; the poll mirrors where it
+    // got to once it rests again, confirming or (on failure) holding the goal the capabilities already show
+    let transitioning = false;
     this.transitions.subscribe((snapshot) => {
       const resting = snapshot.matches('idle');
-      if (busy !== !resting) {
-        busy = !resting;
-        this.set('busy', busy);
+      if (transitioning !== !resting) {
+        transitioning = !resting;
+        this.set('transitioning', transitioning);
         if (resting) void this.poll();
       }
     });
@@ -359,6 +390,17 @@ export class TvController {
       this.host.setCapabilityValue(capability, value).catch((error: unknown) => {
         this.host.error(error);
       });
+  }
+
+  /** Mirrors a screen (the real reading, or the goal while a transition is under way) onto the shown capabilities. */
+  private showScreen(screen: 'on' | 'art' | 'off'): void {
+    this.set('art_mode', screen === 'art');
+    // one step of the ladder each: On and Power for television, Art for art
+    this.set('onoff', screen === 'on');
+    this.set('remote_power', screen === 'on');
+    this.set('remote_art', screen === 'art');
+    // standby and powered down are both off for a person: neither shows anything, and only standby can be chosen
+    this.set('screen', screen);
   }
 
   private store(key: string, value: unknown): void {
@@ -487,13 +529,11 @@ export class TvController {
     const previous = this.state;
     this.state = derivePowerState(info, artMode);
     this.seen = true;
-    this.set('art_mode', this.state === 'art');
-    // one step of the ladder each: On and Power for television, Art for art
-    this.set('onoff', this.state === 'tv');
-    this.set('remote_power', this.state === 'tv');
-    this.set('remote_art', this.state === 'art');
-    // standby and powered down are both off for a person: neither shows anything, and only standby can be chosen
-    this.set('screen', this.state === 'tv' ? 'on' : this.state === 'art' ? 'art' : 'off');
+    // a goal is shown until a reading confirms the TV reached it; then the real reading takes over. A goal that did
+    // not land stays held, so the widget keeps it with the error rather than snapping back to the state left behind.
+    const real = screenOf(this.state);
+    if (this.displayGoal && goalScreen(this.displayGoal) === real) this.displayGoal = null;
+    this.showScreen(this.displayGoal ? (goalScreen(this.displayGoal) ?? real) : real);
     if (!powered) {
       this.swept = false;
       await this.refreshApps();
@@ -705,6 +745,12 @@ export class TvController {
    * The goal is sent at once, before anything is awaited, so presses keep their order.
    */
   private reachThen(goal: Goal): Promise<void> {
+    // show where the TV is heading at once; the poll on arrival confirms it, a failure holds it with its error
+    const screen = goalScreen(goal);
+    if (screen) {
+      this.displayGoal = goal;
+      this.showScreen(screen);
+    }
     return new Promise((resolve, reject) => {
       this.transitions.send({
         type: 'goal',

@@ -4985,29 +4985,6 @@
         "ar": "تم إيقاف وضع الفن"
       }
     },
-    "busy": {
-      "type": "boolean",
-      "title": {
-        "en": "Busy",
-        "nl": "Bezig",
-        "de": "Beschäftigt",
-        "fr": "Occupé",
-        "it": "Occupato",
-        "sv": "Upptagen",
-        "no": "Opptatt",
-        "es": "Ocupado",
-        "da": "Optaget",
-        "ru": "Занят",
-        "pl": "Zajęty",
-        "ko": "사용 중",
-        "ar": "مشغول"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "uiQuickAction": false,
-      "icon": "/assets/capabilities/busy.svg"
-    },
     "off_shows_art": {
       "type": "boolean",
       "title": {
@@ -9417,6 +9394,29 @@
           }
         }
       ]
+    },
+    "transitioning": {
+      "type": "boolean",
+      "title": {
+        "en": "Transitioning",
+        "nl": "Schakelt",
+        "de": "Wechselt",
+        "fr": "Transition",
+        "it": "Transizione",
+        "sv": "Växlar",
+        "no": "Skifter",
+        "es": "Cambiando",
+        "da": "Skifter",
+        "ru": "Переключение",
+        "pl": "Przełączanie",
+        "ko": "전환 중",
+        "ar": "قيد الانتقال"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "uiQuickAction": false,
+      "icon": "/assets/capabilities/transitioning.svg"
     }
   },
   "discovery": {
