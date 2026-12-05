@@ -244,57 +244,40 @@
         opacity: 0.4;
       }
 
-      /* a press under way shows a working background on its button, held until the TV answers: a gradient fill that
-         pulses while the wait is open-ended, and recedes (its background-size shrinking to nothing) as a known wait
-         counts down. It is the button's own background, behind the label, not a separate element */
-      .working {
-        position: relative;
-        isolation: isolate;
+      /* a press under way fills its button's background with a hard-stop gradient: a filled segment then an empty one,
+         meeting at --wait-at. Open-ended waits breathe that stop; a known wait slides it to nothing over the time */
+      @property --wait-at {
+        syntax: '<percentage>';
+        inherits: false;
+        initial-value: 100%;
       }
-      .working::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        border-radius: inherit;
+      .working {
         background-image: linear-gradient(
-          var(--homey-color-highlight),
-          var(--homey-color-highlight)
+          to right,
+          var(--homey-color-highlight) var(--wait-at),
+          transparent var(--wait-at)
         );
         background-repeat: no-repeat;
-        background-position: left center;
-        background-size: 100% 100%;
-        opacity: 0.25;
-        pointer-events: none;
       }
-      .working:not(.timed)::before {
-        animation: wait-pulse 1s ease-in-out infinite;
+      /* the ladder's chosen step is already highlighted; let the fill show over the plain track while it works */
+      .ladder button.working {
+        background-color: transparent;
+      }
+      .working:not(.timed) {
+        animation: wait-pulse 1.4s ease-in-out infinite;
       }
       @keyframes wait-pulse {
+        0%,
+        100% {
+          --wait-at: 100%;
+        }
         50% {
-          opacity: 0.09;
-        }
-      }
-      .working.timed::before {
-        opacity: 0.3;
-        animation: wait-recede var(--wait-ms, 20000ms) linear forwards;
-      }
-      @keyframes wait-recede {
-        from {
-          background-size: var(--wait-start, 100%) 100%;
-        }
-        to {
-          background-size: 0% 100%;
+          --wait-at: 30%;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .working:not(.timed)::before {
+        .working:not(.timed) {
           animation: none;
-          opacity: 0.18;
-        }
-        .working.timed::before {
-          animation: none;
-          background-size: var(--wait-start, 100%) 100%;
         }
       }
       button:disabled {
@@ -494,29 +477,29 @@
         // the controls show the last reading, except one with a press under way: that one shows the press at once,
         // flashes, and takes no further tap until the TV answers. The other controls stay live, so a press on one of
         // them wins over the one under way.
-        // a disabled button carries a working background (the ::before gradient fill); with a known wait it recedes
-        // over that time, otherwise it pulses. The recede is the gradient's background-size animating to nothing
+        // a disabled button fills its background with the hard-stop gradient; with a known wait the stop (--wait-at)
+        // slides to 0 over that time, otherwise the gradient keeps breathing it (the pulse keyframe)
         function flash(button, busy, wait) {
           button.classList.toggle('working', busy);
           button.disabled = busy;
           if (!busy) {
             button.classList.remove('timed');
-            button.style.removeProperty('--wait-start');
-            button.style.removeProperty('--wait-ms');
+            button.style.transition = '';
+            button.style.removeProperty('--wait-at');
             return;
           }
           if (wait && wait.remainingMs > 0 && wait.totalMs > 0) {
             var left = Math.max(0, Math.min(1, wait.remainingMs / wait.totalMs));
-            button.style.setProperty('--wait-start', left * 100 + '%');
-            button.style.setProperty('--wait-ms', Math.round(wait.remainingMs) + 'ms');
-            // restart the recede animation from this fresh remaining time
-            button.classList.remove('timed');
-            void button.offsetWidth;
-            button.classList.add('timed');
+            button.classList.add('timed'); // stops the breathing so the fill can slide
+            button.style.transition = 'none';
+            button.style.setProperty('--wait-at', left * 100 + '%'); // start at what is left
+            void button.offsetWidth; // commit the start before the slide
+            button.style.transition = '--wait-at ' + Math.round(wait.remainingMs) + 'ms linear';
+            button.style.setProperty('--wait-at', '0%'); // slide to empty
           } else {
-            button.classList.remove('timed');
-            button.style.removeProperty('--wait-start');
-            button.style.removeProperty('--wait-ms');
+            button.classList.remove('timed'); // let the pulse keyframe breathe the stop
+            button.style.transition = '';
+            button.style.removeProperty('--wait-at');
           }
         }
         function shown() {
