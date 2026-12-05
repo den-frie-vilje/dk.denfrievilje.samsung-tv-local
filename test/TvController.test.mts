@@ -903,7 +903,7 @@ describe('the remote buttons', () => {
     await controller.setOn(false);
     assert.equal(world.power, 'standby');
     const wait = controller.wait;
-    assert.ok(wait?.totalMs === 20_000 && wait.remainingMs > 0 && wait.remainingMs <= 20_000);
+    assert.ok(wait?.totalMs === 22_000 && wait.remainingMs > 0 && wait.remainingMs <= 22_000);
   });
 
   it('waits the power-on cooldown out before waking, so turning off then straight on does not fail', async () => {

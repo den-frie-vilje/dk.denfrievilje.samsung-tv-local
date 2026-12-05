@@ -56,10 +56,10 @@ const HOLD_TO_POWER_OFF = 3500;
 const TURN_ON_WITHIN = 30_000;
 /**
  * After a power off the TV ignores a power on for a short while. The app waits this out before waking, so turning off
- * then straight on does not fail, and the wait has a length the widget can count down.
+ * then straight on does not fail, and the wait has a length the widget can count down. Measured on the 2022 Frame: a
+ * power on was ignored at 18 s and accepted by 21 s, so 22 s leaves a margin for the bar not to empty before the wake.
  */
-// shortcut: the length is an estimate; measure it on the set and set POWER_ON_COOLDOWN from there.
-const POWER_ON_COOLDOWN = 20_000;
+const POWER_ON_COOLDOWN = 22_000;
 /** Rounds of a second between the wake-ups that are safe to repeat: IP Control power on and Wake-on-LAN. */
 const WAKE_EVERY = 10;
 /** A restart takes a Frame off the network for about a minute (docs/protocol.md, Art service). */
