@@ -244,29 +244,49 @@
         opacity: 0.4;
       }
 
-      /* a press under way fills its button with an inset box-shadow: a left band that recedes to nothing over a known
-         wait, or a full fill that pulses while the wait is open-ended. box-shadow animates on every engine (no
-         @property, no gradient interpolation, no pseudo-element, no scaled element) */
-      /* the ladder's chosen step is already highlighted; let the fill show over the plain track while it works */
+      /* a press under way grows a flat blue bar out of the pending grey: a flat blue child covers the button and the
+         script scales it vertically (scaleY, a 0-1 fraction, never pixels) from a centre line to full as the wait
+         elapses. The child is a rectangle; the button's pill crops it (no rounding of its own). An open-ended wait is
+         full blue, pulsing subtly. */
+      .working {
+        position: relative;
+        z-index: 0; /* a stacking context (widely supported), so the fill's z-index stays inside the button */
+        overflow: hidden;
+        background: var(
+          --homey-line-color
+        ); /* pending grey, shown where the blue has not grown yet */
+      }
+      /* while transitioning, a ladder step shows the pending grey, not the chosen-step blue, so the fill can grow over
+         it; this follows .ladder button[aria-checked='true'] and so beats it at equal specificity */
       .ladder button.working {
-        background-color: transparent;
+        background: var(--homey-line-color);
+      }
+      /* scoped to .working: a stray fill left on a settled button has no styles, so it cannot paint behind the card */
+      .working .fill {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1; /* over the grey, under the label */
+        background: var(--homey-color-highlight); /* active blue */
+        transform-origin: center; /* grows from the centre line */
       }
       .working:not(.timed) {
-        animation: wait-pulse 1.4s ease-in-out infinite;
+        animation: blue-pulse 1.6s ease-in-out infinite;
       }
-      @keyframes wait-pulse {
+      @keyframes blue-pulse {
         0%,
         100% {
-          box-shadow: inset 0 0 0 100vw var(--homey-color-highlight);
+          opacity: 1;
         }
         50% {
-          box-shadow: inset 0 0 0 100vw transparent;
+          opacity: 0.72;
         }
       }
       @media (prefers-reduced-motion: reduce) {
         .working:not(.timed) {
           animation: none;
-          box-shadow: inset 0 0 0 100vw var(--homey-color-highlight);
         }
       }
       button:disabled {
@@ -466,33 +486,60 @@
         // the controls show the last reading, except one with a press under way: that one shows the press at once,
         // flashes, and takes no further tap until the TV answers. The other controls stay live, so a press on one of
         // them wins over the one under way.
-        // a disabled button fills with an inset box-shadow; with a known wait a left band recedes over the remaining
-        // time (its width transitioned to zero), otherwise a full fill pulses (the keyframe)
+        // A working button shows the pending grey with a flat blue child over it. A known wait scales that child
+        // vertically from the elapsed fraction to full (scaleY, a 0-1 number, never pixels, so it cannot overshoot),
+        // reaching full blue at the deadline, then hands to the blue pulse while the TV finishes booting. An open-ended
+        // wait leaves the child full and lets the button pulse. The transform and its transition are set inline
+        // (element-direct, which this renderer animates), from the absolute deadline, so a re-read neither restarts
+        // nor jumps.
+        function fillOf(button) {
+          var fill = button.querySelector('.fill');
+          if (!fill) {
+            fill = document.createElement('span');
+            fill.className = 'fill';
+            fill.setAttribute('aria-hidden', 'true');
+            button.appendChild(fill);
+          }
+          return fill;
+        }
         function flash(button, busy, wait) {
           button.classList.toggle('working', busy);
           button.disabled = busy;
           if (!busy) {
+            clearTimeout(button._handoff);
+            button._endsAt = 0;
             button.classList.remove('timed');
-            button.style.transition = '';
-            button.style.boxShadow = '';
+            var gone = button.querySelector('.fill');
+            if (gone) gone.remove(); // take the blue layer away entirely, so nothing is left to paint
             return;
           }
-          if (wait && wait.remainingMs > 0 && wait.totalMs > 0) {
-            // a left band of the fraction still to wait, shrinking to nothing over that time (verified: it reaches
-            // zero exactly when the cooldown ends)
-            button.classList.add('timed'); // the class keeps the pulse off; the recede is this inline transition
-            var fraction = Math.max(0, Math.min(1, wait.remainingMs / wait.totalMs));
-            var startPx = fraction * button.getBoundingClientRect().width;
-            button.style.transition = 'none';
-            button.style.boxShadow = 'inset ' + startPx + 'px 0 0 0 var(--homey-color-highlight)';
-            void button.offsetWidth; // commit the start before the recede
-            button.style.transition = 'box-shadow ' + Math.round(wait.remainingMs) + 'ms linear';
-            button.style.boxShadow = 'inset 0 0 0 0 var(--homey-color-highlight)';
-          } else {
-            button.classList.remove('timed'); // let the pulse keyframe fill and fade
-            button.style.transition = '';
-            button.style.boxShadow = '';
+          var fill = fillOf(button);
+          var remaining = wait ? wait.endsAt - Date.now() : 0;
+          if (!(remaining > 0 && wait.totalMs > 0)) {
+            // open-ended wait: full blue (the button pulses), no growing bar
+            clearTimeout(button._handoff);
+            button._endsAt = 0;
+            button.classList.remove('timed');
+            fill.style.transition = '';
+            fill.style.transform = '';
+            return;
           }
+          if (button._endsAt === wait.endsAt) return; // same wait already opening; leave it running
+          button._endsAt = wait.endsAt;
+          button.classList.add('timed');
+          fill.style.transition = 'none';
+          fill.style.transform = 'scaleY(' + (1 - remaining / wait.totalMs) + ')'; // the elapsed share
+          void fill.offsetWidth; // commit the start before the open
+          fill.style.transition = 'transform ' + remaining + 'ms ease-in';
+          fill.style.transform = 'scaleY(1)'; // grows to full blue at the deadline
+          clearTimeout(button._handoff);
+          button._handoff = setTimeout(function () {
+            // cooldown done, TV still booting: hand to the blue pulse for the unknown wait that is left
+            button._endsAt = 0;
+            button.classList.remove('timed');
+            fill.style.transition = '';
+            fill.style.transform = '';
+          }, remaining);
         }
         function shown() {
           if (target) return target.step || 'on';
@@ -664,6 +711,8 @@
           return Homey.api('GET', '/state?device=' + encodeURIComponent(device))
             .then(function (result) {
               state = result;
+              // turn the countdown into an absolute deadline now, so later reads do not restart or jump the fill
+              if (state.wait) state.wait.endsAt = Date.now() + state.wait.remainingMs;
               render();
             })
             .catch(function (error) {
