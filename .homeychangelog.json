@@ -1,5 +1,17 @@
 {
   "1.0.0": {
-    "en": "First release. Control your Samsung TV and The Frame over your local network, with no Samsung account and no cloud."
+    "en": "First release. Control your Samsung TV and The Frame over your own network, with no Samsung account and no cloud in between.",
+    "nl": "Eerste versie. Bedien je Samsung-tv en The Frame via je eigen netwerk, zonder Samsung-account en zonder cloud ertussen.",
+    "de": "Erste Version. Steuern Sie Ihren Samsung TV und The Frame über Ihr eigenes Netzwerk, ohne Samsung-Konto und ohne Cloud dazwischen.",
+    "fr": "Première version. Contrôlez votre TV Samsung et The Frame via votre propre réseau, sans compte Samsung ni cloud entre les deux.",
+    "it": "Prima versione. Controlla la tua TV Samsung e The Frame attraverso la tua rete, senza account Samsung e senza cloud di mezzo.",
+    "sv": "Första versionen. Styr din Samsung-TV och The Frame via ditt eget nätverk, utan Samsung-konto och utan något moln emellan.",
+    "no": "Første versjon. Styr Samsung-TV-en din og The Frame via ditt eget nettverk, uten Samsung-konto og uten noen sky imellom.",
+    "es": "Primera versión. Controla tu TV Samsung y The Frame a través de tu propia red, sin cuenta de Samsung y sin nube de por medio.",
+    "da": "Første udgivelse. Styr dit Samsung-TV og The Frame over dit eget netværk, uden Samsung-konto og uden en sky imellem.",
+    "ru": "Первый выпуск. Управляйте телевизором Samsung и The Frame через вашу собственную сеть, без учетной записи Samsung и без облака.",
+    "pl": "Pierwsze wydanie. Steruj telewizorem Samsung i The Frame przez własną sieć domową, bez konta Samsung i bez pośrednictwa chmury.",
+    "ko": "첫 번째 릴리스예요. Samsung 계정이나 클라우드 없이 내 네트워크에서 Samsung TV와 The Frame을 제어해요.",
+    "ar": "الإصدار الأول. تحكّم في تلفزيون Samsung وThe Frame عبر شبكتك الخاصة، دون حساب Samsung ودون سحابة بينهما."
   }
 }
